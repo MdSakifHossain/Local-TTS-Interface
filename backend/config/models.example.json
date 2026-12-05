@@ -1,0 +1,25 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3100
+  },
+  "llamaServerPath": "/usr/local/bin/llama-server",
+  "logsDir": "logs",
+  "audioDir": "audio",
+  "tts": {
+    "timeoutMs": 120000
+  },
+  "process": {
+    "startupTimeoutMs": 90000,
+    "shutdownGraceMs": 5000
+  },
+  "models": [
+    {
+      "id": "example-kokoro",
+      "displayName": "Kokoro (example)",
+      "modelPath": "~/models/kokoro-Q8.gguf",
+      "port": 9940,
+      "args": ["-ngl", "99", "--tts-voice", "af_heart"]
+    }
+  ]
+}
