@@ -25,23 +25,23 @@ Edit it to point at your llama-server binary and GGUF models.
 
 ```json
 {
-  "server": { "host": "127.0.0.1", "port": 3100 },
-  "llamaServerPath": "/usr/local/bin/llama-server",
-  "logsDir": "logs",
-  "audioDir": "audio",
-  "tts": { "timeoutMs": 120000 },
-  "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
-  "models": [
-    {
-      "id": "example-kokoro",
-      "displayName": "Kokoro (example)",
-      "modelPath": "~/models/kokoro-Q8.gguf",
-      "port": 9940,
-      "defaultVoice": "af_heart",
-      "voices": ["af_heart", "am_michael", "bf_emma"],
-      "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
-    }
-  ]
+    "server": { "host": "127.0.0.1", "port": 3100 },
+    "llamaServerPath": "/usr/local/bin/llama-server",
+    "logsDir": "logs",
+    "audioDir": "audio",
+    "tts": { "timeoutMs": 120000 },
+    "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
+    "models": [
+        {
+            "id": "example-kokoro",
+            "displayName": "Kokoro (example)",
+            "modelPath": "~/models/kokoro-Q8.gguf",
+            "port": 9940,
+            "defaultVoice": "af_heart",
+            "voices": ["af_heart", "am_michael", "bf_emma"],
+            "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
+        }
+    ]
 }
 ```
 
@@ -57,18 +57,18 @@ Edit it to point at your llama-server binary and GGUF models.
 
 ## HTTP API
 
-| Method | Path                        | Description                                              |
-| ------ | --------------------------- | -------------------------------------------------------- |
-| GET    | `/api/health`               | `{ status, version, uptimeSeconds }`                     |
-| GET    | `/api/models`               | Registry listing (incl. `voices`, `defaultVoice`) + process state |
-| GET    | `/api/models/:id`           | One model's view (same shape as a list entry)            |
-| GET    | `/api/models/:id/status`    | Process state for one model                              |
-| POST   | `/api/models/:id/start`     | Spawn + wait until healthy (blocking; 409 if running)    |
-| POST   | `/api/models/:id/stop`      | SIGTERM/SIGKILL the model process                        |
-| POST   | `/api/models/:id/speak`     | `{ "text": "...", "voice"?: "...", "lang"?: "..." }` → synthesizes, stores, returns audio record (201) |
-| GET    | `/api/audio`                | List generated audio files                               |
-| GET    | `/api/audio/:id`            | Serve an audio file (its `contentType`)                  |
-| DELETE | `/api/audio/:id`            | Delete an audio file and its record                      |
+| Method | Path                     | Description                                                                                            |
+| ------ | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/health`            | `{ status, version, uptimeSeconds }`                                                                   |
+| GET    | `/api/models`            | Registry listing (incl. `voices`, `defaultVoice`) + process state                                      |
+| GET    | `/api/models/:id`        | One model's view (same shape as a list entry)                                                          |
+| GET    | `/api/models/:id/status` | Process state for one model                                                                            |
+| POST   | `/api/models/:id/start`  | Spawn + wait until healthy (blocking; 409 if running)                                                  |
+| POST   | `/api/models/:id/stop`   | SIGTERM/SIGKILL the model process                                                                      |
+| POST   | `/api/models/:id/speak`  | `{ "text": "...", "voice"?: "...", "lang"?: "..." }` → synthesizes, stores, returns audio record (201) |
+| GET    | `/api/audio`             | List generated audio files                                                                             |
+| GET    | `/api/audio/:id`         | Serve an audio file (its `contentType`)                                                                |
+| DELETE | `/api/audio/:id`         | Delete an audio file and its record                                                                    |
 
 Example generation round-trip:
 
