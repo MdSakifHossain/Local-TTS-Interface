@@ -4,6 +4,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
   Card,
   CardContent,
   CardDescription,
@@ -25,12 +31,28 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  deleteAudio,
   getHealth,
+  listAudio,
   listModels,
   speakModel,
   startModel,
   stopModel,
 } from "@/lib/api"
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function formatTime(iso) {
+  try {
+    return new Date(iso).toLocaleString()
+  } catch {
+    return iso
+  }
+}
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -47,7 +69,73 @@ function stateBadgeVariant(state) {
   }
 }
 
-function SpeakCard({ model }) {
+function LibraryCard({ items, onDelete }) {
+  const [busyId, setBusyId] = useState(null)
+  const [error, setError] = useState(null)
+
+  async function handleDelete(id) {
+    setBusyId(id)
+    setError(null)
+    try {
+      await deleteAudio(id)
+      await onDelete()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>Audio library</CardTitle>
+        <CardDescription>Newest first · persisted by the backend</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {error && (
+          <Alert variant="destructive">
+            <AlertTitle>Delete failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {items.length === 0 ? (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>No audio yet</EmptyTitle>
+              <EmptyDescription>
+                Synthesize something with the speak form and it will show up here.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          items.map((record) => (
+            <div key={record.id} className="flex flex-col gap-2">
+              <audio controls src={record.url} className="w-full" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {record.voice && <Badge variant="secondary">{record.voice}</Badge>}
+                  <span>{formatTime(record.createdAt)}</span>
+                  <span>{formatBytes(record.bytes)}</span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busyId === record.id}
+                  onClick={() => handleDelete(record.id)}
+                >
+                  {busyId === record.id ? "Deleting…" : "Delete"}
+                </Button>
+              </div>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function SpeakCard({ model, onSpoken }) {
   const [text, setText] = useState("")
   const [voice, setVoice] = useState(model.defaultVoice ?? model.voices?.[0] ?? "")
   const [speaking, setSpeaking] = useState(false)
@@ -62,6 +150,7 @@ function SpeakCard({ model }) {
     try {
       const result = await speakModel(model.id, { text: text.trim(), voice })
       setRecord(result)
+      if (onSpoken) await onSpoken()
     } catch (err) {
       setError({ message: err.message, status: err.status })
     } finally {
@@ -145,6 +234,7 @@ export function App() {
   const [backendError, setBackendError] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [busy, setBusy] = useState(null) // { id, action } while a start/stop is in flight
+  const [audioItems, setAudioItems] = useState([])
 
   const refresh = useCallback(async () => {
     try {
@@ -157,9 +247,18 @@ export function App() {
     }
   }, [])
 
+  const refreshAudio = useCallback(async () => {
+    try {
+      setAudioItems(await listAudio())
+    } catch {
+      // Library listing failure is non-fatal; the card keeps its last items.
+    }
+  }, [])
+
   useEffect(() => {
     refresh()
-  }, [refresh])
+    refreshAudio()
+  }, [refresh, refreshAudio])
 
   // Poll while any model is in a transitional state (start/stop in flight
   // elsewhere, or a slow llama-server boot).
@@ -248,8 +347,10 @@ export function App() {
       {models
         .filter((model) => model.process?.state === "running")
         .map((model) => (
-          <SpeakCard key={`speak-${model.id}`} model={model} />
+          <SpeakCard key={`speak-${model.id}`} model={model} onSpoken={refreshAudio} />
         ))}
+
+      <LibraryCard items={audioItems} onDelete={refreshAudio} />
     </div>
   )
 }

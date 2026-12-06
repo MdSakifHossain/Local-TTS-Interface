@@ -41,3 +41,11 @@ export function speakModel(id, { text, voice }) {
     body: JSON.stringify({ text, voice }),
   })
 }
+
+export function listAudio() {
+  return request("/api/audio").then((body) => body.audio)
+}
+
+export function deleteAudio(id) {
+  return request(`/api/audio/${id}`, { method: "DELETE" })
+}
