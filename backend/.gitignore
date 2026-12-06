@@ -1,0 +1,7 @@
+# Backend-specific ignores (paths relative to backend/)
+# Leading slashes anchor patterns to backend/ itself — an unanchored
+# `audio/` would also match the tracked source dir backend/src/audio/.
+/logs/
+/audio/
+/config/models.json
+/voice-samples/
