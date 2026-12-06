@@ -229,7 +229,7 @@ function SpeakCard({ model, onSpoken }) {
                           <RadioGroup
                             value={voice}
                             onValueChange={setVoice}
-                            className="grid grid-cols-2 gap-2"
+                            className="grid grid-cols-3 gap-2"
                           >
                             {group.map((v) => (
                               <label
