@@ -24,3 +24,5 @@
 - [x] Frontend: speak form — text + voice dropdown, inline audio playback,
       400/409 handling (`41c841e`).
 - [x] Frontend: audio library — list, play, delete (`538da8d`).
+- [x] Frontend: audio library in a right-side Sheet (header Library
+      button), fetched on open.

@@ -94,7 +94,7 @@ Every response carries CORS headers; OPTIONS preflight returns 204.
 scaffolded via `bunx --bun shadcn@latest init --preset b1VlIttI --template vite`
 (style `base-luma`, Base UI primitives, lucide icons, `@/` alias).
 Installed components: `button`, `card`, `badge`, `alert`, `textarea`,
-`select`, `field`, `separator`, `empty`, `tabs`, `radio-group`. The shadcn project skill is
+`select`, `field`, `separator`, `empty`, `tabs`, `radio-group`, `sheet`. The shadcn project skill is
 committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`).
 
 - `frontend/src/App.tsx` — the whole UI (plain JS/JSX, `@ts-nocheck`):
@@ -104,9 +104,10 @@ committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`
   (textarea + voice picker: Female/Male tabs — Kokoro voice id 2nd char
   `f`/`m` — with American/British sections of radio-card voice choices defaulting to `defaultVoice`,
   inline `<audio controls>`,
-  400 shows backend message, 409 prompts to start); LibraryCard (newest-
-  first list, player + voice badge + timestamp + size, delete per record,
-  shadcn Empty state). Auto-refreshes the library after each speak.
+  400 shows backend message, 409 prompts to start); LibrarySheet (Library
+  button in the header opens a right-side Sheet; on open it fetches
+  `GET /api/audio`, newest-first list with player + voice badge +
+  timestamp + size, delete per record, shadcn Empty state).
 - `frontend/src/lib/api.ts` — plain-JS API client; errors thrown as
   `Error` with `.status` and the backend's `{error}` message.
 - `frontend/vite.config.ts` — dev proxy `/api` → `http://127.0.0.1:3100`,
