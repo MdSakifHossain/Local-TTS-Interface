@@ -33,3 +33,11 @@ export function startModel(id) {
 export function stopModel(id) {
   return request(`/api/models/${id}/stop`, { method: "POST" })
 }
+
+export function speakModel(id, { text, voice }) {
+  return request(`/api/models/${id}/speak`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text, voice }),
+  })
+}

@@ -10,7 +10,27 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { getHealth, listModels, startModel, stopModel } from "@/lib/api"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  getHealth,
+  listModels,
+  speakModel,
+  startModel,
+  stopModel,
+} from "@/lib/api"
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -25,6 +45,98 @@ function stateBadgeVariant(state) {
     default:
       return "secondary"
   }
+}
+
+function SpeakCard({ model }) {
+  const [text, setText] = useState("")
+  const [voice, setVoice] = useState(model.defaultVoice ?? model.voices?.[0] ?? "")
+  const [speaking, setSpeaking] = useState(false)
+  const [error, setError] = useState(null) // { message, status }
+  const [record, setRecord] = useState(null)
+
+  async function handleSpeak(event) {
+    event.preventDefault()
+    if (!text.trim() || speaking) return
+    setSpeaking(true)
+    setError(null)
+    try {
+      const result = await speakModel(model.id, { text: text.trim(), voice })
+      setRecord(result)
+    } catch (err) {
+      setError({ message: err.message, status: err.status })
+    } finally {
+      setSpeaking(false)
+    }
+  }
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>Speak</CardTitle>
+        <CardDescription>
+          Synthesize speech with {model.displayName ?? model.id}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSpeak} className="flex flex-col gap-4">
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="speak-text">Text</FieldLabel>
+              <Textarea
+                id="speak-text"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder="Type something to speak…"
+                rows={3}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="speak-voice">Voice</FieldLabel>
+              <Select value={voice} onValueChange={setVoice}>
+                <SelectTrigger id="speak-voice" className="w-full">
+                  <SelectValue placeholder="Pick a voice" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(model.voices ?? []).map((v) => (
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          </FieldGroup>
+
+          {error && (
+            <Alert variant="destructive">
+              <AlertTitle>
+                {error.status === 409 ? "Model not running" : "Speech failed"}
+              </AlertTitle>
+              <AlertDescription>
+                {error.status === 409
+                  ? `${error.message} — start the model first.`
+                  : error.message}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <div>
+            <Button type="submit" disabled={speaking || !text.trim()}>
+              {speaking ? "Synthesizing…" : "Speak"}
+            </Button>
+          </div>
+
+          {record && (
+            <audio controls src={record.url} className="w-full">
+              <track kind="captions" />
+            </audio>
+          )}
+        </form>
+      </CardContent>
+    </Card>
+  )
 }
 
 export function App() {
@@ -133,9 +245,11 @@ export function App() {
         )
       })}
 
-      <p className="text-sm text-muted-foreground">
-        Speak UI and the audio library are coming in the next milestone.
-      </p>
+      {models
+        .filter((model) => model.process?.state === "running")
+        .map((model) => (
+          <SpeakCard key={`speak-${model.id}`} model={model} />
+        ))}
     </div>
   )
 }
