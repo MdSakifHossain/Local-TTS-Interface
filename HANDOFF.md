@@ -3,7 +3,7 @@
 Current state of the project, how to resume, and what comes next.
 Read `AGENTS.md` first for the working rules; this file is the _state_.
 
-Last updated: 2026-12-06 (API v0.3.0; working tree clean on `main`).
+Last updated: 2026-12-06 (frontend scaffold added; API v0.3.0).
 
 ## One-paragraph status
 
@@ -12,8 +12,9 @@ HTTP API with model lifecycle (start/stop/status), speech generation with
 28 English Kokoro voices, persisted audio library, CORS for a browser
 frontend, 57 passing tests with no real model required, and a live
 end-to-end smoke test against the real Kokoro model passed (all happy
-paths + all error paths). **The next milestone is the browser frontend** —
-the API is ready for it as-is.
+paths + all error paths). **The browser frontend is scaffolded** in
+`frontend/` (Vite + React + shadcn/ui) with a starter page; speak form,
+model controls and the audio library UI are next (see `TODO.md`).
 
 ## How to resume (fresh session)
 
@@ -87,9 +88,26 @@ Every response carries CORS headers; OPTIONS preflight returns 204.
   wants pure JS). The old voice-sample generation script + venv were
   removed; sample WAVs were removed. Don't reintroduce them.
 
-## Next milestone: frontend (not started)
+## Frontend (scaffolded 2026-12-06, minimal)
 
-Recommended shape, buildable entirely on the current API:
+`frontend/` at the repo root: Vite + React + TypeScript + Tailwind v4,
+scaffolded via `bunx --bun shadcn@latest init --preset b1VlIttI --template vite`
+(style `base-luma`, Base UI primitives, lucide icons, `@/` alias).
+Installed components: `button`, `card`, `badge`. The shadcn project skill is
+committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`).
+
+- `frontend/src/App.tsx` — starter page: health badge + one card per model
+  (displayName, voice count, default voice, process-state badge). Field names
+  match the real API: `GET /api/models` returns `{models:[{id, displayName,
+  port, voices, defaultVoice, process:{state,...}}]}`.
+- `frontend/vite.config.ts` — dev proxy `/api` → `http://127.0.0.1:3100`,
+  so no CORS issues in dev.
+- Verified: `bun run build` passes; dev server + proxy smoke-tested live
+  against the real backend (health + models JSON came through).
+- `frontend/.git` from the scaffold was removed so the app is tracked by the
+  root repo; `frontend/node_modules`/`dist` ignored via `frontend/.gitignore`.
+
+Next (tracked in root `TODO.md`), buildable entirely on the current API:
 
 - Model panel: list from `GET /api/models`, start/stop buttons, state badge
   (stopped/starting/running/stopping/failed), voice dropdown from `voices`,
