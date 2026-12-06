@@ -88,22 +88,30 @@ Every response carries CORS headers; OPTIONS preflight returns 204.
   wants pure JS). The old voice-sample generation script + venv were
   removed; sample WAVs were removed. Don't reintroduce them.
 
-## Frontend (scaffolded 2026-12-06, minimal)
+## Frontend (v1 complete — scaffold + all three UI features)
 
 `frontend/` at the repo root: Vite + React + TypeScript + Tailwind v4,
 scaffolded via `bunx --bun shadcn@latest init --preset b1VlIttI --template vite`
 (style `base-luma`, Base UI primitives, lucide icons, `@/` alias).
-Installed components: `button`, `card`, `badge`. The shadcn project skill is
+Installed components: `button`, `card`, `badge`, `alert`, `textarea`,
+`select`, `field`, `separator`, `empty`. The shadcn project skill is
 committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`).
 
-- `frontend/src/App.tsx` — starter page: health badge + one card per model
-  (displayName, voice count, default voice, process-state badge). Field names
-  match the real API: `GET /api/models` returns `{models:[{id, displayName,
-  port, voices, defaultVoice, process:{state,...}}]}`.
+- `frontend/src/App.tsx` — the whole UI (plain JS/JSX, `@ts-nocheck`):
+  health badge; model cards with state badge + Start/Stop buttons (2 s
+  polling while starting/stopping); SpeakCard per running model (textarea +
+  voice Select defaulting to `defaultVoice`, inline `<audio controls>`,
+  400 shows backend message, 409 prompts to start); LibraryCard (newest-
+  first list, player + voice badge + timestamp + size, delete per record,
+  shadcn Empty state). Auto-refreshes the library after each speak.
+- `frontend/src/lib/api.ts` — plain-JS API client; errors thrown as
+  `Error` with `.status` and the backend's `{error}` message.
 - `frontend/vite.config.ts` — dev proxy `/api` → `http://127.0.0.1:3100`,
   so no CORS issues in dev.
-- Verified: `bun run build` passes; dev server + proxy smoke-tested live
-  against the real backend (health + models JSON came through).
+- Verified live through the proxy with the real backend + Kokoro:
+  start (~1 s) / 409 / stop, speak → 201 record → WAV streams (123 KB),
+  400 unknown voice, library list / delete / 404 after delete.
+  `bun run build` passes after every feature.
 - `frontend/.git` from the scaffold was removed so the app is tracked by the
   root repo; `frontend/node_modules`/`dist` ignored via `frontend/.gitignore`.
 
@@ -113,16 +121,9 @@ Project-authored frontend files (`App.tsx`, `main.tsx`,
 files (`src/components/ui/*`, configs) are intentionally left in generated
 TS form.
 
-Next (tracked in root `TODO.md`), buildable entirely on the current API:
-
-- Model panel: list from `GET /api/models`, start/stop buttons, state badge
-  (stopped/starting/running/stopping/failed), voice dropdown from `voices`,
-  default preselected.
-- Speak: text box → `POST .../speak` → inline `<audio controls>` from the
-  returned `url`. Handle 409 (not running → prompt to start) and 400.
-- Audio library: `GET /api/audio`, play + delete per record.
-- CORS is already enabled, so any local static server or `file://`-free
-  dev server works; no backend changes needed for a basic version.
+All three original frontend milestone items are done (model controls,
+speak form, audio library). Remaining ideas are the parked list below and
+root `TODO.md`.
 
 Known UX wrinkle: `POST /start` blocks (can take seconds on a cold model
 load). Fine for now; if it ever feels slow, the upgrade path is 202 +

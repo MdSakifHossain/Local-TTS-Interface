@@ -20,10 +20,15 @@ so no CORS setup is needed in development.
 
 ## Current state
 
-Minimal starter page (`src/App.tsx`): backend health badge and one card per
-configured model showing voice count, default voice, and process-state badge.
+Single-page UI (`src/App.tsx`, plain JS/JSX with `@ts-nocheck` per the
+root `AGENTS.md` rule):
 
-Speak form and audio library are the next milestone (see root `TODO.md`).
+- Health badge + one card per model: state badge, Start/Stop buttons.
+- Speak card (shown for running models): text + voice dropdown,
+  inline audio playback, clean 400/409 handling.
+- Audio library: newest-first list with player and delete; empty state.
+
+API calls go through `src/lib/api.ts` (dev proxy handles `/api`).
 
 ## shadcn notes
 
