@@ -3,7 +3,7 @@
 Current state of the project, how to resume, and what comes next.
 Read `AGENT.md` first for the working rules; this file is the *state*.
 
-Last updated: 2026-12-06 (API v0.3.0, commit `4eb05fa` on `main`).
+Last updated: 2026-12-06 (API v0.3.0; working tree clean on `main`).
 
 ## One-paragraph status
 
@@ -126,6 +126,8 @@ polling `status` — a backend change, not a frontend workaround.
 - Root: project root, branch `main`.
 - `e49fb35` — foundational backend (57 tests).
 - `4eb05fa` — v0.3.0: voices/defaultVoice config + validation, CORS,
-  hardened speak path, docs. **HEAD, working tree clean.**
+  hardened speak path, docs.
+- `2e8227b` + `34880ac` — AGENT.md / HANDOFF.md and README formatting.
+  Working tree is clean at HEAD.
 - `backend/config/models.json` and `backend/audio/*` are gitignored
   (local state); `models.example.json` is the committed template.
