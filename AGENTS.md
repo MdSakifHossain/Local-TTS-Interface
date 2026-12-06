@@ -145,6 +145,11 @@ cd backend
 bun test
 bun run start
 bun src/index.js
+
+cd frontend          # bun/bunx only — never npm/npx
+bun install
+bun run dev          # Vite dev server, /api proxied to :3100
+bun run build        # tsc -b + vite build
 ```
 
 Stop the backend (this also SIGTERMs model children via the shutdown hook):
@@ -206,6 +211,9 @@ project components/pages we write):
   no `as` casts. The user must be able to read every file as plain JS.
 - Each such file starts with `// @ts-nocheck` on line 1 (the build script
   runs `tsc -b`, and this keeps plain-JS contents from erroring).
+- **Use Bun, never npm/npx, for all frontend tooling** — `bun install`,
+  `bunx shadcn@latest ...`, `bun run build`, `bun run dev`. No `npm`/`npx`
+  invocations anywhere in `frontend/`.
 - **Do NOT touch** scaffold/registry files: `frontend/src/components/ui/*`
   (shadcn-generated), `vite.config.ts`, `eslint.config.js`, tsconfig files,
   `src/lib/utils.ts`. These stay in their generated form — never convert
