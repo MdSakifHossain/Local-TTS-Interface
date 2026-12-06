@@ -94,13 +94,16 @@ Every response carries CORS headers; OPTIONS preflight returns 204.
 scaffolded via `bunx --bun shadcn@latest init --preset b1VlIttI --template vite`
 (style `base-luma`, Base UI primitives, lucide icons, `@/` alias).
 Installed components: `button`, `card`, `badge`, `alert`, `textarea`,
-`select`, `field`, `separator`, `empty`. The shadcn project skill is
+`select`, `field`, `separator`, `empty`, `tabs`, `radio-group`. The shadcn project skill is
 committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`).
 
 - `frontend/src/App.tsx` — the whole UI (plain JS/JSX, `@ts-nocheck`):
   health badge; model cards with state badge + Start/Stop buttons (2 s
-  polling while starting/stopping); SpeakCard per running model (textarea +
-  voice Select defaulting to `defaultVoice`, inline `<audio controls>`,
+  polling while starting/stopping; Start has a Play icon, Stop is a
+  destructive variant with a Square icon); SpeakCard per running model
+  (textarea + voice picker: Female/Male tabs — Kokoro voice id 2nd char
+  `f`/`m` — with radio-card voice choices defaulting to `defaultVoice`,
+  inline `<audio controls>`,
   400 shows backend message, 409 prompts to start); LibraryCard (newest-
   first list, player + voice badge + timestamp + size, delete per record,
   shadcn Empty state). Auto-refreshes the library after each speak.

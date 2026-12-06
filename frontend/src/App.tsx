@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react"
+import { Mars, Play, Square, Venus } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,13 +23,15 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
   deleteAudio,
@@ -44,6 +47,16 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function voiceGender(voice) {
+  // Kokoro voice ids encode language+gender: a/b = American/British, f/m = gender.
+  return voice[1] === "m" ? "male" : "female"
+}
+
+function prettyVoice(voice) {
+  const name = voice.split("_")[1] ?? voice
+  return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
 function formatTime(iso) {
@@ -138,7 +151,13 @@ function LibraryCard({ items, onDelete }) {
 function SpeakCard({ model, onSpoken }) {
   const [text, setText] = useState("")
   const [voice, setVoice] = useState(model.defaultVoice ?? model.voices?.[0] ?? "")
+  const [gender, setGender] = useState(voiceGender(model.defaultVoice ?? model.voices?.[0] ?? "af_heart"))
   const [speaking, setSpeaking] = useState(false)
+
+  const voicesByGender = {
+    female: (model.voices ?? []).filter((v) => voiceGender(v) === "female"),
+    male: (model.voices ?? []).filter((v) => voiceGender(v) === "male"),
+  }
   const [error, setError] = useState(null) // { message, status }
   const [record, setRecord] = useState(null)
 
@@ -180,21 +199,36 @@ function SpeakCard({ model, onSpoken }) {
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="speak-voice">Voice</FieldLabel>
-              <Select value={voice} onValueChange={setVoice}>
-                <SelectTrigger id="speak-voice" className="w-full">
-                  <SelectValue placeholder="Pick a voice" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {(model.voices ?? []).map((v) => (
-                      <SelectItem key={v} value={v}>
-                        {v}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <FieldLabel>Voice</FieldLabel>
+              <Tabs value={gender} onValueChange={setGender}>
+                <TabsList>
+                  <TabsTrigger value="female">
+                    <Venus /> Female
+                  </TabsTrigger>
+                  <TabsTrigger value="male">
+                    <Mars /> Male
+                  </TabsTrigger>
+                </TabsList>
+                {["female", "male"].map((g) => (
+                  <TabsContent key={g} value={g}>
+                    <RadioGroup
+                      value={voice}
+                      onValueChange={setVoice}
+                      className="grid grid-cols-2 gap-2"
+                    >
+                      {voicesByGender[g].map((v) => (
+                        <label
+                          key={v}
+                          className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-accent has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent"
+                        >
+                          <RadioGroupItem value={v} />
+                          {prettyVoice(v)}
+                        </label>
+                      ))}
+                    </RadioGroup>
+                  </TabsContent>
+                ))}
+              </Tabs>
             </Field>
           </FieldGroup>
 
@@ -330,12 +364,12 @@ export function App() {
               <div className="flex items-center gap-2">
                 {(state === "stopped" || state === "failed" || !state) && (
                   <Button size="sm" disabled={isBusy} onClick={() => runAction(model.id, "start")}>
-                    {isBusy && busy.action === "start" ? "Starting…" : "Start"}
+                    <Play /> {isBusy && busy.action === "start" ? "Starting…" : "Start"}
                   </Button>
                 )}
                 {state === "running" && (
-                  <Button size="sm" variant="outline" disabled={isBusy} onClick={() => runAction(model.id, "stop")}>
-                    {isBusy && busy.action === "stop" ? "Stopping…" : "Stop"}
+                  <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => runAction(model.id, "stop")}>
+                    <Square /> {isBusy && busy.action === "stop" ? "Stopping…" : "Stop"}
                   </Button>
                 )}
               </div>
