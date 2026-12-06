@@ -194,18 +194,22 @@ Environment details are machine-specific. Verify them if they become relevant; d
 8. Audio library with `index.json` sidecar; random IDs, sanitized filenames (no path traversal possible).
 9. CORS `*` on every response (incl. OPTIONS preflight) for the future browser frontend.
 
-## Frontend conventions (user-mandated)
+## Frontend conventions (user-mandated — single source of truth)
 
-- The frontend (`frontend/`) uses shadcn/Vite scaffolding, so files keep
-  `.ts`/`.tsx` extensions and filenames — **but the code inside is pure
-  JavaScript/JSX. Never write TypeScript syntax in frontend files:** no
+This rule applies **only to project-authored code files** in `frontend/src/`
+(`App.tsx`, `main.tsx`, `components/theme-provider.tsx`, and any future
+project components/pages we write):
+
+- Files keep their `.ts`/`.tsx` extensions and filenames, **but the code is
+  pure JavaScript/JSX. Never write TypeScript syntax in these files:** no
   `interface`, no `type` aliases, no type annotations, no generics,
   no `as` casts. The user must be able to read every file as plain JS.
-- Every `.ts`/`.tsx` frontend file starts with `// @ts-nocheck` on line 1 so
-  `tsc` never flags the plain-JS contents (the build script runs `tsc -b`).
-- The shadcn CLI generates components in TypeScript — whenever you add a
-  component (`bunx --bun shadcn@latest add ...`), convert it to plain JS
-  and add `// @ts-nocheck` before committing.
+- Each such file starts with `// @ts-nocheck` on line 1 (the build script
+  runs `tsc -b`, and this keeps plain-JS contents from erroring).
+- **Do NOT touch** scaffold/registry files: `frontend/src/components/ui/*`
+  (shadcn-generated), `vite.config.ts`, `eslint.config.js`, tsconfig files,
+  `src/lib/utils.ts`. These stay in their generated form — never convert
+  them, even when adding shadcn components.
 
 ## Definition of done for any change
 

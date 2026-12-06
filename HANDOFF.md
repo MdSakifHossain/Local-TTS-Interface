@@ -107,12 +107,11 @@ committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`
 - `frontend/.git` from the scaffold was removed so the app is tracked by the
   root repo; `frontend/node_modules`/`dist` ignored via `frontend/.gitignore`.
 
-**Pending conversion (user-mandated rule, added to AGENTS.md):** frontend
-files keep `.ts`/`.tsx` extensions but must contain plain JS/JSX only — no
-TS syntax — with `// @ts-nocheck` on line 1 of each file. 6 of 9 source files
-need conversion (`App.tsx`, `main.tsx`, `theme-provider.tsx`,
-`ui/button.tsx`, `ui/card.tsx`, `ui/badge.tsx`); `src/lib/utils.ts` and
-`vite.config.ts` are already plain JS.
+Project-authored frontend files (`App.tsx`, `main.tsx`,
+`components/theme-provider.tsx`) are converted to plain JS/JSX content with
+`// @ts-nocheck` on line 1, per the rule in AGENTS.md. Scaffold/shadcn
+files (`src/components/ui/*`, configs) are intentionally left in generated
+TS form.
 
 Next (tracked in root `TODO.md`), buildable entirely on the current API:
 

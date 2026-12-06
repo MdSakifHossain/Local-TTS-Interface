@@ -1,3 +1,5 @@
+// @ts-nocheck
+import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -6,19 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { useEffect, useState } from "react"
 
-type Health = { status: string; version: string; uptimeSeconds: number }
-
-type ModelInfo = {
-  id: string
-  displayName?: string
-  defaultVoice?: string
-  voices?: string[]
-  process?: { state?: string }
-}
-
-function stateBadgeVariant(state?: string) {
+function stateBadgeVariant(state) {
   switch (state) {
     case "running":
       return "default"
@@ -34,9 +25,9 @@ function stateBadgeVariant(state?: string) {
 }
 
 export function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [models, setModels] = useState<ModelInfo[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [health, setHealth] = useState(null)
+  const [models, setModels] = useState([])
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     Promise.all([
@@ -44,13 +35,11 @@ export function App() {
       fetch("/api/models").then((r) => r.json()),
     ])
       .then(([h, m]) => {
-        setHealth(h as Health)
-        setModels((m as { models?: ModelInfo[] }).models ?? (m as ModelInfo[]))
+        setHealth(h)
+        setModels(m.models ?? m)
       })
       .catch(() =>
-        setError(
-          "Backend unreachable — start it with `bun run start` in backend/."
-        )
+        setError("Backend unreachable — start it with `bun run start` in backend/.")
       )
   }, [])
 

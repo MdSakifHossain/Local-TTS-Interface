@@ -25,13 +25,6 @@ configured model showing voice count, default voice, and process-state badge.
 
 Speak form and audio library are the next milestone (see root `TODO.md`).
 
-## Code style rule
-
-Files keep `.ts`/`.tsx` extensions (scaffold requirement), but all code is
-**plain JavaScript/JSX** — no TypeScript interfaces or type annotations —
-each file starts with `// @ts-nocheck`. See the "Frontend conventions"
-section in the root `AGENTS.md`.
-
 ## shadcn notes
 
 - Components live in `src/components/ui/` — add more with
