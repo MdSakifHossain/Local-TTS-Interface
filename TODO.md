@@ -12,11 +12,7 @@
 - [ ] Frontend: model controls — start/stop buttons wired to
       `POST /api/models/:id/start|stop` with state badge refresh.
 - [ ] Frontend: audio library — `GET /api/audio`, play + delete per record.
-- [ ] Parked (from HANDOFF.md, in priority order):
-      1. Start-on-demand / auto-start configured model on boot.
-      2. Startup config check reporting "model file missing" clearly.
-      3. Second TTS model as a config-only entry.
-      4. Audio GC / max-library-size policy.
+- [ ] Parked (from HANDOFF.md, in priority order): 1. Start-on-demand / auto-start configured model on boot. 2. Startup config check reporting "model file missing" clearly. 3. Second TTS model as a config-only entry. 4. Audio GC / max-library-size policy.
 
 ## Completed
 

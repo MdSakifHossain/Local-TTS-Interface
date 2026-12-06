@@ -114,6 +114,7 @@ Local-TTS-Interface/
 ├── HANDOFF.md           # current state and session handoff
 ├── TODO.md              # active project tasks
 ├── .gitignore
+├── frontend/            # Vite + React + shadcn/ui (TS extensions, plain-JS code)
 └── backend/
     ├── package.json     # version tracks the API version (currently 0.3.0)
     ├── README.md        # user-facing docs: config, API table, lifecycle
@@ -192,6 +193,19 @@ Environment details are machine-specific. Verify them if they become relevant; d
 7. Fixed per-model ports from config; dynamic allocation deferred.
 8. Audio library with `index.json` sidecar; random IDs, sanitized filenames (no path traversal possible).
 9. CORS `*` on every response (incl. OPTIONS preflight) for the future browser frontend.
+
+## Frontend conventions (user-mandated)
+
+- The frontend (`frontend/`) uses shadcn/Vite scaffolding, so files keep
+  `.ts`/`.tsx` extensions and filenames — **but the code inside is pure
+  JavaScript/JSX. Never write TypeScript syntax in frontend files:** no
+  `interface`, no `type` aliases, no type annotations, no generics,
+  no `as` casts. The user must be able to read every file as plain JS.
+- Every `.ts`/`.tsx` frontend file starts with `// @ts-nocheck` on line 1 so
+  `tsc` never flags the plain-JS contents (the build script runs `tsc -b`).
+- The shadcn CLI generates components in TypeScript — whenever you add a
+  component (`bunx --bun shadcn@latest add ...`), convert it to plain JS
+  and add `// @ts-nocheck` before committing.
 
 ## Definition of done for any change
 

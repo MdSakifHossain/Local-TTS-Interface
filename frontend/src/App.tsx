@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -7,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useEffect, useState } from "react"
 
 type Health = { status: string; version: string; uptimeSeconds: number }
 
@@ -47,7 +47,11 @@ export function App() {
         setHealth(h as Health)
         setModels((m as { models?: ModelInfo[] }).models ?? (m as ModelInfo[]))
       })
-      .catch(() => setError("Backend unreachable — start it with `bun run start` in backend/."))
+      .catch(() =>
+        setError(
+          "Backend unreachable — start it with `bun run start` in backend/."
+        )
+      )
   }, [])
 
   return (
