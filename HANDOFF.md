@@ -102,7 +102,7 @@ committed at `.agents/skills/shadcn/` (installed with `npx skills add shadcn/ui`
   polling while starting/stopping; Start has a Play icon, Stop is a
   destructive variant with a Square icon); SpeakCard per running model
   (textarea + voice picker: Female/Male tabs — Kokoro voice id 2nd char
-  `f`/`m` — with radio-card voice choices defaulting to `defaultVoice`,
+  `f`/`m` — with American/British sections of radio-card voice choices defaulting to `defaultVoice`,
   inline `<audio controls>`,
   400 shows backend message, 409 prompts to start); LibraryCard (newest-
   first list, player + voice badge + timestamp + size, delete per record,

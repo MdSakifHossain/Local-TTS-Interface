@@ -54,6 +54,11 @@ function voiceGender(voice) {
   return voice[1] === "m" ? "male" : "female"
 }
 
+function voiceLocale(voice) {
+  // Kokoro voice id 1st char: a = American, b = British.
+  return voice[0] === "b" ? "British" : "American"
+}
+
 function prettyVoice(voice) {
   const name = voice.split("_")[1] ?? voice
   return name.charAt(0).toUpperCase() + name.slice(1)
@@ -210,22 +215,35 @@ function SpeakCard({ model, onSpoken }) {
                   </TabsTrigger>
                 </TabsList>
                 {["female", "male"].map((g) => (
-                  <TabsContent key={g} value={g}>
-                    <RadioGroup
-                      value={voice}
-                      onValueChange={setVoice}
-                      className="grid grid-cols-2 gap-2"
-                    >
-                      {voicesByGender[g].map((v) => (
-                        <label
-                          key={v}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-accent has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent"
-                        >
-                          <RadioGroupItem value={v} />
-                          {prettyVoice(v)}
-                        </label>
-                      ))}
-                    </RadioGroup>
+                  <TabsContent key={g} value={g} className="flex flex-col gap-3">
+                    {["American", "British"].map((locale) => {
+                      const group = voicesByGender[g].filter(
+                        (v) => voiceLocale(v) === locale
+                      )
+                      if (group.length === 0) return null
+                      return (
+                        <div key={locale} className="flex flex-col gap-2">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {locale}
+                          </span>
+                          <RadioGroup
+                            value={voice}
+                            onValueChange={setVoice}
+                            className="grid grid-cols-2 gap-2"
+                          >
+                            {group.map((v) => (
+                              <label
+                                key={v}
+                                className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-accent has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent"
+                              >
+                                <RadioGroupItem value={v} />
+                                {prettyVoice(v)}
+                              </label>
+                            ))}
+                          </RadioGroup>
+                        </div>
+                      )
+                    })}
                   </TabsContent>
                 ))}
               </Tabs>
