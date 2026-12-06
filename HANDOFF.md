@@ -1,7 +1,7 @@
 # HANDOFF.md — session handoff
 
 Current state of the project, how to resume, and what comes next.
-Read `AGENT.md` first for the working rules; this file is the *state*.
+Read `AGENTS.md` first for the working rules; this file is the _state_.
 
 Last updated: 2026-12-06 (API v0.3.0; working tree clean on `main`).
 
@@ -30,7 +30,7 @@ curl -X POST http://127.0.0.1:3100/api/models/kokoro-82m/speak \
 If the backend is already running, check first:
 `curl http://127.0.0.1:3100/api/health`.
 To stop everything: `pkill -f "bun src/inde[x].js"` (the `[x]` matters —
-see AGENT.md; a plain pattern kills your own shell).
+see AGENTS.md; a plain pattern kills your own shell).
 
 Never touch ports 9931 or 46789 (user's own llama-server processes).
 
@@ -38,24 +38,24 @@ Never touch ports 9931 or 46789 (user's own llama-server processes).
 
 ### API (v0.3.0, all verified live)
 
-| Method | Path | Notes |
-| ------ | ---- | ----- |
-| GET | `/api/health` | `{status, version, uptimeSeconds}` |
-| GET | `/api/models` | list incl. `voices` (28), `defaultVoice`, process state |
-| GET | `/api/models/:id` | single model view |
-| GET | `/api/models/:id/status` | process state + pid |
-| POST | `/api/models/:id/start` | blocking until healthy; 409 if running/starting |
-| POST | `/api/models/:id/stop` | SIGTERM → SIGKILL after grace |
-| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 unknown voice/bad body; 409 not running |
-| GET | `/api/audio` | library, newest first |
-| GET | `/api/audio/:id` | stream the WAV |
-| DELETE | `/api/audio/:id` | remove record + file |
+| Method | Path                     | Notes                                                                                     |
+| ------ | ------------------------ | ----------------------------------------------------------------------------------------- |
+| GET    | `/api/health`            | `{status, version, uptimeSeconds}`                                                        |
+| GET    | `/api/models`            | list incl. `voices` (28), `defaultVoice`, process state                                   |
+| GET    | `/api/models/:id`        | single model view                                                                         |
+| GET    | `/api/models/:id/status` | process state + pid                                                                       |
+| POST   | `/api/models/:id/start`  | blocking until healthy; 409 if running/starting                                           |
+| POST   | `/api/models/:id/stop`   | SIGTERM → SIGKILL after grace                                                             |
+| POST   | `/api/models/:id/speak`  | `{text, voice?, lang?}` → 201 + audio record; 400 unknown voice/bad body; 409 not running |
+| GET    | `/api/audio`             | library, newest first                                                                     |
+| GET    | `/api/audio/:id`         | stream the WAV                                                                            |
+| DELETE | `/api/audio/:id`         | remove record + file                                                                      |
 
 Every response carries CORS headers; OPTIONS preflight returns 204.
 
 ### Code
 
-- `backend/src/` — see AGENT.md for the module map. ~10 small modules,
+- `backend/src/` — see AGENTS.md for the module map. ~10 small modules,
   each with one job: config, logger, errors, http (server/routes/responses),
   models (registry/llama-server argv builder), processes, tts
   (client/service), audio library.
@@ -127,7 +127,7 @@ polling `status` — a backend change, not a frontend workaround.
 - `e49fb35` — foundational backend (57 tests).
 - `4eb05fa` — v0.3.0: voices/defaultVoice config + validation, CORS,
   hardened speak path, docs.
-- `2e8227b` + `34880ac` — AGENT.md / HANDOFF.md and README formatting.
+- `2e8227b` + `34880ac` — AGENTS.md / HANDOFF.md and README formatting.
   Working tree is clean at HEAD.
 - `backend/config/models.json` and `backend/audio/*` are gitignored
   (local state); `models.example.json` is the committed template.
