@@ -48,7 +48,6 @@ const audioLibrary = createAudioLibrary({
 });
 
 const ttsService = createTtsService({
-  registry,
   processManager,
   audioLibrary,
   timeoutMs: config.tts.timeoutMs,

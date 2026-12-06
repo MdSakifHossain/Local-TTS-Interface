@@ -1,8 +1,9 @@
 # Local TTS Interface — Backend
 
 Bun-based backend for managing local TTS models via llama.cpp `llama-server`
-processes. Foundational stage: HTTP API, configuration, model registry, and a
-reliable process lifecycle. No real TTS generation yet.
+processes. HTTP API, configuration, model registry, process lifecycle, speech
+generation, and a persisted audio library. CORS is enabled on every response
+so a browser frontend can call the API directly.
 
 ## Requirements
 
@@ -27,6 +28,8 @@ Edit it to point at your llama-server binary and GGUF models.
   "server": { "host": "127.0.0.1", "port": 3100 },
   "llamaServerPath": "/usr/local/bin/llama-server",
   "logsDir": "logs",
+  "audioDir": "audio",
+  "tts": { "timeoutMs": 120000 },
   "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
   "models": [
     {
@@ -34,7 +37,9 @@ Edit it to point at your llama-server binary and GGUF models.
       "displayName": "Kokoro (example)",
       "modelPath": "~/models/kokoro-Q8.gguf",
       "port": 9940,
-      "args": ["-ngl", "99", "--tts-voice", "af_heart"]
+      "defaultVoice": "af_heart",
+      "voices": ["af_heart", "am_michael", "bf_emma"],
+      "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
     }
   ]
 }
@@ -44,13 +49,19 @@ Edit it to point at your llama-server binary and GGUF models.
   rejected at validation; processes are only ever spawned via argv arrays.
 - Per-model flags are passed straight to `llama-server` (see its README for
   available flags, e.g. `--tts-voice`, `--tts-lang`).
+- `models[].voices` (optional) declares the voices the model ships; `speak`
+  rejects unknown voices with a helpful 400 instead of an upstream error.
+  `models[].defaultVoice` (optional) is used when a request omits `voice`.
+- Kokoro TTS models need **both** files: `-m <model.gguf>` and
+  `-mm <mmproj.gguf>` (the multimodal projector).
 
 ## HTTP API
 
 | Method | Path                        | Description                                              |
 | ------ | --------------------------- | -------------------------------------------------------- |
 | GET    | `/api/health`               | `{ status, version, uptimeSeconds }`                     |
-| GET    | `/api/models`               | Registry listing + current process state                 |
+| GET    | `/api/models`               | Registry listing (incl. `voices`, `defaultVoice`) + process state |
+| GET    | `/api/models/:id`           | One model's view (same shape as a list entry)            |
 | GET    | `/api/models/:id/status`    | Process state for one model                              |
 | POST   | `/api/models/:id/start`     | Spawn + wait until healthy (blocking; 409 if running)    |
 | POST   | `/api/models/:id/stop`      | SIGTERM/SIGKILL the model process                        |
@@ -71,6 +82,7 @@ curl -o out.wav "http://127.0.0.1:3100$(jq -r .url record.json)"
 Errors are JSON: expected failures carry meaningful statuses (400 bad input,
 404 unknown model/audio, 409 wrong process state, 502 llama-server failure).
 Unexpected errors return JSON 500 and are logged; they never crash the server.
+Every response (including errors and CORS preflights) carries CORS headers.
 
 Generated audio is stored in `audioDir` (default `audio/`) with an `index.json`
 sidecar, so files and their metadata survive backend restarts.

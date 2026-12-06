@@ -74,12 +74,25 @@ export function validateConfig(raw) {
       }
     }
 
+    // Optional voice metadata for UIs: the list of voices the model
+    // ships and the voice used when a request does not specify one.
+    if (model.voices !== undefined) {
+      if (!Array.isArray(model.voices) || model.voices.some((v) => typeof v !== "string")) {
+        throw new ConfigError(`${context}.voices must be an array of strings`);
+      }
+    }
+    if (model.defaultVoice !== undefined && typeof model.defaultVoice !== "string") {
+      throw new ConfigError(`${context}.defaultVoice must be a string`);
+    }
+
     return {
       id,
       displayName: typeof model.displayName === "string" ? model.displayName : id,
       modelPath: expandHome(requireString(model, "modelPath", context)),
       port,
       args: model.args ?? [],
+      voices: model.voices ?? [],
+      defaultVoice: model.defaultVoice ?? null,
     };
   });
 

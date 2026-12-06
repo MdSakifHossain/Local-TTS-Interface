@@ -39,11 +39,11 @@ function startServer({ processStatuses = {}, startedModels = [], stoppedModels =
   };
 
   const fakeTtsService = {
-    speak: async (id, opts) => {
+    speak: async (model, opts) => {
       if (opts.text === "NOTRUNNING") {
         throw new ApiError("Model kokoro is not running (state: stopped).", 409);
       }
-      return audioLibrary.save({ modelId: id, bytes: new TextEncoder().encode("RIFFtest") });
+      return audioLibrary.save({ modelId: model.id, bytes: new TextEncoder().encode("RIFFtest") });
     },
   };
 
@@ -63,7 +63,7 @@ describe("HTTP API: basic", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.status).toBe("ok");
-    expect(body.version).toBe("0.2.0");
+    expect(body.version).toBe("0.3.0");
   });
 
   test("GET /api/models lists models with process state", async () => {

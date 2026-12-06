@@ -2,12 +2,15 @@
 // No business logic lives here. Expected failures (ApiError) become
 // JSON errors; unexpected errors are rethrown to Bun.serve's error
 // handler, which logs them and returns a 500.
+//
+// Every path also gets an OPTIONS handler (CORS preflight) and every
+// response carries CORS headers, so any browser UI can call this API.
 
-import { json, errorResponse } from "./responses.js";
+import { json, errorResponse, fileResponse, preflightResponse, CORS_HEADERS } from "./responses.js";
 import { ApiError } from "../errors.js";
 import { STATE } from "../processes/process-manager.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 /** Wrap a handler: translate ApiError, rethrow the unexpected. */
 function wrap(handler) {
@@ -34,14 +37,28 @@ async function parseJsonBody(req) {
   }
 }
 
+/** Serializable view of a model, with or without process state. */
+function modelView(model, processManager, { withProcess = true } = {}) {
+  const view = {
+    id: model.id,
+    displayName: model.displayName,
+    port: model.port,
+    voices: model.voices,
+    defaultVoice: model.defaultVoice,
+  };
+  if (withProcess) view.process = processManager.getStatus(model.id);
+  return view;
+}
+
 export function createRoutes({ registry, processManager, ttsService, audioLibrary }) {
   /** Resolve a :id param to a known model, or 404. */
   function requireModel(id) {
-    if (!registry.has(id)) throw new ApiError(`Unknown model id: ${id}`, 404);
-    return id;
+    const model = registry.list().find((m) => m.id === id);
+    if (!model) throw new ApiError(`Unknown model id: ${id}`, 404);
+    return model;
   }
 
-  return {
+  const definition = {
     "/api/health": {
       GET: () =>
         json({
@@ -54,47 +71,46 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
     "/api/models": {
       GET: () =>
         json({
-          models: registry.list().map((model) => ({
-            id: model.id,
-            displayName: model.displayName,
-            port: model.port,
-            process: processManager.getStatus(model.id),
-          })),
+          models: registry.list().map((model) => modelView(model, processManager)),
         }),
+    },
+
+    "/api/models/:id": {
+      GET: wrap((req) => json(modelView(requireModel(req.params.id), processManager))),
     },
 
     "/api/models/:id/status": {
       GET: wrap((req) => {
-        const id = requireModel(req.params.id);
-        return json({ model: id, process: processManager.getStatus(id) });
+        const model = requireModel(req.params.id);
+        return json({ model: model.id, process: processManager.getStatus(model.id) });
       }),
     },
 
     "/api/models/:id/start": {
       POST: wrap(async (req) => {
-        const id = requireModel(req.params.id);
-        const current = processManager.getStatus(id);
+        const model = requireModel(req.params.id);
+        const current = processManager.getStatus(model.id);
         if (current.state === STATE.RUNNING || current.state === STATE.STARTING) {
-          throw new ApiError(`Model ${id} is already ${current.state}`, 409);
+          throw new ApiError(`Model ${model.id} is already ${current.state}`, 409);
         }
         // Blocking on purpose: model load can take a while, and the
         // caller gets the final state in one response.
-        const process = await processManager.start(id);
-        return json({ model: id, process });
+        const process = await processManager.start(model.id);
+        return json({ model: model.id, process });
       }),
     },
 
     "/api/models/:id/stop": {
       POST: wrap(async (req) => {
-        const id = requireModel(req.params.id);
-        const process = await processManager.stop(id);
-        return json({ model: id, process });
+        const model = requireModel(req.params.id);
+        const process = await processManager.stop(model.id);
+        return json({ model: model.id, process });
       }),
     },
 
     "/api/models/:id/speak": {
       POST: wrap(async (req) => {
-        const id = requireModel(req.params.id);
+        const model = requireModel(req.params.id);
         const body = await parseJsonBody(req);
 
         const { text, voice, lang } = body;
@@ -108,7 +124,7 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
           throw new ApiError("Body field 'lang' must be a string", 400);
         }
 
-        const audio = await ttsService.speak(id, { text, voice, lang });
+        const audio = await ttsService.speak(model, { text, voice, lang });
         return json(audio, 201);
       }),
     },
@@ -120,9 +136,7 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
     "/api/audio/:id": {
       GET: wrap((req) => {
         const record = audioLibrary.get(req.params.id);
-        return new Response(Bun.file(audioLibrary.pathOf(record)), {
-          headers: { "content-type": record.contentType },
-        });
+        return fileResponse(Bun.file(audioLibrary.pathOf(record)), record.contentType);
       }),
       DELETE: wrap((req) => {
         const record = audioLibrary.remove(req.params.id);
@@ -133,4 +147,13 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
     // Explicit 404 for anything under /api that isn't defined above.
     "/api/*": () => errorResponse("Not found", 404),
   };
+
+  // Attach a CORS preflight handler to every path.
+  const routes = {};
+  for (const [path, methods] of Object.entries(definition)) {
+    routes[path] = { OPTIONS: preflightResponse, ...methods };
+  }
+  return routes;
 }
+
+export { CORS_HEADERS };

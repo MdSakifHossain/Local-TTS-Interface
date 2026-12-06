@@ -19,7 +19,9 @@
       "displayName": "Kokoro (example)",
       "modelPath": "~/models/kokoro-Q8.gguf",
       "port": 9940,
-      "args": ["-ngl", "99", "--tts-voice", "af_heart"]
+      "defaultVoice": "af_heart",
+      "voices": ["af_heart", "am_michael", "bf_emma"],
+      "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
     }
   ]
 }

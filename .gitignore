@@ -3,3 +3,4 @@ logs/
 audio/
 backend/config/models.json
 *.log
+backend/voice-samples/
