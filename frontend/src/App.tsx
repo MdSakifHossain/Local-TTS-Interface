@@ -359,7 +359,7 @@ export function App() {
   return (
     <div className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-medium">Local TTS</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Local TTS</h1>
         <div className="flex items-center gap-2">
           <LibrarySheet />
           {health ? (
