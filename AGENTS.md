@@ -3,17 +3,17 @@
 Read first, so any session can work without re-litigating settled decisions.
 This file holds the workflow; the details live in dedicated files:
 
-| Topic | File |
-|---|---|
-| Hard constraints | `docs/constraints.md` |
-| Settled architectural + scope decisions | `docs/decisions.md` |
-| Commands | `docs/commands.md` |
-| Machine-specific environment facts | `docs/environment.md` |
-| Kokoro model specifics | `docs/kokoro.md` |
-| Frontend conventions | `docs/frontend.md` |
-| Current state / what to do next | `HANDOFF.md` |
-| Task list | `TODO.md` |
-| API docs | `backend/README.md` |
+| Topic                                   | File                  |
+| --------------------------------------- | --------------------- |
+| Hard constraints                        | `docs/constraints.md` |
+| Settled architectural + scope decisions | `docs/decisions.md`   |
+| Commands                                | `docs/commands.md`    |
+| Machine-specific environment facts      | `docs/environment.md` |
+| Kokoro model specifics                  | `docs/kokoro.md`      |
+| Frontend conventions                    | `docs/frontend.md`    |
+| Current state / what to do next         | `HANDOFF.md`          |
+| Task list                               | `TODO.md`             |
+| API docs                                | `backend/README.md`   |
 
 Everything in this repo except the root `package.json` is the agent's arsenal
 and instructions — agents keep `AGENTS.md`, `docs/`, `HANDOFF.md`, and
@@ -53,7 +53,7 @@ frontend in `frontend/`.
 ## Definition of done
 
 1. `bun test` passes. 2. New endpoints documented in `backend/README.md`.
-3. Live curl smoke test (happy + error paths) if HTTP/lifecycle changed.
-4. Relevant `docs/` files and `HANDOFF.md`/`TODO.md` updated as needed.
-5. Committed, clean tree.
-6. Report changes, tests, limitations.
+2. Live curl smoke test (happy + error paths) if HTTP/lifecycle changed.
+3. Relevant `docs/` files and `HANDOFF.md`/`TODO.md` updated as needed.
+4. Committed, clean tree.
+5. Report changes, tests, limitations.
