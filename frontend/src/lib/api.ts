@@ -49,3 +49,7 @@ export function listAudio() {
 export function deleteAudio(id) {
   return request(`/api/audio/${id}`, { method: "DELETE" })
 }
+
+export function clearAudio() {
+  return request("/api/audio", { method: "DELETE" })
+}

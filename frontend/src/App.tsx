@@ -1,25 +1,7 @@
 // @ts-nocheck
-import { useCallback, useEffect, useState } from "react"
-import {
-  ChevronRight,
-  Mars,
-  Play,
-  RotateCcwClock,
-  Square,
-  Trash2,
-  Venus,
-  Volume2,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import {
   Card,
   CardContent,
@@ -28,25 +10,18 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@/components/ui/radio-group"
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   Sheet,
   SheetContent,
@@ -55,8 +30,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
+  clearAudio,
   deleteAudio,
   getHealth,
   listAudio,
@@ -65,6 +42,20 @@ import {
   startModel,
   stopModel,
 } from "@/lib/api"
+import { cn } from "@/lib/utils"
+import {
+  ChevronRight,
+  Download,
+  Mars,
+  Pause,
+  Play,
+  RotateCcwClock,
+  Square,
+  Trash2,
+  Venus,
+  Volume2,
+} from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`
@@ -89,7 +80,14 @@ function prettyVoice(voice) {
 
 function formatTime(iso) {
   try {
-    return new Date(iso).toLocaleString()
+    const diff = Date.now() - new Date(iso).getTime()
+    const mins = Math.floor(diff / 60000)
+    if (mins < 1) return "just now"
+    if (mins < 60) return `${mins}m ago`
+    const hrs = Math.floor(mins / 60)
+    if (hrs < 24) return `${hrs}h ago`
+    const days = Math.floor(hrs / 24)
+    return `${days}d ago`
   } catch {
     return iso
   }
@@ -117,6 +115,39 @@ function LibrarySheet() {
   const [error, setError] = useState(null)
   // One expanded item at a time; all collapsed by default.
   const [expandedId, setExpandedId] = useState(null)
+  const [playingId, setPlayingId] = useState(null)
+  const [clearing, setClearing] = useState(false)
+  const audioRefs = useRef({})
+  // Standalone player for trigger-button playback. Collapsible content is
+  // unmounted when collapsed, so its <audio> element can't be used.
+  const triggerAudioRef = useRef(null)
+
+  function togglePlay(record) {
+    const current = triggerAudioRef.current
+    if (current && current.dataset.recordId === record.id) {
+      if (!current.paused) {
+        current.pause()
+        return
+      }
+      // Paused or ended: resume (play() restarts ended clips from 0).
+      current.play().catch(() => {})
+      return
+    }
+    current?.pause()
+    // Avoid double playback with the content <audio> element, if mounted.
+    audioRefs.current[record.id]?.pause()
+    const audio = new Audio(record.url)
+    audio.dataset.recordId = record.id
+    audio.onplay = () => setPlayingId(record.id)
+    audio.onpause = () =>
+      setPlayingId((id) => (id === record.id ? null : id))
+    audio.onended = () =>
+      setPlayingId((id) => (id === record.id ? null : id))
+    audio.onerror = () =>
+      setPlayingId((id) => (id === record.id ? null : id))
+    triggerAudioRef.current = audio
+    audio.play().catch(() => {})
+  }
 
   // Load the library on mount (for the button count) and refresh whenever
   // the sheet opens so the items are always current.
@@ -129,6 +160,16 @@ function LibrarySheet() {
       })
   }, [open])
 
+  // Stop playback if the current record disappears (e.g. deleted).
+  useEffect(() => {
+    const ids = new Set(items.map((i) => i.id))
+    if (playingId && !ids.has(playingId)) {
+      audioRefs.current[playingId]?.pause()
+      triggerAudioRef.current?.pause()
+      triggerAudioRef.current = null
+      setPlayingId(null)
+    }
+  }, [items, playingId])
 
   async function handleDelete(id) {
     setBusyId(id)
@@ -155,8 +196,34 @@ function LibrarySheet() {
       <SheetContent side="right" className="gap-0">
         <SheetHeader>
           <SheetTitle>Audio library</SheetTitle>
-          <SheetDescription>Newest first · persisted by the backend</SheetDescription>
+          <SheetDescription>
+            Newest first · persisted by the backend
+          </SheetDescription>
         </SheetHeader>
+        <div className="flex items-center justify-end px-6">
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={clearing || items.length === 0}
+            onClick={async () => {
+              setClearing(true)
+              try {
+                await clearAudio()
+                triggerAudioRef.current?.pause()
+                triggerAudioRef.current = null
+                setPlayingId(null)
+                setItems(await listAudio())
+              } catch (err) {
+                setError(err.message)
+              } finally {
+                setClearing(false)
+              }
+            }}
+          >
+            <Trash2 data-icon="inline-start" />
+            Clear all
+          </Button>
+        </div>
         <div className="flex flex-col gap-4 overflow-y-auto px-6 pb-6">
           {error && (
             <Alert variant="destructive">
@@ -169,7 +236,8 @@ function LibrarySheet() {
               <EmptyHeader>
                 <EmptyTitle>No audio yet</EmptyTitle>
                 <EmptyDescription>
-                  Synthesize something with the speak form and it will show up here.
+                  Synthesize something with the speak form and it will show up
+                  here.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -180,7 +248,9 @@ function LibrarySheet() {
                 <Collapsible
                   key={record.id}
                   open={expanded}
-                  onOpenChange={(next) => setExpandedId(next ? record.id : null)}
+                  onOpenChange={(next) =>
+                    setExpandedId(next ? record.id : null)
+                  }
                 >
                   <CollapsibleTrigger
                     render={
@@ -193,16 +263,62 @@ function LibrarySheet() {
                   >
                     <ChevronRight
                       data-icon="inline-start"
-                      className={cn("transition-transform", expanded && "rotate-90")}
+                      className={cn(
+                        "transition-transform",
+                        expanded && "rotate-90"
+                      )}
                     />
                     <span className="flex flex-1 flex-wrap items-center justify-end gap-1.5">
-                      {record.voice && <Badge variant="secondary">{record.voice}</Badge>}
-                      <Badge variant="outline">{formatTime(record.createdAt)}</Badge>
-                      <Badge variant="outline">{formatBytes(record.bytes)}</Badge>
+                      <Badge variant="outline">
+                        {formatTime(record.createdAt)}
+                      </Badge>
+                      {record.url && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              const a = document.createElement("a")
+                              a.href = record.url
+                              a.download = record.filename
+                              a.click()
+                            }}
+                          >
+                            <Download data-icon="inline-start" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              togglePlay(record)
+                            }}
+                          >
+                            {playingId === record.id ? (
+                              <Pause data-icon="inline-start" size={16} />
+                            ) : (
+                              <Play data-icon="inline-start" size={16} />
+                            )}
+                          </Button>
+                        </>
+                      )}
                     </span>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="flex flex-col gap-3 pt-3">
-                    <audio controls src={record.url} className="w-full" />
+                    {record.voice && (
+                      <Badge variant="secondary">{record.voice}</Badge>
+                    )}
+                    <Badge variant="outline">{formatBytes(record.bytes)}</Badge>
+                    <audio
+                      ref={(el) => {
+                        if (el) audioRefs.current[record.id] = el
+                        else delete audioRefs.current[record.id]
+                      }}
+                      controls
+                      src={record.url}
+                      className="w-full"
+                    />
                     <div className="flex justify-end">
                       <Button
                         size="sm"
@@ -227,8 +343,12 @@ function LibrarySheet() {
 
 function SpeakCard({ model }) {
   const [text, setText] = useState("")
-  const [voice, setVoice] = useState(model.defaultVoice ?? model.voices?.[0] ?? "")
-  const [gender, setGender] = useState(voiceGender(model.defaultVoice ?? model.voices?.[0] ?? "af_heart"))
+  const [voice, setVoice] = useState(
+    model.defaultVoice ?? model.voices?.[0] ?? ""
+  )
+  const [gender, setGender] = useState(
+    voiceGender(model.defaultVoice ?? model.voices?.[0] ?? "af_heart")
+  )
   const [speaking, setSpeaking] = useState(false)
 
   const voicesByGender = {
@@ -286,7 +406,11 @@ function SpeakCard({ model }) {
                   </TabsTrigger>
                 </TabsList>
                 {["female", "male"].map((g) => (
-                  <TabsContent key={g} value={g} className="flex flex-col gap-3">
+                  <TabsContent
+                    key={g}
+                    value={g}
+                    className="flex flex-col gap-3"
+                  >
                     {["American", "British"].map((locale) => {
                       const group = voicesByGender[g].filter(
                         (v) => voiceLocale(v) === locale
@@ -392,7 +516,9 @@ export function App() {
       await (action === "start" ? startModel(id) : stopModel(id))
       await refresh()
     } catch (err) {
-      setActionError(`${action === "start" ? "Start" : "Stop"} failed: ${err.message}`)
+      setActionError(
+        `${action === "start" ? "Start" : "Stop"} failed: ${err.message}`
+      )
     } finally {
       setBusy(null)
     }
@@ -412,7 +538,9 @@ export function App() {
               API v{health.version} · up {Math.round(health.uptimeSeconds)}s
             </Badge>
           ) : (
-            <Badge variant="outline">{backendError ? "offline" : "connecting…"}</Badge>
+            <Badge variant="outline">
+              {backendError ? "offline" : "connecting…"}
+            </Badge>
           )}
         </div>
       </header>
@@ -446,16 +574,29 @@ export function App() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex items-center justify-between gap-2">
-              <Badge variant={stateBadgeVariant(state)}>{state ?? "unknown"}</Badge>
+              <Badge variant={stateBadgeVariant(state)}>
+                {state ?? "unknown"}
+              </Badge>
               <div className="flex items-center gap-2">
                 {(state === "stopped" || state === "failed" || !state) && (
-                  <Button size="sm" disabled={isBusy} onClick={() => runAction(model.id, "start")}>
-                    <Play /> {isBusy && busy.action === "start" ? "Starting…" : "Start"}
+                  <Button
+                    size="sm"
+                    disabled={isBusy}
+                    onClick={() => runAction(model.id, "start")}
+                  >
+                    <Play />{" "}
+                    {isBusy && busy.action === "start" ? "Starting…" : "Start"}
                   </Button>
                 )}
                 {state === "running" && (
-                  <Button size="sm" variant="destructive" disabled={isBusy} onClick={() => runAction(model.id, "stop")}>
-                    <Square /> {isBusy && busy.action === "stop" ? "Stopping…" : "Stop"}
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={isBusy}
+                    onClick={() => runAction(model.id, "stop")}
+                  >
+                    <Square />{" "}
+                    {isBusy && busy.action === "stop" ? "Stopping…" : "Stop"}
                   </Button>
                 )}
               </div>

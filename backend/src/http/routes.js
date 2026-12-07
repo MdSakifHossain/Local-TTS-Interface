@@ -131,6 +131,10 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
 
     "/api/audio": {
       GET: () => json({ audio: audioLibrary.list() }),
+      DELETE: () => {
+        audioLibrary.clear();
+        return json({ ok: true });
+      },
     },
 
     "/api/audio/:id": {

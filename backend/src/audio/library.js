@@ -94,5 +94,15 @@ export function createAudioLibrary({ dir }) {
       persistIndex();
       return record;
     },
+
+    /** Delete every record and its file. Returns the list that was cleared. */
+    clear() {
+      for (const record of records.values()) {
+        rmSync(this.pathOf(record), { force: true });
+      }
+      records.clear();
+      persistIndex();
+      return [];
+    },
   };
 }

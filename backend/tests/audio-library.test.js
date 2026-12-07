@@ -76,4 +76,18 @@ describe("audio library", () => {
     writeFileSync(join(dir, "index.json"), "{ corrupt");
     expect(() => createAudioLibrary({ dir })).toThrow(/corrupt/);
   });
+
+  test("clear deletes all records and files", () => {
+    const dir = tempDir();
+    const lib = createAudioLibrary({ dir });
+    const r1 = lib.save({ modelId: "m", bytes: new Uint8Array([1]) });
+    const r2 = lib.save({ modelId: "m", bytes: new Uint8Array([2]) });
+    expect(lib.list()).toHaveLength(2);
+
+    const result = lib.clear();
+    expect(result).toEqual([]);
+    expect(lib.list()).toHaveLength(0);
+    expect(existsSync(join(dir, r1.filename))).toBe(false);
+    expect(existsSync(join(dir, r2.filename))).toBe(false);
+  });
 });
