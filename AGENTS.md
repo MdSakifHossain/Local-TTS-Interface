@@ -41,7 +41,7 @@ frontend in `frontend/`.
 - After work: run `bun test`; update `HANDOFF.md` if there's anything the next
   session must know (leave it empty otherwise — see its header); update
   `TODO.md` (delete verified-done items); review the diff.
-- Git: root repo, branch `main`. Never commit secrets, real model config,
+- Git: root repo, branch `main`. **GOLDEN RULE: always `git add` and commit** — every completed change gets committed in the same session; never leave work uncommitted. Never commit secrets, real model config,
   generated audio, or ignored local data. Never discard user changes. Small
   meaningful commits; checkpoint before risky changes. Don't record commit
   history in docs.
