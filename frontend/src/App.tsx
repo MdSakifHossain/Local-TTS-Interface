@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react"
-import { Library, Mars, Play, Square, Venus } from "lucide-react"
+import { Mars, Play, RotateCcwClock, Square, Venus } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -101,15 +101,17 @@ function LibrarySheet() {
   const [busyId, setBusyId] = useState(null)
   const [error, setError] = useState(null)
 
-  // Load the library each time the sheet opens so it is always current.
+  // Load the library on mount (for the button count) and refresh whenever
+  // the sheet opens so the items are always current.
   useEffect(() => {
-    if (!open) return
+    if (!open && items.length > 0) return
     listAudio()
       .then(setItems)
       .catch(() => {
         // Listing failure is non-fatal; the sheet keeps its last items.
       })
   }, [open])
+
 
   async function handleDelete(id) {
     setBusyId(id)
@@ -129,7 +131,7 @@ function LibrarySheet() {
       <SheetTrigger
         render={
           <Button variant="outline" size="sm">
-            <Library data-icon="inline-start" /> Library
+            <RotateCcwClock data-icon="inline-start" /> Library ({items.length})
           </Button>
         }
       />
