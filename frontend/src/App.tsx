@@ -42,9 +42,8 @@ import {
   startModel,
   stopModel,
 } from "@/lib/api"
-import { cn } from "@/lib/utils"
 import {
-  ChevronRight,
+  ChevronDown,
   Download,
   Mars,
   Pause,
@@ -139,12 +138,9 @@ function LibrarySheet() {
     const audio = new Audio(record.url)
     audio.dataset.recordId = record.id
     audio.onplay = () => setPlayingId(record.id)
-    audio.onpause = () =>
-      setPlayingId((id) => (id === record.id ? null : id))
-    audio.onended = () =>
-      setPlayingId((id) => (id === record.id ? null : id))
-    audio.onerror = () =>
-      setPlayingId((id) => (id === record.id ? null : id))
+    audio.onpause = () => setPlayingId((id) => (id === record.id ? null : id))
+    audio.onended = () => setPlayingId((id) => (id === record.id ? null : id))
+    audio.onerror = () => setPlayingId((id) => (id === record.id ? null : id))
     triggerAudioRef.current = audio
     audio.play().catch(() => {})
   }
@@ -200,7 +196,7 @@ function LibrarySheet() {
             Newest first · persisted by the backend
           </SheetDescription>
         </SheetHeader>
-        <div className="flex items-center justify-end px-6">
+        <div className="flex items-center justify-end px-6 pb-6">
           <Button
             size="sm"
             variant="destructive"
@@ -247,6 +243,7 @@ function LibrarySheet() {
               return (
                 <Collapsible
                   key={record.id}
+                  className="rounded-md data-open:bg-muted"
                   open={expanded}
                   onOpenChange={(next) =>
                     setExpandedId(next ? record.id : null)
@@ -255,28 +252,21 @@ function LibrarySheet() {
                   <CollapsibleTrigger
                     render={
                       <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-between"
+                        variant="ghost"
+                        size="lg"
+                        className="w-full"
                       />
                     }
                   >
-                    <ChevronRight
-                      data-icon="inline-start"
-                      className={cn(
-                        "transition-transform",
-                        expanded && "rotate-90"
-                      )}
-                    />
-                    <span className="flex flex-1 flex-wrap items-center justify-end gap-1.5">
-                      <Badge variant="outline">
-                        {formatTime(record.createdAt)}
-                      </Badge>
+                    <Badge variant="outline">
+                      {formatTime(record.createdAt)}
+                    </Badge>
+                    <span className="ml-auto flex items-center gap-1.5 py-4">
                       {record.url && (
                         <>
                           <Button
-                            size="sm"
-                            variant="ghost"
+                            size="icon-sm"
+                            variant="outline"
                             onClick={(e) => {
                               e.stopPropagation()
                               const a = document.createElement("a")
@@ -288,8 +278,8 @@ function LibrarySheet() {
                             <Download data-icon="inline-start" />
                           </Button>
                           <Button
-                            size="sm"
-                            variant="ghost"
+                            size="icon-sm"
+                            variant="outline"
                             onClick={(e) => {
                               e.stopPropagation()
                               togglePlay(record)
@@ -303,9 +293,10 @@ function LibrarySheet() {
                           </Button>
                         </>
                       )}
+                      <ChevronDown className="transition-transform group-data-panel-open/button:rotate-180" />
                     </span>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="flex flex-col gap-3 pt-3">
+                  <CollapsibleContent className="flex flex-col items-start gap-2 p-2.5 pt-0 text-sm">
                     {record.voice && (
                       <Badge variant="secondary">{record.voice}</Badge>
                     )}
@@ -319,7 +310,7 @@ function LibrarySheet() {
                       src={record.url}
                       className="w-full"
                     />
-                    <div className="flex justify-end">
+                    <div className="flex w-full justify-end">
                       <Button
                         size="sm"
                         variant="destructive"
