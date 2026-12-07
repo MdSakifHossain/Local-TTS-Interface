@@ -1,6 +1,16 @@
 // @ts-nocheck
 import { useCallback, useEffect, useState } from "react"
-import { Mars, Play, RotateCcwClock, Square, Venus } from "lucide-react"
+import {
+  ChevronRight,
+  Mars,
+  Play,
+  RotateCcwClock,
+  Square,
+  Trash2,
+  Venus,
+  Volume2,
+} from "lucide-react"
+import { cn } from "@/lib/utils"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,6 +36,11 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/components/ui/radio-group"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import {
   Tabs,
   TabsContent,
@@ -100,6 +115,8 @@ function LibrarySheet() {
   const [items, setItems] = useState([])
   const [busyId, setBusyId] = useState(null)
   const [error, setError] = useState(null)
+  // One expanded item at a time; all collapsed by default.
+  const [expandedId, setExpandedId] = useState(null)
 
   // Load the library on mount (for the button count) and refresh whenever
   // the sheet opens so the items are always current.
@@ -157,26 +174,50 @@ function LibrarySheet() {
               </EmptyHeader>
             </Empty>
           ) : (
-            items.map((record) => (
-              <div key={record.id} className="flex flex-col gap-2">
-                <audio controls src={record.url} className="w-full" />
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    {record.voice && <Badge variant="secondary">{record.voice}</Badge>}
-                    <span>{formatTime(record.createdAt)}</span>
-                    <span>{formatBytes(record.bytes)}</span>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busyId === record.id}
-                    onClick={() => handleDelete(record.id)}
+            items.map((record) => {
+              const expanded = expandedId === record.id
+              return (
+                <Collapsible
+                  key={record.id}
+                  open={expanded}
+                  onOpenChange={(next) => setExpandedId(next ? record.id : null)}
+                >
+                  <CollapsibleTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-between"
+                      />
+                    }
                   >
-                    {busyId === record.id ? "Deleting…" : "Delete"}
-                  </Button>
-                </div>
-              </div>
-            ))
+                    <ChevronRight
+                      data-icon="inline-start"
+                      className={cn("transition-transform", expanded && "rotate-90")}
+                    />
+                    <span className="flex flex-1 flex-wrap items-center justify-end gap-1.5">
+                      {record.voice && <Badge variant="secondary">{record.voice}</Badge>}
+                      <Badge variant="outline">{formatTime(record.createdAt)}</Badge>
+                      <Badge variant="outline">{formatBytes(record.bytes)}</Badge>
+                    </span>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="flex flex-col gap-3 pt-3">
+                    <audio controls src={record.url} className="w-full" />
+                    <div className="flex justify-end">
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={busyId === record.id}
+                        onClick={() => handleDelete(record.id)}
+                      >
+                        <Trash2 data-icon="inline-start" />
+                        {busyId === record.id ? "Deleting…" : "Delete"}
+                      </Button>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              )
+            })
           )}
         </div>
       </SheetContent>
@@ -295,6 +336,7 @@ function SpeakCard({ model }) {
 
           <div>
             <Button type="submit" disabled={speaking || !text.trim()}>
+              <Volume2 data-icon="inline-start" />
               {speaking ? "Synthesizing…" : "Speak"}
             </Button>
           </div>
