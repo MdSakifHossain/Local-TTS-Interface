@@ -107,9 +107,8 @@ function stateBadgeVariant(state) {
   }
 }
 
-function LibrarySheet() {
+function LibrarySheet({ items, onItemsChange }) {
   const [open, setOpen] = useState(false)
-  const [items, setItems] = useState([])
   const [busyId, setBusyId] = useState(null)
   const [error, setError] = useState(null)
   // One expanded item at a time; all collapsed by default.
@@ -145,17 +144,6 @@ function LibrarySheet() {
     audio.play().catch(() => {})
   }
 
-  // Load the library on mount (for the button count) and refresh whenever
-  // the sheet opens so the items are always current.
-  useEffect(() => {
-    if (!open && items.length > 0) return
-    listAudio()
-      .then(setItems)
-      .catch(() => {
-        // Listing failure is non-fatal; the sheet keeps its last items.
-      })
-  }, [open])
-
   // Stop playback if the current record disappears (e.g. deleted).
   useEffect(() => {
     const ids = new Set(items.map((i) => i.id))
@@ -172,7 +160,7 @@ function LibrarySheet() {
     setError(null)
     try {
       await deleteAudio(id)
-      setItems(await listAudio())
+      await onItemsChange()
     } catch (err) {
       setError(err.message)
     } finally {
@@ -208,7 +196,7 @@ function LibrarySheet() {
                 triggerAudioRef.current?.pause()
                 triggerAudioRef.current = null
                 setPlayingId(null)
-                setItems(await listAudio())
+                await onItemsChange()
               } catch (err) {
                 setError(err.message)
               } finally {
@@ -348,7 +336,7 @@ function LibrarySheet() {
   )
 }
 
-function SpeakCard({ model }) {
+function SpeakCard({ model, onGenerated }) {
   const [text, setText] = useState("")
   const [voice, setVoice] = useState(
     model.defaultVoice ?? model.voices?.[0] ?? ""
@@ -373,6 +361,7 @@ function SpeakCard({ model }) {
     try {
       const result = await speakModel(model.id, { text: text.trim(), voice })
       setRecord(result)
+      onGenerated?.()
     } catch (err) {
       setError({ message: err.message, status: err.status })
     } finally {
@@ -489,6 +478,15 @@ export function App() {
   const [backendError, setBackendError] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [busy, setBusy] = useState(null) // { id, action } while a start/stop is in flight
+  const [audioItems, setAudioItems] = useState([])
+
+  const refreshAudio = useCallback(async () => {
+    try {
+      setAudioItems(await listAudio())
+    } catch {
+      // Listing failure is non-fatal; the library keeps its last items.
+    }
+  }, [])
 
   const refresh = useCallback(async () => {
     try {
@@ -503,7 +501,8 @@ export function App() {
 
   useEffect(() => {
     refresh()
-  }, [refresh])
+    refreshAudio()
+  }, [refresh, refreshAudio])
 
   // Poll while any model is in a transitional state (start/stop in flight
   // elsewhere, or a slow llama-server boot).
@@ -539,7 +538,7 @@ export function App() {
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
-          <LibrarySheet />
+          <LibrarySheet items={audioItems} onItemsChange={refreshAudio} />
           {health ? (
             <Badge variant="secondary">
               API v{health.version} · up {Math.round(health.uptimeSeconds)}s
@@ -615,7 +614,11 @@ export function App() {
       {models
         .filter((model) => model.process?.state === "running")
         .map((model) => (
-          <SpeakCard key={`speak-${model.id}`} model={model} />
+          <SpeakCard
+            key={`speak-${model.id}`}
+            model={model}
+            onGenerated={refreshAudio}
+          />
         ))}
     </div>
   )
