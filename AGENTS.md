@@ -15,6 +15,12 @@ This file holds the workflow; the details live in dedicated files:
 | Task list | `TODO.md` |
 | API docs | `backend/README.md` |
 
+Everything in this repo except the root `package.json` is the agent's arsenal
+and instructions — agents keep `AGENTS.md`, `docs/`, `HANDOFF.md`, and
+`TODO.md` up to date on the fly. The root `package.json` exists only for the
+user (one command, `bun run dev`, spins up backend + frontend); don't treat
+it as agent-facing material.
+
 ## Project
 
 Local-first TTS manager: Bun backend managing llama.cpp `llama-server` processes
