@@ -3,7 +3,8 @@
 Current state of the project, how to resume, and what comes next.
 Read `AGENTS.md` first for the working rules; this file is the _state_.
 
-Last updated: 2026-12-06 (frontend scaffold added; API v0.3.0).
+Last updated: 2026-12-07 (repo-root bun workspaces: one command `bun run dev`
+starts backend + frontend; API v0.3.0).
 
 ## One-paragraph status
 
@@ -20,6 +21,14 @@ model controls and the audio library UI are next (see `TODO.md`).
 
 ```sh
 export PATH="$HOME/.bun/bin:$PATH"     # bun lives here, not on default PATH
+
+# One command from the repo root (bun workspaces, root package.json):
+# starts backend (:3100, --watch) AND frontend Vite (:5173) in parallel.
+cd <repo root>
+bun install                            # once — frontend deps
+bun run dev                            # full-stack start; Ctrl-C stops both
+
+# Or backend only:
 cd backend
 bun test                               # expect: 57 pass, 0 fail
 bun run start                          # API on http://127.0.0.1:3100

@@ -1,10 +1,11 @@
 {
-  "name": "local-tts-backend",
-  "version": "0.3.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "start": "bun src/index.js",
-    "test": "bun test"
-  }
+    "name": "backend",
+    "version": "0.3.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "bun src/index.js",
+        "dev": "bun --watch src/index.js",
+        "test": "bun test"
+    }
 }

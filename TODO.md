@@ -14,6 +14,8 @@
 
 ## Completed
 
+- [x] Repo-root bun workspaces: one command `bun run dev` starts backend
+      (--watch, :3100) + frontend Vite (:5173) in parallel.
 - [x] Backend v0.3.0: lifecycle API, speak, audio library, CORS, 57 tests
       (commits `e49fb35`, `4eb05fa`).
 - [x] Frontend scaffold: Vite + React + TS + shadcn/ui in `frontend/`,

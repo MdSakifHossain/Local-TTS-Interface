@@ -113,6 +113,8 @@ Local-TTS-Interface/
 ├── AGENTS.md            # this file — rules
 ├── HANDOFF.md           # current state and session handoff
 ├── TODO.md              # active project tasks
+├── package.json         # repo root — bun workspaces (frontend, backend);
+│                        #   `bun run dev` starts both with one command
 ├── .gitignore
 ├── frontend/            # Vite + React + shadcn/ui (TS extensions, plain-JS code)
 └── backend/
@@ -141,9 +143,17 @@ This is the known project structure, not permission to reorganize it. Verify the
 ```sh
 export PATH="$HOME/.bun/bin:$PATH"   # bun is NOT on the non-login shell PATH
 
+# One command from the repo root (bun workspaces, root package.json):
+# starts backend (:3100, --watch) AND frontend Vite (:5173) in parallel.
+cd <repo root>
+bun install          # once — installs workspace deps (frontend)
+bun run dev          # full-stack start; Ctrl-C stops both
+
+# Or per service:
 cd backend
 bun test
 bun run start
+bun run dev          # same as start, with --watch reload
 bun src/index.js
 
 cd frontend          # bun/bunx only — never npm/npx

@@ -1,0 +1,11 @@
+{
+    "name": "Local-TTS-Interface",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "backend"
+    ],
+    "scripts": {
+        "dev": "bun run --parallel --filter '*' dev"
+    }
+}

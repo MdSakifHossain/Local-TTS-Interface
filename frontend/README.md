@@ -6,7 +6,9 @@ primitives, Tailwind v4).
 
 ## Run it
 
-Requires the backend running on port 3100 (`cd ../backend && bun run start`).
+Requires the backend running on port 3100. From the repo root, `bun run dev`
+starts backend and frontend together (bun workspaces); or start the backend
+alone with `cd ../backend && bun run start`.
 
 ```sh
 export PATH="$HOME/.bun/bin:$PATH"

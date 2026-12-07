@@ -15,8 +15,12 @@ so a browser frontend can call the API directly.
 ```sh
 bun install          # no dependencies, but creates the lockfile
 bun run start        # starts the HTTP API on 127.0.0.1:3100
+bun run dev          # same as start, with --watch reload
 bun test             # runs the test suite (no llama-server required)
 ```
+
+From the repo root, `bun run dev` starts this backend **and** the frontend
+dev server together (bun workspaces, root `package.json`).
 
 On first run, `config/models.json` is created from `config/models.example.json`.
 Edit it to point at your llama-server binary and GGUF models.
