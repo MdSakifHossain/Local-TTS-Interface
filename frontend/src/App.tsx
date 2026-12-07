@@ -103,7 +103,7 @@ function stateBadgeVariant(state) {
     case "stopping":
       return "outline"
     default:
-      return "secondary"
+      return "outline"
   }
 }
 
