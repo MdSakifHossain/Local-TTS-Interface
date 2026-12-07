@@ -236,10 +236,10 @@ function SpeakCard({ model }) {
               <Tabs value={gender} onValueChange={setGender}>
                 <TabsList>
                   <TabsTrigger value="female">
-                    <Venus /> Female
+                    <Venus /> Female ({voicesByGender.female.length})
                   </TabsTrigger>
                   <TabsTrigger value="male">
-                    <Mars /> Male
+                    <Mars /> Male ({voicesByGender.male.length})
                   </TabsTrigger>
                 </TabsList>
                 {["female", "male"].map((g) => (
@@ -252,7 +252,7 @@ function SpeakCard({ model }) {
                       return (
                         <div key={locale} className="flex flex-col gap-2">
                           <span className="text-xs font-medium text-muted-foreground">
-                            {locale}
+                            {locale} ({group.length})
                           </span>
                           <RadioGroup
                             value={voice}
