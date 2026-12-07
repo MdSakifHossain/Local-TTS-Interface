@@ -184,12 +184,12 @@ function LibrarySheet() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="lg">
             <RotateCcwClock data-icon="inline-start" /> Library ({items.length})
           </Button>
         }
       />
-      <SheetContent side="right" className="gap-0">
+      <SheetContent side="right" className="max-w-xl! gap-0">
         <SheetHeader>
           <SheetTitle>Audio library</SheetTitle>
           <SheetDescription>
@@ -243,7 +243,7 @@ function LibrarySheet() {
               return (
                 <Collapsible
                   key={record.id}
-                  className="rounded-md data-open:bg-muted"
+                  className="rounded-2xl data-open:bg-muted"
                   open={expanded}
                   onOpenChange={(next) =>
                     setExpandedId(next ? record.id : null)
@@ -254,7 +254,7 @@ function LibrarySheet() {
                       <Button
                         variant="ghost"
                         size="lg"
-                        className="w-full"
+                        className="w-full py-4"
                       />
                     }
                   >
@@ -296,30 +296,46 @@ function LibrarySheet() {
                       <ChevronDown className="transition-transform group-data-panel-open/button:rotate-180" />
                     </span>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="flex flex-col items-start gap-2 p-2.5 pt-0 text-sm">
-                    {record.voice && (
-                      <Badge variant="secondary">{record.voice}</Badge>
-                    )}
-                    <Badge variant="outline">{formatBytes(record.bytes)}</Badge>
-                    <audio
-                      ref={(el) => {
-                        if (el) audioRefs.current[record.id] = el
-                        else delete audioRefs.current[record.id]
-                      }}
-                      controls
-                      src={record.url}
-                      className="w-full"
-                    />
-                    <div className="flex w-full justify-end">
+                  <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
+                    <div className="flex w-full items-center gap-2">
+                      <audio
+                        ref={(el) => {
+                          if (el) audioRefs.current[record.id] = el
+                          else delete audioRefs.current[record.id]
+                        }}
+                        controls
+                        src={record.url}
+                        className="w-full"
+                      />
                       <Button
-                        size="sm"
+                        size="icon-sm"
                         variant="destructive"
                         disabled={busyId === record.id}
                         onClick={() => handleDelete(record.id)}
                       >
                         <Trash2 data-icon="inline-start" />
-                        {busyId === record.id ? "Deleting…" : "Delete"}
                       </Button>
+                    </div>
+
+                    <div className="flex w-full items-center justify-end gap-2">
+                      {record.voice && (
+                        <>
+                          <Badge variant="outline">
+                            {voiceLocale(record.voice)}
+                          </Badge>
+                          <Badge variant="outline">
+                            {voiceGender(record.voice) === "male"
+                              ? "Male"
+                              : "Female"}
+                          </Badge>
+                          <Badge variant="secondary">
+                            {prettyVoice(record.voice)}
+                          </Badge>
+                        </>
+                      )}
+                      <Badge variant="outline">
+                        {formatBytes(record.bytes)}
+                      </Badge>
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
