@@ -162,6 +162,8 @@ polling `status` — a backend change, not a frontend workaround.
 ## Git
 
 - Root: project root, branch `main`.
+- `6cea370` — repo-root bun workspaces; one command `bun run dev` starts
+  backend (--watch, :3100) + frontend Vite (:5173); docs updated.
 - `e49fb35` — foundational backend (57 tests).
 - `4eb05fa` — v0.3.0: voices/defaultVoice config + validation, CORS,
   hardened speak path, docs.
