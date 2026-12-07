@@ -113,6 +113,6 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 ## Definition of done
 
 1. `bun test` passes. 2. New endpoints documented in `backend/README.md`.
-3. Live curl smoke test (happy + error paths) if HTTP/lifecycle changed.
-4. Committed, clean tree. 5. `HANDOFF.md`/`TODO.md` updated. 6. Report changes,
+2. Live curl smoke test (happy + error paths) if HTTP/lifecycle changed.
+3. Committed, clean tree. 5. `HANDOFF.md`/`TODO.md` updated. 6. Report changes,
    tests, limitations.

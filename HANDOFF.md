@@ -14,7 +14,6 @@ dev proxy with real Kokoro. API v0.3.0. Working tree clean at `660d41b`.
 ## Resume
 
 ```sh
-export PATH="$HOME/.bun/bin:$PATH"
 bun install && bun run dev   # repo root: backend :3100 + frontend :5173
 curl http://127.0.0.1:3100/api/health   # check if already running
 pkill -f "bun src/inde[x].js"           # stop (kills model children)
@@ -59,8 +58,8 @@ Code layout: `backend/src/` (~10 small modules; `ls` it).
 ## Parked ideas (see TODO.md)
 
 1. Auto-start / start-on-demand model. 2. Startup check reporting missing
-model files clearly (HF snapshot hashes break on re-download). 3. Second
-TTS model as config-only entry. 4. Audio GC / max-library-size.
+   model files clearly (HF snapshot hashes break on re-download). 3. Second
+   TTS model as config-only entry. 4. Audio GC / max-library-size.
 
 ## Git log (recent)
 
