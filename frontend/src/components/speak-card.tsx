@@ -10,9 +10,16 @@ import {
 } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  AudioPlayer,
+  AudioPlayerPlay,
+  AudioPlayerSeek,
+  AudioPlayerTime,
+  AudioPlayerVolume,
+} from "@/components/ui/audio-player"
 import { VoicePicker } from "@/components/voice-picker"
 import { speakModel } from "@/lib/api"
-import { Volume2 } from "lucide-react"
+import { Pause, Play, Volume2 } from "lucide-react"
 import { useState } from "react"
 
 export function SpeakCard({ model, onGenerated }) {
@@ -85,9 +92,16 @@ export function SpeakCard({ model, onGenerated }) {
           </div>
 
           {record && (
-            <audio controls src={record.url} className="w-full">
-              <track kind="captions" />
-            </audio>
+            <AudioPlayer src={record.url} className="w-full">
+              <AudioPlayerPlay>
+                {({ playing }) =>
+                  playing ? <Pause data-icon="inline-start" /> : <Play data-icon="inline-start" />
+                }
+              </AudioPlayerPlay>
+              <AudioPlayerSeek />
+              <AudioPlayerTime />
+              <AudioPlayerVolume />
+            </AudioPlayer>
           )}
         </form>
       </CardContent>
