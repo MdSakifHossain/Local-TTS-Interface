@@ -9,17 +9,24 @@ import { synthesize } from "./tts-client.js";
 const TITLE_MAX_CHARS = 30;
 
 /**
- * Derive a short title from the spoken text: first non-empty line,
- * trimmed, capped at TITLE_MAX_CHARS (with an ellipsis when cut).
+ * Derive a short title from the spoken text: join non-empty lines (trimmed,
+ * space-separated) until at least TITLE_MAX_CHARS actual characters are
+ * collected; then cap at TITLE_MAX_CHARS with an ellipsis when cut. If the
+ * text runs out before 30 chars, the whole (short) title is kept.
  */
-function titleFromText(text) {
-  const firstLine = String(text)
+export function titleFromText(text) {
+  const lines = String(text)
     .split("\n")
     .map((line) => line.trim())
-    .find((line) => line.length > 0) ?? "";
-  return firstLine.length > TITLE_MAX_CHARS
-    ? `${firstLine.slice(0, TITLE_MAX_CHARS).trimEnd()}\u2026`
-    : firstLine;
+    .filter((line) => line.length > 0);
+  let title = "";
+  for (const line of lines) {
+    title += (title ? " " : "") + line;
+    if (title.length >= TITLE_MAX_CHARS) break;
+  }
+  return title.length > TITLE_MAX_CHARS
+    ? `${title.slice(0, TITLE_MAX_CHARS).trimEnd()}\u2026`
+    : title;
 }
 
 /**

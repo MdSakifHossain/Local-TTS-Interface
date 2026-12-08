@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 59 tests; no real llama-server/model needed
+bun test             # 65 tests; no real llama-server/model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -62,9 +62,10 @@ curl -o out.wav "http://127.0.0.1:3100$(jq -r .url record.json)"
 Errors are JSON: 400/404/409/502 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
 `index.json` sidecar (survives restarts). Each record carries a `title`:
-the first non-empty line of the spoken text, trimmed and capped at 30 chars
-(with `…` when truncated) — shown as the audio player title in the UI.
-Older records without it display a static fallback.
+non-empty lines of the spoken text joined (trimmed, space-separated) until at
+least 30 chars are collected, then capped at 30 chars with `…` when cut —
+shown as the audio player title in the UI. Older records without it display a
+static fallback.
 
 ## Lifecycle
 
@@ -76,7 +77,7 @@ shutdown SIGTERMs all children first.
 
 ## Testing & layout
 
-`bun test`: 59 tests / 8 files, dummy fixtures in `tests/fixtures/` (health,
+`bun test`: 65 tests / 9 files, dummy fixtures in `tests/fixtures/` (health,
 /tts, crashes, hangs); `e2e.test.js` wires all real modules against a dummy.
 Source: `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-server}.js`,
