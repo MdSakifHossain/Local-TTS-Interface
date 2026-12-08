@@ -18,27 +18,21 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react"
 
-// Skeleton placeholder shaped like the audio player card, shown while a new
-// utterance is being synthesized.
-function AudioPlayerSkeleton() {
+// Spinner shown while a new utterance is being synthesized.
+function AudioPlayerLoading() {
   return (
-    <div className="flex w-full flex-col items-stretch gap-4 rounded-xl border p-4">
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-12 rounded-lg" />
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-3 w-24" />
-        </div>
-      </div>
-      <Skeleton className="h-2 w-full rounded-full" />
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-8 w-24 rounded-full" />
-        <Skeleton className="h-4 w-20" />
-      </div>
-    </div>
+    <Empty className="border py-12">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Spinner />
+        </EmptyMedia>
+        <EmptyTitle>Generating speech</EmptyTitle>
+        <EmptyDescription>Please wait, this only takes a moment.</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   )
 }
 
@@ -48,7 +42,7 @@ export function AudioPanel({ record, model, loading }) {
   return (
     <aside className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Output</h2>
-      {loading && <AudioPlayerSkeleton />}
+      {loading && <AudioPlayerLoading />}
       {!loading && !record && (
         <Empty className="border py-12">
           <EmptyHeader>
