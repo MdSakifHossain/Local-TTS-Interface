@@ -1,10 +1,10 @@
 // @ts-nocheck
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { AudioPanel } from "@/components/audio-panel"
 import { LibrarySheet } from "@/components/library-sheet"
 import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import {
   getHealth,
   listAudio,
@@ -74,7 +74,7 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-5xl flex-col gap-6 p-6">
+    <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="floating size-12" />
