@@ -25,3 +25,6 @@ v0.3.0). Nothing in flight.
 ## Next step
 
 None — pick up from `TODO.md`.
+
+Note: audiocn `audio-player` was installed into `frontend/` (committed)
+but is not yet wired into the UI — use it when a playback UI is requested.
