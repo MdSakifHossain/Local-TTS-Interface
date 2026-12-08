@@ -51,17 +51,19 @@ export function SpeakCard({ model, onGenerated }) {
           <FieldGroup>
             <VoicePicker model={model} voice={voice} onVoiceChange={setVoice} />
             <Field>
-              <FieldLabel htmlFor="speak-text">Text</FieldLabel>
+              <div className="flex items-center justify-between">
+                <FieldLabel htmlFor="speak-text">Text</FieldLabel>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {text.length}
+                </span>
+              </div>
               <Textarea
                 id="speak-text"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 placeholder="Type something to speak…"
-                rows={3}
+                rows={5}
               />
-              <div className="text-right text-xs text-muted-foreground tabular-nums">
-                {text.length}
-              </div>
             </Field>
           </FieldGroup>
 
