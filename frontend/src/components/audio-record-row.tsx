@@ -32,47 +32,47 @@ export function AudioRecordRow({
       open={expanded}
       onOpenChange={onToggleExpand}
     >
-      <CollapsibleTrigger
-        render={
-          <Button variant="ghost" size="lg" className="w-full py-4" />
-        }
-      >
-        <Badge variant="outline">{formatTime(record.createdAt)}</Badge>
-        <span className="ml-auto flex items-center gap-1.5 py-4">
-          {record.url && (
-            <>
-              <Button
-                size="icon-sm"
-                variant="outline"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  const a = document.createElement("a")
-                  a.href = record.url
-                  a.download = record.filename
-                  a.click()
-                }}
-              >
-                <Download data-icon="inline-start" />
-              </Button>
-              <Button
-                size="icon-sm"
-                variant="outline"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onTogglePlay(record)
-                }}
-              >
-                {isPlaying ? (
-                  <Pause data-icon="inline-start" size={16} />
-                ) : (
-                  <Play data-icon="inline-start" size={16} />
-                )}
-              </Button>
-            </>
-          )}
-          <ChevronDown className="transition-transform group-data-panel-open/button:rotate-180" />
-        </span>
-      </CollapsibleTrigger>
+      <div className="flex w-full items-center">
+        <CollapsibleTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="lg"
+              className="flex-1 justify-start py-4"
+            />
+          }
+        >
+          <Badge variant="outline">{formatTime(record.createdAt)}</Badge>
+          <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
+        </CollapsibleTrigger>
+        {record.url && (
+          <div className="flex items-center gap-1.5 pr-4">
+            <Button
+              size="icon-sm"
+              variant="outline"
+              onClick={() => {
+                const a = document.createElement("a")
+                a.href = record.url
+                a.download = record.filename
+                a.click()
+              }}
+            >
+              <Download data-icon="inline-start" />
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              onClick={() => onTogglePlay(record)}
+            >
+              {isPlaying ? (
+                <Pause data-icon="inline-start" size={16} />
+              ) : (
+                <Play data-icon="inline-start" size={16} />
+              )}
+            </Button>
+          </div>
+        )}
+      </div>
       <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
         <div className="flex w-full items-center gap-2">
           <audio
