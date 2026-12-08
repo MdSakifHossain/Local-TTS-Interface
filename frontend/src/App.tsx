@@ -110,17 +110,17 @@ export function App() {
         </Alert>
       )}
 
+      {models.map((model) => (
+        <ModelCard
+          key={model.id}
+          model={model}
+          busy={busy}
+          onAction={runAction}
+        />
+      ))}
+
       <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
-          {models.map((model) => (
-            <ModelCard
-              key={model.id}
-              model={model}
-              busy={busy}
-              onAction={runAction}
-            />
-          ))}
-
           {models
             .filter((model) => model.process?.state === "running")
             .map((model) => (
