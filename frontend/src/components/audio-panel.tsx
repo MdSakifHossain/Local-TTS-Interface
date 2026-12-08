@@ -11,6 +11,13 @@ import {
   AudioPlayerTitle,
   AudioPlayerVolume,
 } from "@/components/ui/audio-player"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react"
 
 // Right-hand panel showing the latest generated audio (audiocn AudioPlayer,
@@ -19,7 +26,20 @@ export function AudioPanel({ record, model }) {
   return (
     <aside className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Output</h2>
-      <AudioPlayer
+      {!record && (
+        <Empty className="border py-12">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Music />
+            </EmptyMedia>
+            <EmptyTitle>No audio yet</EmptyTitle>
+            <EmptyDescription>
+              Generate speech to hear it here.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+      {record && <AudioPlayer
         className="w-full flex-col items-stretch rounded-xl border p-4"
         src={record?.url}
       >
@@ -28,15 +48,11 @@ export function AudioPanel({ record, model }) {
             <Music className="size-5" />
           </span>
           <div className="flex min-w-0 flex-col">
-            <AudioPlayerTitle>
-              {record ? "Speech" : "No audio yet"}
-            </AudioPlayerTitle>
+            <AudioPlayerTitle>Speech</AudioPlayerTitle>
             <AudioPlayerDescription>
-              {record
-                ? [record.voice, model?.displayName ?? model?.id]
-                    .filter(Boolean)
-                    .join(" · ")
-                : "Generate speech to hear it here."}
+              {[record.voice, model?.displayName ?? model?.id]
+                .filter(Boolean)
+                .join(" · ")}
             </AudioPlayerDescription>
           </div>
         </div>
@@ -59,7 +75,7 @@ export function AudioPanel({ record, model }) {
           </AudioPlayerControls>
           <AudioPlayerVolume />
         </div>
-      </AudioPlayer>
+      </AudioPlayer>}
     </aside>
   )
 }
