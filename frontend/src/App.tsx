@@ -119,24 +119,26 @@ export function App() {
         />
       ))}
 
-      <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-6">
-          {models
-            .filter((model) => model.process?.state === "running")
-            .map((model) => (
-              <SpeakCard
-                key={`speak-${model.id}`}
-                model={model}
-                onGenerated={(record) => {
-                  refreshAudio()
-                  setLatestRecord(record)
-                }}
-              />
-            ))}
-        </div>
+      {models.some((model) => model.process?.state === "running") && (
+        <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-6">
+            {models
+              .filter((model) => model.process?.state === "running")
+              .map((model) => (
+                <SpeakCard
+                  key={`speak-${model.id}`}
+                  model={model}
+                  onGenerated={(record) => {
+                    refreshAudio()
+                    setLatestRecord(record)
+                  }}
+                />
+              ))}
+          </div>
 
-        <AudioPanel record={latestRecord} />
-      </div>
+          <AudioPanel record={latestRecord} />
+        </div>
+      )}
     </div>
   )
 }
