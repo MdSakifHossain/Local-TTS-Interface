@@ -19,6 +19,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
+import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
 import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react"
 
 // Spinner shown while a new utterance is being synthesized.
@@ -67,7 +68,8 @@ export function AudioPanel({ record, model, loading }) {
           <div className="flex min-w-0 flex-col">
             <AudioPlayerTitle>{record.title || "Speech"}</AudioPlayerTitle>
             <AudioPlayerDescription>
-              {[record.voice, model?.displayName ?? model?.id]
+              {[record.voice && `${voiceLocale(record.voice)} · ${voiceGender(record.voice) === "male" ? "Male" : "Female"} · ${prettyVoice(record.voice)}`,
+                model?.displayName ?? model?.id]
                 .filter(Boolean)
                 .join(" · ")}
             </AudioPlayerDescription>
