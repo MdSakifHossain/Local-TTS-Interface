@@ -49,6 +49,7 @@ export function SpeakCard({ model, onGenerated }) {
       <CardContent>
         <form onSubmit={handleSpeak} className="flex flex-col gap-4">
           <FieldGroup>
+            <VoicePicker model={model} voice={voice} onVoiceChange={setVoice} />
             <Field>
               <FieldLabel htmlFor="speak-text">Text</FieldLabel>
               <Textarea
@@ -62,7 +63,6 @@ export function SpeakCard({ model, onGenerated }) {
                 {text.length}
               </div>
             </Field>
-            <VoicePicker model={model} voice={voice} onVoiceChange={setVoice} />
           </FieldGroup>
 
           {error && (
