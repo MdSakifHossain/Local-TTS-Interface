@@ -22,6 +22,7 @@ export function App() {
   const [busy, setBusy] = useState(null) // { id, action } while a start/stop is in flight
   const [audioItems, setAudioItems] = useState([])
   const [latestRecord, setLatestRecord] = useState(null)
+  const [generating, setGenerating] = useState(false)
 
   const refreshAudio = useCallback(async () => {
     try {
@@ -132,11 +133,12 @@ export function App() {
                     refreshAudio()
                     setLatestRecord(record)
                   }}
+                  onSpeakingChange={setGenerating}
                 />
               ))}
           </div>
 
-          <AudioPanel record={latestRecord} />
+          <AudioPanel record={latestRecord} loading={generating} />
         </div>
       )}
     </div>

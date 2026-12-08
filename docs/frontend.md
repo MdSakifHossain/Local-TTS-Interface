@@ -13,4 +13,4 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   registered in `frontend/components.json`; install its items with
   `bunx --bun shadcn@latest add @audiocn/<name>` from `frontend/`, same
   "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
-  `hooks/use-audio-*`, `lib/audio/*`).
+  `hooks/use-audio-*`, `lib/audio/*`), `skeleton`.

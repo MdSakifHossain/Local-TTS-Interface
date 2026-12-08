@@ -15,7 +15,7 @@ import { speakModel } from "@/lib/api"
 import { AudioLines } from "lucide-react"
 import { useState } from "react"
 
-export function SpeakCard({ model, onGenerated }) {
+export function SpeakCard({ model, onGenerated, onSpeakingChange }) {
   const [text, setText] = useState("")
   const [voice, setVoice] = useState(
     model.defaultVoice ?? model.voices?.[0] ?? ""
@@ -27,6 +27,7 @@ export function SpeakCard({ model, onGenerated }) {
     event.preventDefault()
     if (!text.trim() || speaking) return
     setSpeaking(true)
+    onSpeakingChange?.(true)
     setError(null)
     try {
       const result = await speakModel(model.id, { text: text.trim(), voice })
@@ -35,6 +36,7 @@ export function SpeakCard({ model, onGenerated }) {
       setError({ message: err.message, status: err.status })
     } finally {
       setSpeaking(false)
+      onSpeakingChange?.(false)
     }
   }
 
