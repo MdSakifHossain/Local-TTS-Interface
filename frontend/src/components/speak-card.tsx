@@ -10,16 +10,9 @@ import {
 } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  AudioPlayer,
-  AudioPlayerPlay,
-  AudioPlayerSeek,
-  AudioPlayerTime,
-  AudioPlayerVolume,
-} from "@/components/ui/audio-player"
 import { VoicePicker } from "@/components/voice-picker"
 import { speakModel } from "@/lib/api"
-import { Pause, Play, Volume2 } from "lucide-react"
+import { Volume2 } from "lucide-react"
 import { useState } from "react"
 
 export function SpeakCard({ model, onGenerated }) {
@@ -29,7 +22,6 @@ export function SpeakCard({ model, onGenerated }) {
   )
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
-  const [record, setRecord] = useState(null)
 
   async function handleSpeak(event) {
     event.preventDefault()
@@ -38,8 +30,7 @@ export function SpeakCard({ model, onGenerated }) {
     setError(null)
     try {
       const result = await speakModel(model.id, { text: text.trim(), voice })
-      setRecord(result)
-      onGenerated?.()
+      onGenerated?.(result)
     } catch (err) {
       setError({ message: err.message, status: err.status })
     } finally {
@@ -90,19 +81,6 @@ export function SpeakCard({ model, onGenerated }) {
               {speaking ? "Synthesizing…" : "Speak"}
             </Button>
           </div>
-
-          {record && (
-            <AudioPlayer src={record.url} className="w-full">
-              <AudioPlayerPlay>
-                {({ playing }) =>
-                  playing ? <Pause data-icon="inline-start" /> : <Play data-icon="inline-start" />
-                }
-              </AudioPlayerPlay>
-              <AudioPlayerSeek />
-              <AudioPlayerTime />
-              <AudioPlayerVolume />
-            </AudioPlayer>
-          )}
         </form>
       </CardContent>
     </Card>

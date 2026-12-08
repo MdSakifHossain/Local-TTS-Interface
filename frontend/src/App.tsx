@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { AudioPanel } from "@/components/audio-panel"
 import { LibrarySheet } from "@/components/library-sheet"
 import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
@@ -20,6 +21,7 @@ export function App() {
   const [actionError, setActionError] = useState(null)
   const [busy, setBusy] = useState(null) // { id, action } while a start/stop is in flight
   const [audioItems, setAudioItems] = useState([])
+  const [latestRecord, setLatestRecord] = useState(null)
 
   const refreshAudio = useCallback(async () => {
     try {
@@ -72,7 +74,7 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-2xl flex-col gap-6 p-6">
+    <div className="mx-auto flex min-h-svh max-w-5xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="floating size-12" />
@@ -108,24 +110,33 @@ export function App() {
         </Alert>
       )}
 
-      {models.map((model) => (
-        <ModelCard
-          key={model.id}
-          model={model}
-          busy={busy}
-          onAction={runAction}
-        />
-      ))}
+      <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-6">
+          {models.map((model) => (
+            <ModelCard
+              key={model.id}
+              model={model}
+              busy={busy}
+              onAction={runAction}
+            />
+          ))}
 
-      {models
-        .filter((model) => model.process?.state === "running")
-        .map((model) => (
-          <SpeakCard
-            key={`speak-${model.id}`}
-            model={model}
-            onGenerated={refreshAudio}
-          />
-        ))}
+          {models
+            .filter((model) => model.process?.state === "running")
+            .map((model) => (
+              <SpeakCard
+                key={`speak-${model.id}`}
+                model={model}
+                onGenerated={(record) => {
+                  refreshAudio()
+                  setLatestRecord(record)
+                }}
+              />
+            ))}
+        </div>
+
+        <AudioPanel record={latestRecord} />
+      </div>
     </div>
   )
 }
