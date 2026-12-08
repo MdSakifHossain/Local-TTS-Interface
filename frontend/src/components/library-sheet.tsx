@@ -73,6 +73,7 @@ export function LibrarySheet({ items, onItemsChange }) {
       triggerAudioRef.current = null
       setPlayingId(null)
       setConfirmClearOpen(false)
+      setOpen(false)
       await onItemsChange()
     } catch (err) {
       setError(err.message)
