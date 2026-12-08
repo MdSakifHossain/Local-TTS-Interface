@@ -58,6 +58,9 @@ export function SpeakCard({ model, onGenerated }) {
                 placeholder="Type something to speak…"
                 rows={3}
               />
+              <div className="text-right text-xs text-muted-foreground tabular-nums">
+                {text.length}
+              </div>
             </Field>
             <VoicePicker model={model} voice={voice} onVoiceChange={setVoice} />
           </FieldGroup>
@@ -75,9 +78,14 @@ export function SpeakCard({ model, onGenerated }) {
             </Alert>
           )}
 
-          <Button type="submit" className="w-full" size="lg" disabled={speaking || !text.trim()}>
-              <AudioLines data-icon="inline-start" />
-              {speaking ? "Synthesizing…" : "Generate"}
+          <Button
+            type="submit"
+            className="w-full"
+            size="lg"
+            disabled={speaking || !text.trim()}
+          >
+            <AudioLines data-icon="inline-start" />
+            {speaking ? "Synthesizing…" : "Generate"}
           </Button>
         </form>
       </CardContent>
