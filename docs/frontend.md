@@ -9,3 +9,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - **Bun/bunx only** for all frontend tooling — never npm/npx.
 - **Never touch** scaffold/registry files: `src/components/ui/*`,
   `vite.config.ts`, `eslint.config.js`, tsconfigs, `src/lib/utils.ts`.
+- The `@audiocn` registry (https://audiocn.dev, audio components) is
+  registered in `frontend/components.json`; install its items with
+  `bunx --bun shadcn@latest add @audiocn/<name>` from `frontend/`, same
+  "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
+  `hooks/use-audio-*`, `lib/audio/*`).
