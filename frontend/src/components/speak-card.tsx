@@ -62,7 +62,7 @@ export function SpeakCard({ model, onGenerated }) {
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 placeholder="Type something to speak…"
-                rows={5}
+                className="min-h-32"
               />
             </Field>
           </FieldGroup>
