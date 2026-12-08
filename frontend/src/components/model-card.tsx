@@ -8,7 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Play, Square } from "lucide-react"
+import { Play, Square, Users } from "lucide-react"
+import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -28,14 +29,24 @@ function stateBadgeVariant(state) {
 export function ModelCard({ model, busy, onAction }) {
   const state = model.process?.state
   const isBusy = busy?.id === model.id
+  const defaultVoice = model.defaultVoice ?? model.voices?.[0]
 
   return (
     <Card size="sm">
       <CardHeader>
         <CardTitle>{model.displayName ?? model.id}</CardTitle>
-        <CardDescription>
-          {model.voices?.length ?? 0} voices
-          {model.defaultVoice ? ` · default ${model.defaultVoice}` : ""}
+        <CardDescription className="flex flex-wrap items-center gap-1.5">
+          <Users className="size-4" />
+          {model.voices?.length ?? 0} Voices · Default:
+          {defaultVoice && (
+            <>
+              <Badge variant="secondary">{voiceLocale(defaultVoice)}</Badge>
+              <Badge variant="secondary">
+                {voiceGender(defaultVoice) === "male" ? "Male" : "Female"}
+              </Badge>
+              <Badge variant="outline">{prettyVoice(defaultVoice)}</Badge>
+            </>
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-between gap-2">
