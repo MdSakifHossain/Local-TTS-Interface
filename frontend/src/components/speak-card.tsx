@@ -12,7 +12,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { VoicePicker } from "@/components/voice-picker"
 import { speakModel } from "@/lib/api"
-import { Volume2 } from "lucide-react"
+import { AudioLines } from "lucide-react"
 import { useState } from "react"
 
 export function SpeakCard({ model, onGenerated }) {
@@ -75,12 +75,10 @@ export function SpeakCard({ model, onGenerated }) {
             </Alert>
           )}
 
-          <div>
-            <Button type="submit" disabled={speaking || !text.trim()}>
-              <Volume2 data-icon="inline-start" />
-              {speaking ? "Synthesizing…" : "Speak"}
-            </Button>
-          </div>
+          <Button type="submit" className="w-full" size="lg" disabled={speaking || !text.trim()}>
+              <AudioLines data-icon="inline-start" />
+              {speaking ? "Synthesizing…" : "Generate"}
+          </Button>
         </form>
       </CardContent>
     </Card>
