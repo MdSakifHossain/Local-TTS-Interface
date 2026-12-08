@@ -11,7 +11,9 @@
 6. Stale-exit protection in `onExit` (compare `status.process !== exitedProc`).
 7. Fixed per-model ports from config; dynamic allocation deferred.
 8. Audio library: `index.json` sidecar, random IDs, sanitized filenames
-   (no path traversal).
+   (no path traversal). Records carry a `title` derived in `tts/service.js`
+   (first non-empty text line, capped at 30 chars + `…`); UI shows it as the
+   audio player title, falling back to "Speech" for old records.
 9. CORS `*` on every response incl. OPTIONS preflight.
 
 ## Scope (user-confirmed — don't revisit without asking)

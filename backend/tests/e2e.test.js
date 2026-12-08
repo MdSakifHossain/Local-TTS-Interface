@@ -69,6 +69,7 @@ describe("end-to-end: start -> speak -> serve audio -> stop", () => {
     });
     expect(speakRes.status).toBe(201);
     const record = await speakRes.json();
+    expect(record.title).toBe("hello from the test");
 
     // 3. The generated audio file is served back byte-identical.
     const fileRes = await fetch(`${base}${record.url}`);

@@ -6,6 +6,22 @@ import { ApiError } from "../errors.js";
 import { STATE } from "../processes/process-manager.js";
 import { synthesize } from "./tts-client.js";
 
+const TITLE_MAX_CHARS = 30;
+
+/**
+ * Derive a short title from the spoken text: first non-empty line,
+ * trimmed, capped at TITLE_MAX_CHARS (with an ellipsis when cut).
+ */
+function titleFromText(text) {
+  const firstLine = String(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line.length > 0) ?? "";
+  return firstLine.length > TITLE_MAX_CHARS
+    ? `${firstLine.slice(0, TITLE_MAX_CHARS).trimEnd()}\u2026`
+    : firstLine;
+}
+
 /**
  * Create the TTS service.
  * speak(model, { text, voice, lang }) -> audio library record.
@@ -46,7 +62,13 @@ export function createTtsService({ processManager, audioLibrary, timeoutMs = 120
         ...(fetchImpl ? { fetchImpl } : {}),
       });
 
-      return audioLibrary.save({ modelId: model.id, bytes, contentType, voice: resolvedVoice ?? null });
+      return audioLibrary.save({
+        modelId: model.id,
+        bytes,
+        contentType,
+        voice: resolvedVoice ?? null,
+        title: titleFromText(text),
+      });
     },
   };
 }

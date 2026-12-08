@@ -48,7 +48,7 @@ export function AudioPanel({ record, model }) {
             <Music className="size-5" />
           </span>
           <div className="flex min-w-0 flex-col">
-            <AudioPlayerTitle>Speech</AudioPlayerTitle>
+            <AudioPlayerTitle>{record.title || "Speech"}</AudioPlayerTitle>
             <AudioPlayerDescription>
               {[record.voice, model?.displayName ?? model?.id]
                 .filter(Boolean)

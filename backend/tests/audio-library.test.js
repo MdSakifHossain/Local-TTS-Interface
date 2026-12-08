@@ -22,6 +22,18 @@ describe("audio library", () => {
     expect([...readFileSync(join(dir, record.filename))]).toEqual([1, 2, 3, 4]);
   });
 
+  test("save stores an optional title", () => {
+    const lib = createAudioLibrary({ dir: tempDir() });
+    const withTitle = lib.save({
+      modelId: "m",
+      bytes: new Uint8Array([1]),
+      title: "Hello world",
+    });
+    const withoutTitle = lib.save({ modelId: "m", bytes: new Uint8Array([2]) });
+    expect(withTitle.title).toBe("Hello world");
+    expect(withoutTitle.title).toBeNull();
+  });
+
   test("list returns records newest first", async () => {
     const lib = createAudioLibrary({ dir: tempDir() });
     const a = lib.save({ modelId: "m", bytes: new Uint8Array([1]) });
