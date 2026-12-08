@@ -51,6 +51,7 @@ const ttsService = createTtsService({
   processManager,
   audioLibrary,
   timeoutMs: config.tts.timeoutMs,
+  titleMaxChars: config.tts.titleMaxChars,
 });
 
 const server = createServer({

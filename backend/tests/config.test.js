@@ -70,6 +70,17 @@ describe("validateConfig", () => {
     ).toThrow(/array of strings/);
   });
 
+  test("defaults tts.titleMaxChars and accepts an override", () => {
+    expect(validateConfig(validConfig()).tts.titleMaxChars).toBe(30);
+    const config = validateConfig({ ...validConfig(), tts: { titleMaxChars: 60 } });
+    expect(config.tts.titleMaxChars).toBe(60);
+  });
+
+  test("rejects invalid tts.titleMaxChars", () => {
+    expect(() => validateConfig({ ...validConfig(), tts: { titleMaxChars: 0 } })).toThrow(ConfigError);
+    expect(() => validateConfig({ ...validConfig(), tts: { titleMaxChars: "50" } })).toThrow(ConfigError);
+  });
+
   test("defaults displayName and args", () => {
     const config = validateConfig({
       llamaServerPath: "/x",

@@ -12,7 +12,7 @@
 7. Fixed per-model ports from config; dynamic allocation deferred.
 8. Audio library: `index.json` sidecar, random IDs, sanitized filenames
    (no path traversal). Records carry a `title` derived in `tts/service.js`
-   (non-empty lines joined until ≥30 chars, then capped at 30 + `…`); UI shows it as the
+   (non-empty lines joined until ≥`tts.titleMaxChars` chars — config, default 30 — then capped + `…`)); UI shows it as the
    audio player title, falling back to "Speech" for old records.
 9. CORS `*` on every response incl. OPTIONS preflight.
 

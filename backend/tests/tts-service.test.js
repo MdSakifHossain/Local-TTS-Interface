@@ -28,6 +28,13 @@ describe("titleFromText", () => {
     );
   });
 
+  test("custom maxChars is respected", () => {
+    expect(titleFromText("This first line is definitely way too long", 60)).toBe(
+      "This first line is definitely way too long",
+    );
+    expect(titleFromText("short\nline", 2)).toBe("sh…");
+  });
+
   test("CRLF line endings are handled", () => {
     expect(titleFromText("first line here\r\nsecond line ok")).toBe(
       "first line here second line ok",

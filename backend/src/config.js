@@ -18,6 +18,14 @@ function requireString(obj, key, context) {
   return value;
 }
 
+function validatePositiveInt(value, context, fallback) {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < 1) {
+    throw new ConfigError(`${context} must be an integer >= 1`);
+  }
+  return value;
+}
+
 function validatePort(value, context) {
   if (!Number.isInteger(value) || value < 1 || value > 65535) {
     throw new ConfigError(`${context}.port must be an integer between 1 and 65535`);
@@ -110,6 +118,7 @@ export function validateConfig(raw) {
     audioDir: expandHome(typeof raw.audioDir === "string" ? raw.audioDir : "audio"),
     tts: {
       timeoutMs: raw.tts?.timeoutMs === undefined ? 120_000 : Number(raw.tts.timeoutMs),
+      titleMaxChars: validatePositiveInt(raw.tts?.titleMaxChars, "config.tts", 30),
     },
     process: {
       startupTimeoutMs:

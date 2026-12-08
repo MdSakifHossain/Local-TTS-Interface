@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 65 tests; no real llama-server/model needed
+bun test             # 68 tests; no real llama-server/model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -21,7 +21,7 @@ First run creates `config/models.json` from `config/models.example.json`.
   "server": { "host": "127.0.0.1", "port": 3100 },
   "llamaServerPath": "/usr/local/bin/llama-server",
   "logsDir": "logs", "audioDir": "audio",
-  "tts": { "timeoutMs": 120000 },
+  "tts": { "timeoutMs": 120000, "titleMaxChars": 30 },
   "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
   "models": [{
     "id": "example-kokoro", "displayName": "Kokoro (example)",
@@ -37,6 +37,8 @@ First run creates `config/models.json` from `config/models.example.json`.
 - `voices` (optional): `speak` rejects unknown voices with a helpful 400.
   `defaultVoice` (optional): used when a request omits `voice`.
 - Kokoro needs both files: `-m model.gguf` **and** `-mm mmproj.gguf`.
+- `tts.titleMaxChars` (optional, default 30): target length for the derived
+  audio record `title` (integer ≥ 1; see API section).
 
 ## API
 
@@ -63,7 +65,8 @@ Errors are JSON: 400/404/409/502 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
 `index.json` sidecar (survives restarts). Each record carries a `title`:
 non-empty lines of the spoken text joined (trimmed, space-separated) until at
-least 30 chars are collected, then capped at 30 chars with `…` when cut —
+least `tts.titleMaxChars` chars (config, default 30) are collected, then
+capped at that length with `…` when cut —
 shown as the audio player title in the UI. Older records without it display a
 static fallback.
 
@@ -77,7 +80,7 @@ shutdown SIGTERMs all children first.
 
 ## Testing & layout
 
-`bun test`: 65 tests / 9 files, dummy fixtures in `tests/fixtures/` (health,
+`bun test`: 68 tests / 9 files, dummy fixtures in `tests/fixtures/` (health,
 /tts, crashes, hangs); `e2e.test.js` wires all real modules against a dummy.
 Source: `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-server}.js`,

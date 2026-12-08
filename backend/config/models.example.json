@@ -7,7 +7,8 @@
   "logsDir": "logs",
   "audioDir": "audio",
   "tts": {
-    "timeoutMs": 120000
+    "timeoutMs": 120000,
+    "titleMaxChars": 30
   },
   "process": {
     "startupTimeoutMs": 90000,

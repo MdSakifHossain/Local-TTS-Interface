@@ -6,15 +6,13 @@ import { ApiError } from "../errors.js";
 import { STATE } from "../processes/process-manager.js";
 import { synthesize } from "./tts-client.js";
 
-const TITLE_MAX_CHARS = 30;
-
 /**
  * Derive a short title from the spoken text: join non-empty lines (trimmed,
- * space-separated) until at least TITLE_MAX_CHARS actual characters are
- * collected; then cap at TITLE_MAX_CHARS with an ellipsis when cut. If the
- * text runs out before 30 chars, the whole (short) title is kept.
+ * space-separated) until at least `maxChars` actual characters are
+ * collected; then cap at `maxChars` with an ellipsis when cut. If the
+ * text runs out before maxChars, the whole (short) title is kept.
  */
-export function titleFromText(text) {
+export function titleFromText(text, maxChars = 30) {
   const lines = String(text)
     .split("\n")
     .map((line) => line.trim())
@@ -22,10 +20,10 @@ export function titleFromText(text) {
   let title = "";
   for (const line of lines) {
     title += (title ? " " : "") + line;
-    if (title.length >= TITLE_MAX_CHARS) break;
+    if (title.length >= maxChars) break;
   }
-  return title.length > TITLE_MAX_CHARS
-    ? `${title.slice(0, TITLE_MAX_CHARS).trimEnd()}\u2026`
+  return title.length > maxChars
+    ? `${title.slice(0, maxChars).trimEnd()}\u2026`
     : title;
 }
 
@@ -33,7 +31,13 @@ export function titleFromText(text) {
  * Create the TTS service.
  * speak(model, { text, voice, lang }) -> audio library record.
  */
-export function createTtsService({ processManager, audioLibrary, timeoutMs = 120_000, fetchImpl }) {
+export function createTtsService({
+  processManager,
+  audioLibrary,
+  timeoutMs = 120_000,
+  titleMaxChars = 30,
+  fetchImpl,
+}) {
   return {
     async speak(model, { text, voice, lang } = {}) {
       // Resolve the voice: explicit request value, else the model default.
@@ -74,7 +78,7 @@ export function createTtsService({ processManager, audioLibrary, timeoutMs = 120
         bytes,
         contentType,
         voice: resolvedVoice ?? null,
-        title: titleFromText(text),
+        title: titleFromText(text, titleMaxChars),
       });
     },
   };
