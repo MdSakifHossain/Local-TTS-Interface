@@ -114,6 +114,11 @@ export function AudioRecordRow({
             <AudioPlayerTime type="remaining" />
             <AudioPlayerRate />
           </AudioPlayer>
+          {record.title && (
+            <span className="max-w-48 truncate text-xs text-muted-foreground/70 italic">
+              {record.title}
+            </span>
+          )}
         </div>
 
         <div className="flex w-full items-center justify-end gap-2">
