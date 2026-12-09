@@ -35,7 +35,7 @@ export function ModelCard({ model, busy, onAction }) {
   const prevState = useRef(state)
   useEffect(() => {
     if (state === "running" && prevState.current !== "running") {
-      new Audio("/sfx/completion.wav").play().catch(() => {})
+      new Audio("/sfx/activation.wav").play().catch(() => {})
     }
     prevState.current = state
   }, [state])
