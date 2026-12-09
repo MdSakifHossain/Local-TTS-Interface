@@ -26,7 +26,13 @@ export function App() {
 
   const refreshAudio = useCallback(async () => {
     try {
-      setAudioItems(await listAudio())
+      const items = await listAudio()
+      setAudioItems(items)
+      // If the record shown in the audio player card was deleted (e.g. from
+      // the library sheet), clear the card so it doesn't point at a 404.
+      setLatestRecord((r) =>
+        r && !items.some((i) => i.id === r.id) ? null : r
+      )
     } catch {
       // Listing failure is non-fatal; the library keeps its last items.
     }
