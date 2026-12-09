@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Play, Square, Users } from "lucide-react"
+import { useEffect, useRef } from "react"
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -29,6 +30,15 @@ function stateBadgeVariant(state) {
 export function ModelCard({ model, busy, onAction }) {
   const state = model.process?.state
   const isBusy = busy?.id === model.id
+
+  // Chime when the model finishes loading (non-running -> running transition).
+  const prevState = useRef(state)
+  useEffect(() => {
+    if (state === "running" && prevState.current !== "running") {
+      new Audio("/sfx/completion.wav").play().catch(() => {})
+    }
+    prevState.current = state
+  }, [state])
 
   return (
     <Card size="sm">
