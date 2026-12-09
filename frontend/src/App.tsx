@@ -141,6 +141,7 @@ export function App() {
                   onGenerated={(record) => {
                     refreshAudio()
                     setLatestRecord(record)
+                    new Audio("/sfx/completion.wav").play().catch(() => {})
                   }}
                   onSpeakingChange={setGenerating}
                 />
