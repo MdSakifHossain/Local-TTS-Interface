@@ -32,7 +32,9 @@ export function ModelCard({ model, busy, onAction }) {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle className="text-lg font-semibold">{model.displayName ?? model.id}</CardTitle>
+        <CardTitle className="text-lg font-medium">
+          {model.displayName ?? model.id}
+        </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-1.5">
           <Users className="size-4" />
           {model.voices?.length ?? 0} Voices
