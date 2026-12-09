@@ -14,3 +14,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `bunx --bun shadcn@latest add @audiocn/<name>` from `frontend/`, same
   "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
   `hooks/use-audio-*`, `lib/audio/*`), `spinner`.
+- Audio library playback: one shared `useAudioPlayer` controller in
+  `library-sheet.tsx` (owns the audio element, survives row unmount) passed
+  as the `player` prop into the row's compact `AudioPlayer` (play/seek/
+  remaining-time/rate pill). Header play button and inline player drive the
+  same element; `playingId` state stays in sync via the hook's
+  onPlay/onPause/onEnded/onError.

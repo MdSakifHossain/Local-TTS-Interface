@@ -1,4 +1,11 @@
 // @ts-nocheck
+import {
+  AudioPlayer,
+  AudioPlayerPlay,
+  AudioPlayerRate,
+  AudioPlayerSeek,
+  AudioPlayerTime,
+} from "@/components/ui/audio-player"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,7 +26,7 @@ export function AudioRecordRow({
   isPlaying,
   onDelete,
   busy,
-  onAudioEl,
+  player,
 }) {
   return (
     <Collapsible
@@ -79,7 +86,23 @@ export function AudioRecordRow({
       </div>
       <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
         <div className="flex w-full items-center gap-2">
-          <audio ref={onAudioEl} controls src={record.url} className="w-full" />
+          <AudioPlayer
+            player={player}
+            className="w-full max-w-md rounded-full border py-1 pr-3 pl-1"
+          >
+            <AudioPlayerPlay className="size-8">
+              {({ playing }) =>
+                playing ? (
+                  <Pause data-icon="inline-start" size={16} />
+                ) : (
+                  <Play data-icon="inline-start" size={16} />
+                )
+              }
+            </AudioPlayerPlay>
+            <AudioPlayerSeek />
+            <AudioPlayerTime type="remaining" />
+            <AudioPlayerRate />
+          </AudioPlayer>
         </div>
 
         <div className="flex w-full items-center justify-end gap-2">
