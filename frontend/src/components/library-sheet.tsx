@@ -115,7 +115,7 @@ export function LibrarySheet({ items, onItemsChange }) {
           </Button>
         }
       />
-      <SheetContent side="right" className="gap-0">
+      <SheetContent side="right" className="max-w-xl! gap-0">
         <SheetHeader>
           <SheetTitle>Audio library</SheetTitle>
           <SheetDescription>
