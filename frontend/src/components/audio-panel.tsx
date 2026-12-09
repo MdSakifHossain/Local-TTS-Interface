@@ -78,6 +78,7 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
     setError(null)
     try {
       await deleteAudio(record.id)
+      new Audio("/sfx/destruction.wav").play().catch(() => {})
       setConfirmOpen(false)
       onDeleted?.(record.id)
     } catch (err) {
