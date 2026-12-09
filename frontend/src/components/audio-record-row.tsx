@@ -11,6 +11,7 @@ import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
 import { ChevronDown, Download, Pause, Play, Trash2 } from "lucide-react"
 
 export function AudioRecordRow({
+  index,
   record,
   expanded,
   onToggleExpand,
@@ -26,7 +27,31 @@ export function AudioRecordRow({
       open={expanded}
       onOpenChange={onToggleExpand}
     >
-      <div className="flex w-full items-center">
+      <div className="flex w-full items-center gap-2">
+        <p className="mr-4 font-semibold">{index + 1}.</p>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          onClick={() => onTogglePlay(record)}
+        >
+          {isPlaying ? (
+            <Pause data-icon="inline-start" size={16} />
+          ) : (
+            <Play data-icon="inline-start" size={16} />
+          )}
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          onClick={() => {
+            const a = document.createElement("a")
+            a.href = record.url
+            a.download = record.filename
+            a.click()
+          }}
+        >
+          <Download data-icon="inline-start" />
+        </Button>
         <CollapsibleTrigger
           render={
             <Button
@@ -40,30 +65,7 @@ export function AudioRecordRow({
           <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
         </CollapsibleTrigger>
         {record.url && (
-          <div className="flex items-center gap-1.5 pr-4">
-            <Button
-              size="icon-sm"
-              variant="outline"
-              onClick={() => {
-                const a = document.createElement("a")
-                a.href = record.url
-                a.download = record.filename
-                a.click()
-              }}
-            >
-              <Download data-icon="inline-start" />
-            </Button>
-            <Button
-              size="icon-sm"
-              variant="outline"
-              onClick={() => onTogglePlay(record)}
-            >
-              {isPlaying ? (
-                <Pause data-icon="inline-start" size={16} />
-              ) : (
-                <Play data-icon="inline-start" size={16} />
-              )}
-            </Button>
+          <div className="flex items-center gap-1.5">
             <Button
               size="icon-sm"
               variant="destructive"

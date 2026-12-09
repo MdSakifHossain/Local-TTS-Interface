@@ -1,6 +1,14 @@
 // @ts-nocheck
+import { AudioRecordRow } from "@/components/audio-record-row"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import {
   Sheet,
   SheetContent,
@@ -9,9 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { AudioRecordRow } from "@/components/audio-record-row"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { clearAudio, deleteAudio } from "@/lib/api"
 import { RotateCcwClock, Trash2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -148,8 +153,9 @@ export function LibrarySheet({ items, onItemsChange }) {
               </EmptyHeader>
             </Empty>
           ) : (
-            items.map((record) => (
+            items.map((record, i) => (
               <AudioRecordRow
+                index={i}
                 key={record.id}
                 record={record}
                 expanded={expandedId === record.id}
