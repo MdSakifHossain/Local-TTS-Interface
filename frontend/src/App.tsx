@@ -70,6 +70,9 @@ export function App() {
     setActionError(null)
     try {
       await (action === "start" ? startModel(id) : stopModel(id))
+      // Stopping clears the audio player card so a later start doesn't
+      // resurface the last generated audio.
+      if (action === "stop") setLatestRecord(null)
       await refresh()
     } catch (err) {
       setActionError(
