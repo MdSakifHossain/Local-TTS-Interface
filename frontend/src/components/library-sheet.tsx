@@ -182,7 +182,7 @@ export function LibrarySheet({ items, onItemsChange }) {
                 }
                 onTogglePlay={togglePlay}
                 isPlaying={playingId === record.id}
-                onDelete={handleDelete}
+                onDelete={(id) => setPendingDeleteId(id)}
                 busy={busyId === record.id}
                 player={player}
                 isActive={activeId === record.id}
