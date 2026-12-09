@@ -115,7 +115,7 @@ export function AudioRecordRow({
             <AudioPlayerRate />
           </AudioPlayer>
           {record.title && (
-            <span className="max-w-md truncate text-xs text-muted-foreground/70 italic">
+            <span className="mt-1.5 w-full max-w-md truncate text-left text-xs text-muted-foreground/70 italic">
               {record.title}
             </span>
           )}
