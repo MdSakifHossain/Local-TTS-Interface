@@ -10,7 +10,12 @@ import {
   AudioPlayerTime,
   AudioPlayerTitle,
   AudioPlayerVolume,
+  useAudioPlayerContext,
 } from "@/components/ui/audio-player"
+import {
+  VolumeControlMute,
+  VolumeControlSlider,
+} from "@/components/ui/volume-control"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -32,6 +37,8 @@ import {
   SkipBack,
   SkipForward,
   Trash2,
+  Volume1,
+  VolumeX,
 } from "lucide-react"
 import { useState } from "react"
 
@@ -50,6 +57,12 @@ function AudioPlayerLoading() {
       </EmptyHeader>
     </Empty>
   )
+}
+
+// Mute toggle icon (lucide) instead of the default "Mute"/"Unmute" text.
+function VolumeToggleIcon() {
+  const { muted } = useAudioPlayerContext()
+  return muted ? <VolumeX /> : <Volume1 />
 }
 
 // Right-hand panel showing the latest generated audio (audiocn AudioPlayer,
@@ -135,7 +148,12 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
                     <SkipForward />
                   </AudioPlayerSkipForward>
                 </AudioPlayerControls>
-                <AudioPlayerVolume />
+                <AudioPlayerVolume>
+                  <VolumeControlMute>
+                    <VolumeToggleIcon />
+                  </VolumeControlMute>
+                  <VolumeControlSlider />
+                </AudioPlayerVolume>
               </div>
 
               {error && (

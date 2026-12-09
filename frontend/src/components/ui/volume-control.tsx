@@ -13,8 +13,6 @@ import {
 } from "react";
 import type { ComponentProps } from "react";
 
-import { Volume1, VolumeX } from "lucide-react";
-
 import { useAudioConfig } from "@/hooks/use-audio-config";
 import type { AudioSize } from "@/hooks/use-audio-config";
 import { clamp } from "@/lib/audio/decibels";
@@ -96,7 +94,7 @@ export const VolumeControlMute = ({
       {
         "aria-label": label,
         "aria-pressed": muted,
-        children: children ?? (muted ? <VolumeX /> : <Volume1 />),
+        children: children ?? <span className="text-xs">{label}</span>,
         className: cn(
           "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/30 inline-flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-3 disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
           !children && "w-auto px-2",
