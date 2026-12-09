@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import {
   AudioPlayer,
   AudioPlayerControls,
@@ -12,10 +13,6 @@ import {
   AudioPlayerVolume,
   useAudioPlayerContext,
 } from "@/components/ui/audio-player"
-import {
-  VolumeControlMute,
-  VolumeControlSlider,
-} from "@/components/ui/volume-control"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -25,8 +22,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  VolumeControlMute,
+  VolumeControlSlider,
+} from "@/components/ui/volume-control"
 import { deleteAudio } from "@/lib/api"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
 import {
@@ -62,7 +62,7 @@ function AudioPlayerLoading() {
 // Mute toggle icon (lucide) instead of the default "Mute"/"Unmute" text.
 function VolumeToggleIcon() {
   const { muted } = useAudioPlayerContext()
-  return muted ? <VolumeX /> : <Volume1 />
+  return muted ? <VolumeX className="size-5" /> : <Volume1 className="size-5" />
 }
 
 // Right-hand panel showing the latest generated audio (audiocn AudioPlayer,
