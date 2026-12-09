@@ -15,7 +15,15 @@ import {
 } from "@/components/ui/collapsible"
 import { formatBytes, formatTime } from "@/lib/format"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
-import { ChevronDown, Download, Pause, Play, Trash2 } from "lucide-react"
+import {
+  ChevronDown,
+  Download,
+  Mars,
+  Pause,
+  Play,
+  Trash2,
+  Venus,
+} from "lucide-react"
 
 export function AudioRecordRow({
   index,
@@ -70,6 +78,12 @@ export function AudioRecordRow({
           }
         >
           <Badge variant="default">{formatTime(record.createdAt)}</Badge>
+          {record.voice &&
+            (voiceGender(record.voice) === "male" ? (
+              <Mars size={16} className="text-blue-500" aria-label="Male" />
+            ) : (
+              <Venus size={16} className="text-pink-500" aria-label="Female" />
+            ))}
           <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
         </CollapsibleTrigger>
         {record.url && (
