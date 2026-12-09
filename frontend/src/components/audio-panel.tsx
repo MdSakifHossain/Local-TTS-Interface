@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { Card } from "@/components/ui/card"
 import {
   AudioPlayer,
   AudioPlayerControls,
@@ -11,6 +12,7 @@ import {
   AudioPlayerTitle,
   AudioPlayerVolume,
 } from "@/components/ui/audio-player"
+import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -18,11 +20,18 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { deleteAudio } from "@/lib/api"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
-import { Download, Music, Pause, Play, SkipBack, SkipForward, Trash2 } from "lucide-react"
+import {
+  Download,
+  Music,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Trash2,
+} from "lucide-react"
 import { useState } from "react"
 
 // Spinner shown while a new utterance is being synthesized.
@@ -34,7 +43,9 @@ function AudioPlayerLoading() {
           <Spinner />
         </EmptyMedia>
         <EmptyTitle>Generating speech</EmptyTitle>
-        <EmptyDescription>Please wait, this only takes a moment.</EmptyDescription>
+        <EmptyDescription>
+          Please wait, this only takes a moment.
+        </EmptyDescription>
       </EmptyHeader>
     </Empty>
   )
@@ -77,66 +88,76 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
           </EmptyHeader>
         </Empty>
       )}
-      {!loading && record && <AudioPlayer
-        className="w-full flex-col items-stretch rounded-xl border p-4"
-        src={record?.url}
-      >
-        <div className="flex items-center gap-3">
-          <span className="bg-muted text-muted-foreground flex size-12 items-center justify-center rounded-lg">
-            <Music className="size-5" />
-          </span>
-          <div className="flex min-w-0 flex-col">
-            <AudioPlayerTitle>{record.title || "Speech"}</AudioPlayerTitle>
-            <AudioPlayerDescription>
-              {[record.voice && `${voiceLocale(record.voice)} · ${voiceGender(record.voice) === "male" ? "Male" : "Female"} · ${prettyVoice(record.voice)}`,
-                model?.displayName ?? model?.id]
-                .filter(Boolean)
-                .join(" · ")}
-            </AudioPlayerDescription>
+      {!loading && record && (
+        <Card size="sm">
+        <AudioPlayer
+          className="w-full flex-col items-stretch"
+          src={record?.url}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <Music className="size-5" />
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <AudioPlayerTitle>{record.title || "Speech"}</AudioPlayerTitle>
+              <AudioPlayerDescription>
+                {[
+                  record.voice &&
+                    `${voiceLocale(record.voice)} · ${voiceGender(record.voice) === "male" ? "Male" : "Female"} · ${prettyVoice(record.voice)}`,
+                  model?.displayName ?? model?.id,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </AudioPlayerDescription>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <AudioPlayerTime />
-          <AudioPlayerSeek />
-          <AudioPlayerTime type="remaining" />
-        </div>
-        <div className="flex items-center justify-between">
-          <AudioPlayerControls>
-            <AudioPlayerSkipBack>
-              <SkipBack />
-            </AudioPlayerSkipBack>
-            <AudioPlayerPlay>
-              {({ playing }) => (playing ? <Pause /> : <Play />)}
-            </AudioPlayerPlay>
-            <AudioPlayerSkipForward>
-              <SkipForward />
-            </AudioPlayerSkipForward>
-          </AudioPlayerControls>
-          <AudioPlayerVolume />
-        </div>
-        {error && <p className="text-destructive text-sm">Delete failed: {error}</p>}
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            render={
-              <a href={record.url} download={record.filename} />
-            }
-          >
-            <Download data-icon="inline-start" />
-            Download
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={deleting}
-            onClick={handleDelete}
-          >
-            <Trash2 data-icon="inline-start" />
-            {deleting ? "Deleting…" : "Delete"}
-          </Button>
-        </div>
-      </AudioPlayer>}
+          <div className="flex items-center gap-2">
+            <AudioPlayerTime />
+            <AudioPlayerSeek />
+            <AudioPlayerTime type="remaining" />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <AudioPlayerControls>
+              <AudioPlayerSkipBack>
+                <SkipBack />
+              </AudioPlayerSkipBack>
+              <AudioPlayerPlay>
+                {({ playing }) => (playing ? <Pause /> : <Play />)}
+              </AudioPlayerPlay>
+              <AudioPlayerSkipForward>
+                <SkipForward />
+              </AudioPlayerSkipForward>
+            </AudioPlayerControls>
+            <AudioPlayerVolume />
+          </div>
+
+          {error && (
+            <p className="text-sm text-destructive">Delete failed: {error}</p>
+          )}
+
+          <div className="mt-6 grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="lg"
+              render={<a href={record.url} download={record.filename} />}
+            >
+              <Download data-icon="inline-start" />
+              Download
+            </Button>
+            <Button
+              variant="destructive"
+              size="lg"
+              disabled={deleting}
+              onClick={handleDelete}
+            >
+              <Trash2 data-icon="inline-start" />
+              {deleting ? "Deleting…" : "Delete"}
+            </Button>
+          </div>
+        </AudioPlayer>
+        </Card>
+      )}
     </aside>
   )
 }
