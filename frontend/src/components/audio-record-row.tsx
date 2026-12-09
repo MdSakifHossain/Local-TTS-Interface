@@ -73,16 +73,17 @@ export function AudioRecordRow({
             <Button
               variant="ghost"
               size="lg"
-              className="flex-1 justify-start py-4"
+              className="flex-1 justify-start gap-4 py-4"
             />
           }
         >
           <Badge variant="default">{formatTime(record.createdAt)}</Badge>
+
           {record.voice &&
             (voiceGender(record.voice) === "male" ? (
-              <Mars size={16} className="text-blue-500" aria-label="Male" />
+              <Mars className="size-5 text-blue-500" aria-label="Male" />
             ) : (
-              <Venus size={16} className="text-pink-500" aria-label="Female" />
+              <Venus className="size-5 text-pink-500" aria-label="Female" />
             ))}
           <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
         </CollapsibleTrigger>
