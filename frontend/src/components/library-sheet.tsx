@@ -76,6 +76,7 @@ export function LibrarySheet({ items, onItemsChange }) {
     setClearing(true)
     try {
       await clearAudio()
+      new Audio("/sfx/destruction.wav").play().catch(() => {})
       player.pause()
       activeIdRef.current = null
       setActiveId(null)
