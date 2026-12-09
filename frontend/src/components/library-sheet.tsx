@@ -168,6 +168,7 @@ export function LibrarySheet({ items, onItemsChange }) {
                 onDelete={handleDelete}
                 busy={busyId === record.id}
                 player={player}
+                isActive={activeId === record.id}
               />
             ))
           )}

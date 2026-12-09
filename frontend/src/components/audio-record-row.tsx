@@ -27,6 +27,7 @@ export function AudioRecordRow({
   onDelete,
   busy,
   player,
+  isActive,
 }) {
   return (
     <Collapsible
@@ -90,7 +91,17 @@ export function AudioRecordRow({
             player={player}
             className="w-full max-w-md rounded-full border py-1 pr-3 pl-1"
           >
-            <AudioPlayerPlay className="size-8">
+            <AudioPlayerPlay
+              className="size-8"
+              // Not this record's turn: the shared player has no src, so the
+              // built-in toggle would be a no-op (and the button disabled).
+              // Load and play this record through the parent instead. Props
+              // must be spread conditionally: mergeProps lets explicit
+              // `undefined` values override the internal ones.
+              {...(isActive
+                ? {}
+                : { disabled: false, onClick: () => onTogglePlay(record) })}
+            >
               {({ playing }) =>
                 playing ? (
                   <Pause data-icon="inline-start" size={16} />
