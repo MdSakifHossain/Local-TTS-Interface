@@ -72,7 +72,10 @@ export function App() {
       await (action === "start" ? startModel(id) : stopModel(id))
       // Stopping clears the audio player card so a later start doesn't
       // resurface the last generated audio.
-      if (action === "stop") setLatestRecord(null)
+      if (action === "stop") {
+        setLatestRecord(null)
+        new Audio("/sfx/destruction.wav").play().catch(() => {})
+      }
       await refresh()
     } catch (err) {
       setActionError(
