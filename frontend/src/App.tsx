@@ -73,8 +73,8 @@ export function App() {
       // Stopping clears the audio player card so a later start doesn't
       // resurface the last generated audio.
       if (action === "stop") {
+        // Stop sound plays in ModelCard on the -> stopped state transition.
         setLatestRecord(null)
-        new Audio("/sfx/destruction.wav").play().catch(() => {})
       }
       await refresh()
     } catch (err) {

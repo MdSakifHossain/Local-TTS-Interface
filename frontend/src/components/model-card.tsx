@@ -31,11 +31,14 @@ export function ModelCard({ model, busy, onAction }) {
   const state = model.process?.state
   const isBusy = busy?.id === model.id
 
-  // Chime when the model finishes loading (non-running -> running transition).
+  // Chime when the model finishes loading (-> running) or is stopped (-> stopped).
   const prevState = useRef(state)
   useEffect(() => {
     if (state === "running" && prevState.current !== "running") {
       new Audio("/sfx/activation.wav").play().catch(() => {})
+    }
+    if (state === "stopped" && prevState.current !== "stopped") {
+      new Audio("/sfx/game-over.mp3").play().catch(() => {})
     }
     prevState.current = state
   }, [state])
