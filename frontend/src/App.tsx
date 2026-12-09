@@ -138,7 +138,14 @@ export function App() {
               ))}
           </div>
 
-          <AudioPanel record={latestRecord} loading={generating} />
+          <AudioPanel
+            record={latestRecord}
+            loading={generating}
+            onDeleted={(id) => {
+              refreshAudio()
+              setLatestRecord((r) => (r?.id === id ? null : r))
+            }}
+          />
         </div>
       )}
     </div>

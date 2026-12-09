@@ -24,6 +24,11 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
+- Audio panel (`audio-panel.tsx`): the output player has a 2-column grid
+  with Download (anchor `download={record.filename}`) and Delete
+  (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
+  the library and clear the latest record) buttons — delete is immediate,
+  no confirmation.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

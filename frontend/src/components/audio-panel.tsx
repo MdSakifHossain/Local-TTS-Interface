@@ -18,9 +18,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { deleteAudio } from "@/lib/api"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
-import { Music, Pause, Play, SkipBack, SkipForward } from "lucide-react"
+import { Download, Music, Pause, Play, SkipBack, SkipForward, Trash2 } from "lucide-react"
+import { useState } from "react"
 
 // Spinner shown while a new utterance is being synthesized.
 function AudioPlayerLoading() {
@@ -39,7 +42,24 @@ function AudioPlayerLoading() {
 
 // Right-hand panel showing the latest generated audio (audiocn AudioPlayer,
 // styled like the docs "card" example).
-export function AudioPanel({ record, model, loading }) {
+export function AudioPanel({ record, model, loading, onDeleted }) {
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function handleDelete() {
+    if (!record) return
+    setDeleting(true)
+    setError(null)
+    try {
+      await deleteAudio(record.id)
+      onDeleted?.(record.id)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <aside className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Output</h2>
@@ -93,6 +113,28 @@ export function AudioPanel({ record, model, loading }) {
             </AudioPlayerSkipForward>
           </AudioPlayerControls>
           <AudioPlayerVolume />
+        </div>
+        {error && <p className="text-destructive text-sm">Delete failed: {error}</p>}
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            render={
+              <a href={record.url} download={record.filename} />
+            }
+          >
+            <Download data-icon="inline-start" />
+            Download
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled={deleting}
+            onClick={handleDelete}
+          >
+            <Trash2 data-icon="inline-start" />
+            {deleting ? "Deleting…" : "Delete"}
+          </Button>
         </div>
       </AudioPlayer>}
     </aside>
