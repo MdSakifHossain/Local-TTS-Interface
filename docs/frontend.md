@@ -14,6 +14,16 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `bunx --bun shadcn@latest add @audiocn/<name>` from `frontend/`, same
   "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
   `hooks/use-audio-*`, `lib/audio/*`), `spinner`.
+- **Confirmations always go through `ConfirmDialog`
+  (`src/components/confirm-dialog.tsx`)** — never hand-roll an
+  AlertDialog/Drawer confirmation again. It's responsive by default
+  (centered dialog on desktop, bottom drawer on mobile) and controlled
+  (`open`/`onOpenChange`/`onConfirm`/`confirming`). Defaults are
+  destructive (trash icon, red confirm button); for non-destructive
+  confirmations pass `icon` (any lucide icon) and
+  `tone="default"`. Labels are overridable via `title`, `description`,
+  `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
+  these props, extend this component — don't duplicate it.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

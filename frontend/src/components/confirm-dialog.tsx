@@ -23,9 +23,11 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 
-// Destructive confirmation: centered AlertDialog on desktop, bottom
-// Drawer on mobile. Controlled — the caller decides when to close
-// (usually after the async action in onConfirm succeeds).
+// Reusable confirmation: centered AlertDialog on desktop, bottom Drawer
+// on mobile. Controlled — the caller decides when to close (usually after
+// the async action in onConfirm succeeds). Defaults are destructive
+// (trash icon, red confirm button); override via `icon` / `tone` for
+// non-destructive confirmations.
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -35,7 +37,14 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Delete",
   cancelLabel = "Cancel",
+  icon: Icon = Trash2,
+  tone = "destructive",
 }) {
+  const iconClass =
+    tone === "destructive"
+      ? "bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive"
+      : "bg-muted text-foreground"
+  const confirmVariant = tone === "destructive" ? "destructive" : "default"
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -43,8 +52,10 @@ export function ConfirmDialog({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <DrawerHeader>
-            <div className="mx-auto mb-2 flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive md:mx-0 dark:bg-destructive/20 dark:text-destructive">
-              <Trash2 className="size-8" />
+            <div
+              className={`mx-auto mb-2 flex size-16 items-center justify-center rounded-full md:mx-0 ${iconClass}`}
+            >
+              <Icon className="size-8" />
             </div>
             <DrawerTitle>{title}</DrawerTitle>
             <DrawerDescription>{description}</DrawerDescription>
@@ -54,7 +65,7 @@ export function ConfirmDialog({
               {cancelLabel}
             </DrawerClose>
             <Button
-              variant="destructive"
+              variant={confirmVariant}
               className="flex-1"
               disabled={confirming}
               onClick={onConfirm}
@@ -71,8 +82,8 @@ export function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
-            <Trash2 />
+          <AlertDialogMedia className={iconClass}>
+            <Icon />
           </AlertDialogMedia>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -80,7 +91,7 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
+            variant={confirmVariant}
             disabled={confirming}
             onClick={onConfirm}
           >

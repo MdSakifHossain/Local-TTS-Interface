@@ -35,6 +35,8 @@ export function LibrarySheet({ items, onItemsChange }) {
   const activeIdRef = useRef(null)
   const [clearing, setClearing] = useState(false)
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
+  // Record whose single delete is awaiting confirmation (null = closed).
+  const [pendingDeleteId, setPendingDeleteId] = useState(null)
 
   const player = useAudioPlayer({
     src: items.find((i) => i.id === activeId)?.url,
@@ -93,6 +95,7 @@ export function LibrarySheet({ items, onItemsChange }) {
     setError(null)
     try {
       await deleteAudio(id)
+      setPendingDeleteId(null)
       await onItemsChange()
     } catch (err) {
       setError(err.message)
@@ -100,6 +103,8 @@ export function LibrarySheet({ items, onItemsChange }) {
       setBusyId(null)
     }
   }
+
+  const pendingRecord = items.find((i) => i.id === pendingDeleteId)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -135,6 +140,18 @@ export function LibrarySheet({ items, onItemsChange }) {
           confirming={clearing}
           title="Delete all audio?"
           description="This will permanently delete every audio file in your library. This cannot be undone."
+        />
+        <ConfirmDialog
+          open={pendingDeleteId !== null}
+          onOpenChange={(next) => !next && setPendingDeleteId(null)}
+          onConfirm={() => handleDelete(pendingDeleteId)}
+          confirming={busyId === pendingDeleteId}
+          title="Delete this audio?"
+          description={
+            pendingRecord
+              ? `Permanently delete the recording from ${pendingRecord.filename}? This cannot be undone.`
+              : "This cannot be undone."
+          }
         />
         <div className="flex flex-col gap-4 overflow-y-auto px-6 pb-6">
           {error && (
