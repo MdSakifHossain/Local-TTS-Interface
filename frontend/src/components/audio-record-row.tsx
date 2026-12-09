@@ -86,7 +86,7 @@ export function AudioRecordRow({
         )}
       </div>
       <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
-        <div className="flex w-full items-center justify-center gap-2">
+        <div className="flex w-full flex-col items-center gap-1">
           <AudioPlayer
             player={player}
             className="w-full max-w-md rounded-full border py-1 pr-3 pl-1"
@@ -115,7 +115,7 @@ export function AudioRecordRow({
             <AudioPlayerRate />
           </AudioPlayer>
           {record.title && (
-            <span className="max-w-48 truncate text-xs text-muted-foreground/70 italic">
+            <span className="max-w-md truncate text-xs text-muted-foreground/70 italic">
               {record.title}
             </span>
           )}
