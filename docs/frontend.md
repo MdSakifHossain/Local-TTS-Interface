@@ -29,6 +29,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
   the library and clear the latest record) buttons — delete is immediate,
   no confirmation.
+- Status dot (`status-dot.tsx`): pinging live indicator for "model alive" states.
+  API: `status` (`"running"` = green + ping, `"stopped"` = amber static), optional
+  `animate` (default `true`; disabled under `motion-reduce`), `className` passthrough
+  for positioning. Colors live in one `STATUS_STYLES` map inside the component —
+  never pass colors from call sites, extend the map instead. Ping only when running;
+  stopped is deliberately static. `model-card.tsx` renders it inline in the card
+  title (`state === "running"` → running, everything else → stopped).
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

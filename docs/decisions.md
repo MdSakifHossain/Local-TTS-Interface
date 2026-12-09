@@ -15,6 +15,10 @@
    (non-empty lines joined until ≥`tts.titleMaxChars` chars — config, default 30 — then capped + `…`)); UI shows it as the
    audio player title, falling back to "Speech" for old records.
 9. CORS `*` on every response incl. OPTIONS preflight.
+10. Liveness indicator = `StatusDot` (`components/status-dot.tsx`): status-derived
+    colors only (running = green + Tailwind `animate-ping`, stopped = amber static),
+    no color props at call sites, `motion-reduce` respected, `aria-label`/`title`
+    included. Details in `docs/frontend.md`.
 
 ## Scope (user-confirmed — don't revisit without asking)
 

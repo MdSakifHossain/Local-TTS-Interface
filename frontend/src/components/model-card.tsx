@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Play, Square, Users } from "lucide-react"
+import { StatusDot } from "@/components/status-dot"
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -32,8 +33,11 @@ export function ModelCard({ model, busy, onAction }) {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle className="text-lg font-medium">
-          {model.displayName ?? model.id}
+        <CardTitle className="flex items-center gap-2 text-lg font-medium">
+          <span className="flex min-w-0 items-center gap-2">
+            <StatusDot status={state === "running" ? "running" : "stopped"} />
+            <span className="truncate">{model.displayName ?? model.id}</span>
+          </span>
         </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-1.5">
           <Users className="size-4" />
