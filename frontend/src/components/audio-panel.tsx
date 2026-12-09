@@ -20,6 +20,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { deleteAudio } from "@/lib/api"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
@@ -55,6 +56,7 @@ function AudioPlayerLoading() {
 // styled like the docs "card" example).
 export function AudioPanel({ record, model, loading, onDeleted }) {
   const [deleting, setDeleting] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [error, setError] = useState(null)
 
   async function handleDelete() {
@@ -63,6 +65,7 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
     setError(null)
     try {
       await deleteAudio(record.id)
+      setConfirmOpen(false)
       onDeleted?.(record.id)
     } catch (err) {
       setError(err.message)
@@ -154,7 +157,7 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
                   variant="destructive"
                   size="lg"
                   disabled={deleting}
-                  onClick={handleDelete}
+                  onClick={() => setConfirmOpen(true)}
                 >
                   <Trash2 data-icon="inline-start" />
                   {deleting ? "Deleting…" : "Delete"}
@@ -164,6 +167,14 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
           </CardContent>
         </Card>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        onConfirm={handleDelete}
+        confirming={deleting}
+        title="Delete this audio?"
+        description={`"${record?.title || record?.filename || "Speech"}" will be permanently removed.`}
+      />
     </aside>
   )
 }
