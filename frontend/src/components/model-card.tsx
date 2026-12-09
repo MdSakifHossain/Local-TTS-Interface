@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { StatusDot } from "@/components/status-dot"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -9,7 +10,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Play, Square, Users } from "lucide-react"
-import { StatusDot } from "@/components/status-dot"
 
 function stateBadgeVariant(state) {
   switch (state) {
@@ -34,7 +34,7 @@ export function ModelCard({ model, busy, onAction }) {
     <Card size="sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg font-medium">
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-3">
             <StatusDot status={state === "running" ? "running" : "stopped"} />
             <span className="truncate">{model.displayName ?? model.id}</span>
           </span>
@@ -49,7 +49,7 @@ export function ModelCard({ model, busy, onAction }) {
         <div className="flex items-center gap-2">
           {(state === "stopped" || state === "failed" || !state) && (
             <Button
-              size="sm"
+              size="default"
               disabled={isBusy}
               onClick={() => onAction(model.id, "start")}
             >
@@ -59,7 +59,7 @@ export function ModelCard({ model, busy, onAction }) {
           )}
           {state === "running" && (
             <Button
-              size="sm"
+              size="default"
               variant="destructive"
               disabled={isBusy}
               onClick={() => onAction(model.id, "stop")}
