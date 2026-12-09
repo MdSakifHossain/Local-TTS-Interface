@@ -52,7 +52,6 @@ export function App() {
   useEffect(() => {
     refresh()
     refreshAudio()
-    new Audio("/sfx/hub-intro.mp3").play().catch(() => {})
   }, [refresh, refreshAudio])
 
   // Poll while any model is in a transitional state (start/stop in flight
