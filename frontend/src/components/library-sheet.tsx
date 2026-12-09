@@ -76,7 +76,6 @@ export function LibrarySheet({ items, onItemsChange }) {
     setClearing(true)
     try {
       await clearAudio()
-      new Audio("/sfx/destruction.wav").play().catch(() => {})
       player.pause()
       activeIdRef.current = null
       setActiveId(null)
@@ -96,7 +95,6 @@ export function LibrarySheet({ items, onItemsChange }) {
     setError(null)
     try {
       await deleteAudio(id)
-      new Audio("/sfx/destruction.wav").play().catch(() => {})
       setPendingDeleteId(null)
       await onItemsChange()
     } catch (err) {
