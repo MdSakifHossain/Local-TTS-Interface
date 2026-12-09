@@ -69,7 +69,7 @@ export function AudioRecordRow({
             />
           }
         >
-          <Badge variant="outline">{formatTime(record.createdAt)}</Badge>
+          <Badge variant="default">{formatTime(record.createdAt)}</Badge>
           <ChevronDown className="ml-auto transition-transform group-data-panel-open/button:rotate-180" />
         </CollapsibleTrigger>
         {record.url && (
