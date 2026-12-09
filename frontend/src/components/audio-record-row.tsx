@@ -64,20 +64,20 @@ export function AudioRecordRow({
                 <Play data-icon="inline-start" size={16} />
               )}
             </Button>
+            <Button
+              size="icon-sm"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => onDelete(record.id)}
+            >
+              <Trash2 data-icon="inline-start" />
+            </Button>
           </div>
         )}
       </div>
       <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
         <div className="flex w-full items-center gap-2">
           <audio ref={onAudioEl} controls src={record.url} className="w-full" />
-          <Button
-            size="icon-sm"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => onDelete(record.id)}
-          >
-            <Trash2 data-icon="inline-start" />
-          </Button>
         </div>
 
         <div className="flex w-full items-center justify-end gap-2">
