@@ -8,13 +8,7 @@ import {
 } from "@/components/ui/collapsible"
 import { formatBytes, formatTime } from "@/lib/format"
 import { prettyVoice, voiceGender, voiceLocale } from "@/lib/voices"
-import {
-  ChevronDown,
-  Download,
-  Pause,
-  Play,
-  Trash2,
-} from "lucide-react"
+import { ChevronDown, Download, Pause, Play, Trash2 } from "lucide-react"
 
 export function AudioRecordRow({
   record,
@@ -75,12 +69,7 @@ export function AudioRecordRow({
       </div>
       <CollapsibleContent className="flex w-full flex-col items-start gap-4 p-2.5 text-sm">
         <div className="flex w-full items-center gap-2">
-          <audio
-            ref={onAudioEl}
-            controls
-            src={record.url}
-            className="w-full"
-          />
+          <audio ref={onAudioEl} controls src={record.url} className="w-full" />
           <Button
             size="icon-sm"
             variant="destructive"
@@ -98,7 +87,7 @@ export function AudioRecordRow({
               <Badge variant="outline">
                 {voiceGender(record.voice) === "male" ? "Male" : "Female"}
               </Badge>
-              <Badge variant="secondary">{prettyVoice(record.voice)}</Badge>
+              <Badge variant="outline">{prettyVoice(record.voice)}</Badge>
             </>
           )}
           <Badge variant="outline">{formatBytes(record.bytes)}</Badge>
