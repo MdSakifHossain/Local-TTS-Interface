@@ -48,6 +48,10 @@ frontend in `frontend/`.
   history in docs.
 - Persistent context lives in the repo, not chat. Distinguish verified facts
   from assumptions.
+- **Scratch work goes in `void/`** (repo root, git-ignored). Anything local
+  that must not be tracked — cloning repos to read docs (e.g. llama.cpp),
+  experiments, temp downloads — belongs there. Never commit anything under
+  `void/`; don't put scratch work anywhere else.
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
 
