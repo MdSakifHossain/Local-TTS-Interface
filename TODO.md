@@ -17,7 +17,7 @@ fixtures — no real model needed.
       Mirror the per-model flags from `void/*/command.sh` (see
       `docs/model-backlog.md`). Unit-test it (replaces the role of
       `llama-server-args.test.js`).
-- [ ] **A2 — one-shot runner + global queue.** New module (e.g.
+- [x] **A2 — one-shot runner + global queue.** New module (e.g.
       `src/processes/runner.js`): spawn `llama-tts`, enforce **exactly one**
       generation at a time via a global FIFO queue, timeout → SIGTERM then
       SIGKILL, write to a temp `.wav`, read the bytes, clean up. Add a

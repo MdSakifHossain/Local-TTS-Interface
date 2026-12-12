@@ -1,0 +1,129 @@
+// One-shot llama-tts runner. Every generation spawns `llama-tts`, which
+// loads the model, synthesizes, writes a WAV, and exits — there is no
+// persistent model process anymore.
+//
+// A global FIFO queue guarantees exactly one generation at a time;
+// requests wait their turn (unbounded queue, per docs/decisions.md).
+//
+// Reliability:
+//   - Timeout -> SIGTERM, then SIGKILL after a grace period.
+//   - Child stdout/stderr are drained (a full pipe buffer would block
+//     the child); a capped copy of stderr is kept for diagnostics.
+//   - Output goes to a unique temp .wav that is read and then always
+//     removed — success, failure, or timeout.
+
+import { readFile, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildLlamaTtsArgs } from "../models/llama-tts.js";
+import { ApiError } from "../errors.js";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createRunner({
+  config,
+  logger,
+  tmpDir = tmpdir(),
+  timeoutMs = 120_000,
+  shutdownGraceMs = 5_000,
+  buildCommand = buildLlamaTtsArgs,
+  env,
+}) {
+  let chain = Promise.resolve(); // tail of the FIFO queue
+  let pending = 0;
+
+  /**
+   * Generate speech for `model`. Returns { bytes, contentType }.
+   * Waits in the global queue until no other generation is running.
+   */
+  function run({ model, text, voice, lang }) {
+    pending++;
+    const result = chain.then(() => generate({ model, text, voice, lang }));
+    chain = result.then(
+      () => {},
+      () => {} // a failed generation must not block the queue
+    );
+    return result.finally(() => pending--);
+  }
+
+  async function generate({ model, text, voice, lang }) {
+    const outputPath = join(tmpDir, `tts-${randomUUID()}.wav`);
+    const argv = buildCommand(model, text, voice, lang, outputPath, config);
+    logger?.info?.(`Generating for model ${model.id}: ${argv.join(" ")}`);
+
+    let proc;
+    try {
+      proc = Bun.spawn(argv, { stdout: "pipe", stderr: "pipe", ...(env ? { env } : {}) });
+    } catch (err) {
+      throw new ApiError(`Failed to spawn llama-tts for model ${model.id}: ${err.message}`, 502);
+    }
+
+    // Drain both pipes; keep a capped copy of stderr for error messages.
+    let stderr = "";
+    const drained = Promise.all(
+      [proc.stdout, proc.stderr].map(async (stream) => {
+        const isStderr = stream === proc.stderr;
+        try {
+          for await (const chunk of stream) {
+            if (isStderr && stderr.length < 8_192) stderr += new TextDecoder().decode(chunk);
+          }
+        } catch {
+          // Pipe closed early; nothing to do.
+        }
+      })
+    );
+
+    if (await waitForExit(proc, timeoutMs)) {
+      await terminate(proc);
+      await drained;
+      await rm(outputPath, { force: true });
+      throw new ApiError(`llama-tts for model ${model.id} timed out after ${timeoutMs}ms`, 504);
+    }
+
+    const exitCode = await proc.exited;
+    await drained;
+
+    try {
+      if (exitCode !== 0) {
+        const tail = stderr.trim().split("\n").slice(-3).join("\n");
+        throw new ApiError(
+          `llama-tts for model ${model.id} exited with code ${exitCode}${tail ? `: ${tail}` : ""}`,
+          502
+        );
+      }
+      const bytes = new Uint8Array(await readFile(outputPath));
+      return { bytes, contentType: "audio/wav" };
+    } finally {
+      await rm(outputPath, { force: true });
+    }
+  }
+
+  /** SIGTERM, then SIGKILL if the child ignores it. */
+  async function terminate(proc) {
+    if (proc.exitCode !== null) return;
+    proc.kill("SIGTERM");
+    const winner = await Promise.race([
+      proc.exited.then(() => "exited"),
+      sleep(shutdownGraceMs).then(() => null),
+    ]);
+    if (winner === null && proc.exitCode === null) {
+      logger?.warn?.("llama-tts ignored SIGTERM, sending SIGKILL");
+      proc.kill("SIGKILL");
+      await proc.exited;
+    }
+  }
+
+  return { run, pending: () => pending };
+}
+
+/** Resolves true if the timeout fired first, false once the child exits. */
+function waitForExit(proc, timeoutMs) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(true), timeoutMs);
+    proc.exited.then(() => {
+      clearTimeout(timer);
+      resolve(false);
+    });
+  });
+}
