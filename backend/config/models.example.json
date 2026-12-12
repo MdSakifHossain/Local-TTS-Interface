@@ -24,7 +24,7 @@
       "port": 9940,
       "defaultVoice": "af_heart",
       "voices": ["af_heart", "am_michael", "bf_emma"],
-      "args": ["-ngl", "99"]
+      "args": []
     },
     {
       "id": "example-chatterbox",

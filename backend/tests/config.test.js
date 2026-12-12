@@ -12,7 +12,11 @@ const validModel = {
   args: ["-ngl", "99"],
 };
 
-const validConfig = () => ({ llamaServerPath: "/usr/bin/llama-server", models: [validModel] });
+const validConfig = () => ({
+  llamaServerPath: "/usr/bin/llama-server",
+  llamaTtsPath: "/usr/bin/llama-tts",
+  models: [validModel],
+});
 
 describe("validateConfig", () => {
   test("accepts a valid config and applies defaults", () => {
@@ -38,17 +42,22 @@ describe("validateConfig", () => {
     expect(() => validateConfig({ models: [validModel] })).toThrow(ConfigError);
   });
 
+  test("rejects missing llamaTtsPath", () => {
+    const { llamaTtsPath, ...rest } = validConfig();
+    expect(() => validateConfig(rest)).toThrow(/llamaTtsPath/);
+  });
+
   test("rejects empty models array", () => {
-    expect(() => validateConfig({ llamaServerPath: "/x", models: [] })).toThrow(/non-empty array/);
+    expect(() => validateConfig({ ...validConfig(), models: [] })).toThrow(/non-empty array/);
   });
 
   test("rejects duplicate model ids", () => {
-    const config = { llamaServerPath: "/x", models: [validModel, { ...validModel, port: 9941 }] };
+    const config = { ...validConfig(), models: [validModel, { ...validModel, port: 9941 }] };
     expect(() => validateConfig(config)).toThrow(/Duplicate model id/);
   });
 
   test("rejects duplicate ports", () => {
-    const config = { llamaServerPath: "/x", models: [validModel, { ...validModel, id: "other" }] };
+    const config = { ...validConfig(), models: [validModel, { ...validModel, id: "other" }] };
     expect(() => validateConfig(config)).toThrow(/Duplicate model port/);
   });
 
@@ -85,7 +94,7 @@ describe("validateConfig", () => {
 
   test("defaults displayName and args", () => {
     const config = validateConfig({
-      llamaServerPath: "/x",
+      ...validConfig(),
       models: [{ id: "m", modelPath: "/m.gguf", port: 9940 }],
     });
     expect(config.models[0].displayName).toBe("m");
@@ -94,9 +103,9 @@ describe("validateConfig", () => {
 
   // --- Schema v2 (additive; TODO.md A3) ---
 
-  test("defaults new schema v2 fields to null", () => {
+  test("defaults per-model schema v2 fields to null", () => {
     const config = validateConfig(validConfig());
-    expect(config.llamaTtsPath).toBeNull();
+    expect(config.llamaTtsPath).toBe("/usr/bin/llama-tts");
     expect(config.models[0].mmprojPath).toBeNull();
     expect(config.models[0].lang).toBeNull();
   });

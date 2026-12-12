@@ -1,6 +1,10 @@
 // End-to-end flow with real modules wired together: HTTP server ->
-// routes -> tts service -> process manager -> dummy llama-server.
-// Only the llama-server binary itself is faked.
+// routes -> tts service -> one-shot runner -> dummy llama-tts binary.
+// Only the llama-tts binary itself is faked.
+//
+// The legacy start/stop lifecycle is gone from this flow (TODO.md A4/A5):
+// speaking works without any "model running" state — the runner spawns
+// llama-tts per request.
 
 import { describe, test, expect, afterAll } from "bun:test";
 import { mkdtempSync } from "node:fs";
@@ -12,56 +16,50 @@ import { createModelRegistry } from "../src/models/registry.js";
 import { createLogger } from "../src/logger.js";
 import { createAudioLibrary } from "../src/audio/library.js";
 import { createTtsService } from "../src/tts/service.js";
-import { ProcessManager } from "../src/processes/process-manager.js";
+import { createRunner } from "../src/processes/runner.js";
 
-const dummyScript = join(import.meta.dir, "fixtures", "dummy-server.js");
+const dummyScript = join(import.meta.dir, "fixtures", "dummy-llama-tts.js");
 const logger = createLogger("test");
 
-let nextPort = 19800;
 const model = {
   id: "dummy-e2e",
   displayName: "Dummy E2E",
   modelPath: "/fake.gguf",
-  port: nextPort++,
+  mmprojPath: null,
+  lang: null,
   args: [],
+  voices: ["af_heart"],
+  defaultVoice: null,
 };
 
 const registry = createModelRegistry([model]);
-const processManager = new ProcessManager({
-  registry,
-  config: {},
-  logger,
-  logsDir: mkdtempSync(join(tmpdir(), "tts-logs-")),
-  buildCommand: (m) => [process.execPath, dummyScript, "--port", String(m.port)],
-  pollIntervalMs: 50,
-  startupTimeoutMs: 3_000,
+const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
+const runner = createRunner({
+  config: { llamaTtsPath: dummyScript },
+  tmpDir: mkdtempSync(join(tmpdir(), "tts-e2e-")),
+  timeoutMs: 5_000,
   shutdownGraceMs: 500,
 });
+const ttsService = createTtsService({ runner, audioLibrary });
 
-const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
-const ttsService = createTtsService({ registry, processManager, audioLibrary });
+// The routes still accept a processManager until A5 removes the legacy
+// start/stop endpoints; nothing in this flow uses it beyond model views.
+const fakeProcessManager = {
+  getStatus: () => ({ state: "stopped", pid: null, exitCode: null }),
+};
 
 const server = createServer({
-  routes: createRoutes({ registry, processManager, ttsService, audioLibrary }),
+  routes: createRoutes({ registry, processManager: fakeProcessManager, ttsService, audioLibrary }),
   host: "127.0.0.1",
   port: 0,
   logger,
 });
 const base = `http://127.0.0.1:${server.port}`;
 
-afterAll(async () => {
-  await processManager.stopAll();
-  server.stop(true);
-});
+afterAll(() => server.stop(true));
 
-describe("end-to-end: start -> speak -> serve audio -> stop", () => {
-  test("full flow works against a running dummy llama-server", async () => {
-    // 1. Start the model process.
-    const startRes = await fetch(`${base}/api/models/${model.id}/start`, { method: "POST" });
-    expect(startRes.status).toBe(200);
-    expect((await startRes.json()).process.state).toBe("running");
-
-    // 2. Speak.
+describe("end-to-end: speak -> serve audio (one-shot llama-tts)", () => {
+  test("speak generates audio, stores it, and serves it byte-identical", async () => {
     const speakRes = await fetch(`${base}/api/models/${model.id}/speak`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -71,24 +69,28 @@ describe("end-to-end: start -> speak -> serve audio -> stop", () => {
     const record = await speakRes.json();
     expect(record.title).toBe("hello from the test");
 
-    // 3. The generated audio file is served back byte-identical.
     const fileRes = await fetch(`${base}${record.url}`);
     expect(fileRes.status).toBe(200);
     expect(fileRes.headers.get("content-type")).toBe("audio/wav");
-    const body = await fileRes.text();
-    expect(body).toContain("RIFFfake-wav-bytes-for-tests");
+    expect(await fileRes.text()).toContain("RIFFfake-wav-bytes-for-tests");
+  }, 15_000);
 
-    // 4. Stop the model process.
-    const stopRes = await fetch(`${base}/api/models/${model.id}/stop`, { method: "POST" });
-    expect(stopRes.status).toBe(200);
-    expect((await stopRes.json()).process.state).toBe("stopped");
-
-    // 5. Speaking while stopped is rejected with 409.
-    const rejected = await fetch(`${base}/api/models/${model.id}/speak`, {
+  test("a failing generation surfaces as a 502", async () => {
+    const res = await fetch(`${base}/api/models/${model.id}/speak`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "again" }),
+      body: JSON.stringify({ text: "FAIL" }),
     });
-    expect(rejected.status).toBe(409);
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toMatch(/exited with code 1/);
   }, 15_000);
+
+  test("speak rejects an unknown voice with a 400", async () => {
+    const res = await fetch(`${base}/api/models/${model.id}/speak`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "hi", voice: "nope" }),
+    });
+    expect(res.status).toBe(400);
+  });
 });

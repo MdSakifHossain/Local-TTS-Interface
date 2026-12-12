@@ -16,41 +16,42 @@ Rules:
 
 ## Current state
 
-**A3 done (config schema v2, additive).** `backend/src/config.js`:
+**A4 done (service wired to the one-shot runner).**
 
-- New optional top-level `llamaTtsPath` (string, `~`-expanded, defaults to
-  `null`). New optional per-model `mmprojPath` (string, `~`-expanded) and
-  `lang` (string); both default to `null` and flow through the normalized
-  model object (the A1 argv builder already reads `model.mmprojPath`).
-- Old fields (`llamaServerPath`, per-model `port`) are still **required** —
-  the old `llama-server` design stays wired until A4–A6, so old configs keep
-  working.
-- `tts.timeoutMs`, `process.startupTimeoutMs`, `process.shutdownGraceMs` are
-  now validated as integers ≥ 1 (were unvalidated `Number()`). These are the
-  runner's knobs; the queue itself is unbounded per `docs/decisions.md` #2 —
-  deliberately no queue-depth knob.
-- `config/models.example.json` demonstrates the v2 schema (kokoro + a
-  chatterbox entry showing `lang: "en"`; old fields kept for now).
-  `backend/README.md` config section updated; test count corrected to 70.
-- Suite: **70 pass** (was 64; +6 config tests).
+- `tts/service.js`: `createTtsService({ runner, audioLibrary, titleMaxChars })`
+  — calls `runner.run({ model, text, voice, lang })`. The old "model not
+  running" 409 is gone (decisions #1/#3): speak works any time, the runner's
+  FIFO queue serializes. Voice resolution: request → `model.defaultVoice`;
+  lang: request → `model.lang` (config-driven per decisions #4).
+- `tts/tts-client.js` deleted. `index.js` builds the runner from
+  `config.tts.timeoutMs` + `config.process.shutdownGraceMs`.
+- `config.js`: `llamaTtsPath` is now **required** (the decided A4 open item —
+  it's actually used now). `llamaServerPath`/`port` still required until A6.
+- `models.example.json` + README: dropped `-ngl 99` from the example (this
+  machine is CPU-only per `docs/environment.md` — never use `-ngl`).
+- Tests: **80 pass** (+7 tts-service tests, +1 config test; `e2e.test.js`
+  rewired to the dummy llama-tts — the legacy start/stop e2e coverage is gone,
+  `routes.test.js` still covers the legacy routes until A5).
+- Live smoke test with the real Kokoro model + real `llama-tts` binary:
+  speak → 201 + valid 24kHz WAV; unknown voice 400, unknown model 404, empty
+  text 400; no temp `.wav` leaks. A working `backend/config/models.json`
+  (git-ignored) with the real Kokoro paths now exists on disk — B1 can build
+  on it (add the full 54-voice list, pick the quant).
 
-## Open items (decide during the relevant step)
+## Open items
 
 - Which quantization(s) to expose per model (models ship several). Default:
   pick one primary quant; extra quants = separate config entries later. See
   `docs/model-backlog.md`.
-- A4 wiring notes: feed `createRunner` from config — `timeoutMs:
-  config.tts.timeoutMs`, `shutdownGraceMs: config.process.shutdownGraceMs`,
-  and the runner reads `config.llamaTtsPath` + `model.mmprojPath`/`lang` via
-  `buildLlamaTtsArgs`. Decide whether `llamaTtsPath` becomes **required** in
-  `config.js` at that point (it is optional in A3 so pre-rewrite configs keep
-  loading) — likely yes, since A4 is when it's actually used; A6 then drops
-  `llamaServerPath`/`port`. The runner's `pending()` exists for the A5
-  busy/queue status.
+- A5 will remove the start/stop endpoints + `processManager` from routes and
+  `index.js`; the runner's `pending()` exists for the busy/queue status.
+  `routes.test.js`'s legacy lifecycle tests and the fake-processManager
+  plumbing go with them.
 
 ## Next step
 
-`TODO.md` → **Phase A4** (wire `tts/service.js` to the runner, delete
-`tts/tts-client.js`, update `tts-service.test.js`). Work the phases in order,
-**one session per step**, check items off in `TODO.md`, and update this file.
-Do NOT re-litigate the locked decisions — they are in `docs/decisions.md`.
+`TODO.md` → **Phase A5** (routes: remove start/stop, adapt `/speak` to the
+one-shot flow, busy/queue status if useful, update `routes.test.js`). Work the
+phases in order, **one session per step**, check items off in `TODO.md`, and
+update this file. Do NOT re-litigate the locked decisions — they are in
+`docs/decisions.md`.

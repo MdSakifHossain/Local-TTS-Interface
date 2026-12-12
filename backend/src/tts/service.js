@@ -1,10 +1,11 @@
 // Business logic for speech generation: resolve and validate the voice,
-// check the model is running, synthesize via its llama-server, store
-// the audio in the library.
+// generate via the one-shot runner (global FIFO queue, exactly one
+// generation at a time), store the audio in the library.
+//
+// There is no "model running" state anymore — each request spawns
+// llama-tts, synthesizes, and exits (docs/decisions.md #1, #3).
 
 import { ApiError } from "../errors.js";
-import { STATE } from "../processes/process-manager.js";
-import { synthesize } from "./tts-client.js";
 
 /**
  * Derive a short title from the spoken text: join non-empty lines (trimmed,
@@ -30,21 +31,18 @@ export function titleFromText(text, maxChars = 30) {
 /**
  * Create the TTS service.
  * speak(model, { text, voice, lang }) -> audio library record.
+ *
+ * `runner` is the one-shot llama-tts runner (src/processes/runner.js);
+ * it serializes generations globally and returns { bytes, contentType }.
  */
-export function createTtsService({
-  processManager,
-  audioLibrary,
-  timeoutMs = 120_000,
-  titleMaxChars = 30,
-  fetchImpl,
-}) {
+export function createTtsService({ runner, audioLibrary, titleMaxChars = 30 }) {
   return {
     async speak(model, { text, voice, lang } = {}) {
       // Resolve the voice: explicit request value, else the model default.
       const resolvedVoice = voice ?? model.defaultVoice ?? undefined;
 
       // If the model declares its voice list, reject unknown voices
-      // early with a helpful message instead of an upstream 400.
+      // early with a helpful message instead of a failed spawn.
       if (
         resolvedVoice !== undefined &&
         model.voices.length > 0 &&
@@ -56,21 +54,15 @@ export function createTtsService({
         );
       }
 
-      const status = processManager.getStatus(model.id);
-      if (status.state !== STATE.RUNNING) {
-        throw new ApiError(
-          `Model ${model.id} is not running (state: ${status.state}). Start it first.`,
-          409
-        );
-      }
+      // Language: explicit request value, else the model's configured
+      // `lang` (only chatterbox needs `--tts-lang en`, per config).
+      const resolvedLang = lang ?? model.lang ?? undefined;
 
-      const { bytes, contentType } = await synthesize({
-        port: model.port,
+      const { bytes, contentType } = await runner.run({
+        model,
         text,
         voice: resolvedVoice,
-        lang,
-        timeoutMs,
-        ...(fetchImpl ? { fetchImpl } : {}),
+        lang: resolvedLang,
       });
 
       return audioLibrary.save({

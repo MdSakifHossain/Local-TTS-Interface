@@ -7,6 +7,7 @@ import { createLogger } from "./logger.js";
 import { loadConfig, DEFAULT_CONFIG_PATH, ConfigError } from "./config.js";
 import { createModelRegistry } from "./models/registry.js";
 import { ProcessManager } from "./processes/process-manager.js";
+import { createRunner } from "./processes/runner.js";
 import { createAudioLibrary } from "./audio/library.js";
 import { createTtsService } from "./tts/service.js";
 import { createRoutes } from "./http/routes.js";
@@ -47,10 +48,19 @@ const audioLibrary = createAudioLibrary({
   dir: join(import.meta.dir, "..", config.audioDir),
 });
 
-const ttsService = createTtsService({
-  processManager,
-  audioLibrary,
+// One-shot llama-tts runner: global FIFO queue, exactly one generation
+// at a time. The old ProcessManager stays wired only for the legacy
+// start/stop routes until TODO.md A5 removes them.
+const runner = createRunner({
+  config,
+  logger: createLogger("runner"),
   timeoutMs: config.tts.timeoutMs,
+  shutdownGraceMs: config.process.shutdownGraceMs,
+});
+
+const ttsService = createTtsService({
+  runner,
+  audioLibrary,
   titleMaxChars: config.tts.titleMaxChars,
 });
 

@@ -31,9 +31,16 @@ fixtures — no real model needed.
       positive integers (previously unvalidated `Number()`); the queue itself
       is unbounded per `docs/decisions.md` #2 — no queue-depth knob.
       `config.test.js` updated (70 pass).
-- [ ] **A4 — wire service to the runner.** `tts/service.js` calls the runner
-      instead of `tts-client.js`; delete `tts/tts-client.js`. Update
-      `tts-service.test.js`.
+- [x] **A4 — wire service to the runner.** `tts/service.js` now calls
+      `runner.run({ model, text, voice, lang })` (no more process-state
+      409 — speaking works any time; requests queue globally). Voice/lang
+      resolution: request value → model config (`defaultVoice` / `lang`).
+      `tts/tts-client.js` deleted; `llamaTtsPath` is now **required** in
+      `config.js`. `index.js` builds the runner (`tts.timeoutMs` +
+      `process.shutdownGraceMs`). `tts-service.test.js` (+7 service tests)
+      and `e2e.test.js` (rewired to the dummy llama-tts) updated; live
+      Kokoro smoke test passed (201 + real WAV, 400/404 error paths,
+      no temp-file leaks). 80 tests pass.
 - [ ] **A5 — routes.** Remove `POST /models/:id/start` + `/stop`; adapt
       `POST /models/:id/speak` to the one-shot flow; add a busy/queue status if
       useful. Update `routes.test.js`.

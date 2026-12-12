@@ -62,11 +62,9 @@ export function validateConfig(raw) {
 
   const llamaServerPath = expandHome(requireString(raw, "llamaServerPath", "config"));
 
-  // Schema v2 (Phase A): path to the one-shot `llama-tts` binary. Optional
-  // for now — the old llama-server design is still wired (TODO.md A4–A6);
-  // it becomes required when the rewrite lands.
-  const llamaTtsRaw = optionalString(raw, "llamaTtsPath", "config");
-  const llamaTtsPath = llamaTtsRaw ? expandHome(llamaTtsRaw) : null;
+  // Schema v2 (Phase A): path to the one-shot `llama-tts` binary. Required
+  // since TODO.md A4 — the TTS service spawns it for every generation.
+  const llamaTtsPath = expandHome(requireString(raw, "llamaTtsPath", "config"));
 
   if (!Array.isArray(raw.models) || raw.models.length === 0) {
     throw new ConfigError("config.models must be a non-empty array");
