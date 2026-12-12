@@ -10,19 +10,19 @@ onboarding; extra quants can be added later as separate config entries.
 
 ## Tier 1 (do first, one at a time)
 
-| # | Model | Model file | mmproj | Voices | Special flags | Status |
-|---|-------|-----------|--------|--------|---------------|:------:|
-| 1 | Kokoro-82M | `Kokoro-82M-F32.gguf` | `mmproj-Kokoro-82M-F16.gguf` | 54 (all) | — | ☐ |
-| 2 | tiny-voca | `tiny-voca-F32.gguf` | `mmproj-tiny-voca-F32.gguf` | 2 (M2, F2) | — | ☐ |
-| 3 | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf` | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag) | `--temp 0` | ☐ |
-| 4 | LFM3-Audio-2B | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` | ☐ |
+| #   | Model           | Model file                   | mmproj                            | Voices           | Special flags                          | Status |
+| --- | --------------- | ---------------------------- | --------------------------------- | ---------------- | -------------------------------------- | :----: |
+| 1   | Kokoro-82M      | `Kokoro-82M-F32.gguf`        | `mmproj-Kokoro-82M-F16.gguf`      | 54 (all)         | —                                      |   ☐    |
+| 2   | tiny-voca       | `tiny-voca-F32.gguf`         | `mmproj-tiny-voca-F32.gguf`       | 2 (M2, F2)       | —                                      |   ☐    |
+| 3   | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf`   | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag)  | `--temp 0`                             |   ☐    |
+| 4   | LFM3-Audio-2B   | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj                  | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` |   ☐    |
 
 ## Tier 2 (after Tier 1)
 
-| # | Model | Model file | mmproj | Voices | Special flags | Status |
-|---|-------|-----------|--------|--------|---------------|:------:|
-| 5 | chatterbox | `chatterbox-<quant>.gguf` | `mmproj-chatterbox-F16.gguf` | default (no flag) | `--tts-lang en` | ☐ |
-| 6 | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all) | — | ☐ |
+| #   | Model       | Model file                 | mmproj                                    | Voices            | Special flags   | Status |
+| --- | ----------- | -------------------------- | ----------------------------------------- | ----------------- | --------------- | :----: |
+| 5   | chatterbox  | `chatterbox-<quant>.gguf`  | `mmproj-chatterbox-F16.gguf`              | default (no flag) | `--tts-lang en` |   ☐    |
+| 6   | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all)          | —               |   ☐    |
 
 ## Notes
 
