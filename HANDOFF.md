@@ -16,15 +16,19 @@ Rules:
 
 ## Current state
 
-**2026-12-12 — architecture rewrite planned, NOT started.** The code is still
-the old design (persistent `llama-server` + start/stop + health-polling +
-per-model ports). This session **locked the new architecture** (full rationale
-in `docs/decisions.md`, "Architecture rewrite") but made **no code changes**.
-`backend/config/models.json` does not exist yet (only `models.example.json`).
+**A1 done.** New pure module `backend/src/models/llama-tts.js` exports
+`buildLlamaTtsArgs(model, text, voice, lang, outputPath, config)` → argv[]
+mirroring the `void/*/command.sh` flags (`-m`, `-mm` when set, `-p`,
+`--tts-voice` when set, `--tts-lang` when set, model `args` — e.g. Soprano's
+`--temp 0` — then `--output` last). Unit-tested in
+`backend/tests/llama-tts-args.test.js` (5 tests; full suite 73 pass).
 
-New architecture in one line: **one-shot `llama-tts` per generation, one global
-FIFO queue (one generation at a time), no start/stop endpoints.** Backend first;
-frontend deferred to its own phase.
+**Signature note:** the binary path comes from `config.llamaTtsPath` (6th
+argument), since it lives at config top level, not per-model. A3 must add
+`llamaTtsPath` to `config.js` + `models.example.json`.
+
+Everything else is unchanged: the old `llama-server` design is still live
+until A2–A6 retire it; `backend/config/models.json` still does not exist.
 
 ## Open items (decide during the relevant step)
 
@@ -34,6 +38,6 @@ frontend deferred to its own phase.
 
 ## Next step
 
-`TODO.md` → **Phase A1** (llama-tts argv builder). Work the phases in order,
-**one session per step**, check items off in `TODO.md`, and update this file.
-Do NOT re-litigate the locked decisions — they are in `docs/decisions.md`.
+`TODO.md` → **Phase A2** (one-shot runner + global queue). Work the phases in
+order, **one session per step**, check items off in `TODO.md`, and update this
+file. Do NOT re-litigate the locked decisions — they are in `docs/decisions.md`.

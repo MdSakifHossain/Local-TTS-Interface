@@ -12,7 +12,7 @@ Retires the persistent `llama-server` model (start/stop, health-polling,
 ports, `ProcessManager`). Every step keeps `bun test` green using dummy
 fixtures — no real model needed.
 
-- [ ] **A1 — llama-tts argv builder.** New pure module (e.g.
+- [x] **A1 — llama-tts argv builder.** New pure module (e.g.
       `src/models/llama-tts.js`): `(model, text, voice, lang, outputPath) → argv[]`.
       Mirror the per-model flags from `void/*/command.sh` (see
       `docs/model-backlog.md`). Unit-test it (replaces the role of
