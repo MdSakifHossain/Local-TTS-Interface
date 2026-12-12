@@ -1,15 +1,76 @@
 # TODO.md
 
-## Pending (parked, priority order)
+> **One session per step.** When a step is done, tick its `[x]` and update
+> `HANDOFF.md` (current state + next step). Locked decisions live in
+> `docs/decisions.md` — do not re-litigate them. Per-model specs (model file,
+> mmproj, voice count, flags) are in `docs/model-backlog.md`; the exact proven
+> commands are in `void/<model>/command.sh`.
 
-1. Auto-start / start-on-demand for the configured model.
-2. Startup config check reporting "model file missing" clearly.
-3. Second TTS model as a config-only entry (proves the registry) — candidates
-   ranked in `docs/model-backlog.md`.
-4. Audio GC / max-library-size policy.
+## Phase A — Engine rewrite (backend: one-shot llama-tts)
+
+Retires the persistent `llama-server` model (start/stop, health-polling,
+ports, `ProcessManager`). Every step keeps `bun test` green using dummy
+fixtures — no real model needed.
+
+- [ ] **A1 — llama-tts argv builder.** New pure module (e.g.
+      `src/models/llama-tts.js`): `(model, text, voice, lang, outputPath) → argv[]`.
+      Mirror the per-model flags from `void/*/command.sh` (see
+      `docs/model-backlog.md`). Unit-test it (replaces the role of
+      `llama-server-args.test.js`).
+- [ ] **A2 — one-shot runner + global queue.** New module (e.g.
+      `src/processes/runner.js`): spawn `llama-tts`, enforce **exactly one**
+      generation at a time via a global FIFO queue, timeout → SIGTERM then
+      SIGKILL, write to a temp `.wav`, read the bytes, clean up. Add a
+      dummy-binary fixture (replaces `process-manager.test.js` +
+      `tts-client.test.js`).
+- [ ] **A3 — config schema v2 (additive).** Add `llamaTtsPath`, per-model
+      `mmprojPath` / `args` / `lang`, and queue + timeout settings to
+      `config.js` + `models.example.json`; keep the old fields working for now.
+      Update `config.test.js`.
+- [ ] **A4 — wire service to the runner.** `tts/service.js` calls the runner
+      instead of `tts-client.js`; delete `tts/tts-client.js`. Update
+      `tts-service.test.js`.
+- [ ] **A5 — routes.** Remove `POST /models/:id/start` + `/stop`; adapt
+      `POST /models/:id/speak` to the one-shot flow; add a busy/queue status if
+      useful. Update `routes.test.js`.
+- [ ] **A6 — remove the old machinery.** Delete `processes/process-manager.js`,
+      `models/llama-server.js`, the old config fields (`llamaServerPath`,
+      `port`) and their tests. Update `src/index.js` + `models/registry.js`.
+- [ ] **A7 — docs.** `backend/README.md` (API), `commands.md`,
+      `environment.md` (models no longer use ports), `kokoro.md`,
+      `constraints.md` if needed. Finalize `decisions.md`.
+
+## Phase B — Model onboarding (one model per session)
+
+Config-only where possible. Each step: add the model to `models.json` (specs in
+`docs/model-backlog.md`), run `bun test` (dummy), then a real `curl` smoke test
+against the live model. Tick the model off in `model-backlog.md` when done.
+Decide the quantization for that model as part of its step.
+
+### Tier 1
+
+- [ ] **B1 — Kokoro-82M** (first: validates the new path on a known model).
+      54 voices.
+- [ ] **B2 — tiny-voca.** 2 voices (M2 / F2).
+- [ ] **B3 — Soprano-1.1-80M.** fixed voice; needs `--temp 0`.
+- [ ] **B4 — LFM3-Audio-2B.** male / female; Q4_K_M pairs with a Q4_0 mmproj.
+
+### Tier 2
+
+- [ ] **B5 — chatterbox.** `--tts-lang en`; default voice.
+- [ ] **B6 — ZONOS3-Mini.** 27 voices.
+
+## Phase C — Frontend (deferred; backend first)
+
+- [ ] **C1 — drop the start/stop UI;** single "generate" action + a busy/queue
+      indicator; wire it to the new `/speak`.
+
+## Backlog (not scheduled)
+
+- Audio GC / max-library-size policy.
+- Startup config check that reports a missing model file clearly.
 
 ## Completed
 
-Backend v0.3.0 (lifecycle, speak, library, CORS, 57 tests); bun workspaces +
-`bun run dev`; frontend v1 (shadcn scaffold, model controls, speak form,
-audio-library Sheet). API details: `backend/README.md`.
+- Backend v0.3.0 + frontend v1 (OLD `llama-server` architecture — being
+  replaced by Phase A / C). API history: `backend/README.md`.

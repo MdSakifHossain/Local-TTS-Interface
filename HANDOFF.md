@@ -16,13 +16,24 @@ Rules:
 
 ## Current state
 
-Docs restructured 2026-12-07: AGENTS.md is now an index; constraints,
-decisions, commands, environment facts, Kokoro specifics, and frontend
-conventions live in `docs/`. Backend + frontend v1 were feature-complete and
-verified before that (live e2e smoke test passed, API v0.3.0). Audio records
-now carry a derived `title` (see decisions #8); 68 tests passing. Not yet
-smoke-tested live against a real running model. Nothing in flight.
+**2026-12-12 — architecture rewrite planned, NOT started.** The code is still
+the old design (persistent `llama-server` + start/stop + health-polling +
+per-model ports). This session **locked the new architecture** (full rationale
+in `docs/decisions.md`, "Architecture rewrite") but made **no code changes**.
+`backend/config/models.json` does not exist yet (only `models.example.json`).
+
+New architecture in one line: **one-shot `llama-tts` per generation, one global
+FIFO queue (one generation at a time), no start/stop endpoints.** Backend first;
+frontend deferred to its own phase.
+
+## Open items (decide during the relevant step)
+
+- Which quantization(s) to expose per model (models ship several). Default:
+  pick one primary quant; extra quants = separate config entries later. See
+  `docs/model-backlog.md`.
 
 ## Next step
 
-None — pick up from `TODO.md`.
+`TODO.md` → **Phase A1** (llama-tts argv builder). Work the phases in order,
+**one session per step**, check items off in `TODO.md`, and update this file.
+Do NOT re-litigate the locked decisions — they are in `docs/decisions.md`.

@@ -1,17 +1,37 @@
-# Candidate TTS models (backlog)
+# Model plan (tiers + per-model specs)
 
-Ranked easiest → hardest to integrate into the API. Top rows should be
-config-only per `docs/constraints.md`; anything below Kokoro may need real
-work (verify each against llama.cpp's TTS support before promising
-config-only).
+Six TTS models, rolled out **one per session** (see `TODO.md` Phase B). All
+voices speak English (user-verified) — expose each model's **full** voice list,
+no language filtering. Per-model flags mirror `void/<model>/command.sh`; the
+exact voice lists are in each `command.sh` / `props.json` under `void/`.
 
-| Rank | Model                    | Quants (main .gguf)    | GGUF (mmproj)  | Variations | Implemented |
-| ---- | ------------------------ | ---------------------- | -------------- | :--------: | :---------: |
-| 1    | Kokoro-82M               | 1 (F32)                | 1 (F16)        |     1      |      y      |
-| 2    | chatterbox               | 2 (BF16, Q8_0)         | 1 (F16)        |     2      |      n      |
-| 3    | Soprano-1.1-80M          | 3 (F32, Q8_0, F16)     | 1 (F16)        |     3      |      n      |
-| 4    | ZONOS3-Mini              | 3 (BF16, Q8_0, F32)    | 1 (F32)        |     3      |      n      |
-| 5    | Qwen3-TTS-12Hz-1.7B-Base | 3 (BF16, Q4_K_M, Q8_0) | 2 (BF16, Q8_0) |     3      |      n      |
+Quantization per model is an **open choice**: pick one primary quant when
+onboarding; extra quants can be added later as separate config entries.
 
-Note: quant/mmpproj counts come from the user's HF survey — re-verify before
-downloading. When a model gets integrated, flip its row to `y`.
+## Tier 1 (do first, one at a time)
+
+| # | Model | Model file | mmproj | Voices | Special flags | Status |
+|---|-------|-----------|--------|--------|---------------|:------:|
+| 1 | Kokoro-82M | `Kokoro-82M-F32.gguf` | `mmproj-Kokoro-82M-F16.gguf` | 54 (all) | — | ☐ |
+| 2 | tiny-voca | `tiny-voca-F32.gguf` | `mmproj-tiny-voca-F32.gguf` | 2 (M2, F2) | — | ☐ |
+| 3 | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf` | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag) | `--temp 0` | ☐ |
+| 4 | LFM3-Audio-2B | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` | ☐ |
+
+## Tier 2 (after Tier 1)
+
+| # | Model | Model file | mmproj | Voices | Special flags | Status |
+|---|-------|-----------|--------|--------|---------------|:------:|
+| 5 | chatterbox | `chatterbox-<quant>.gguf` | `mmproj-chatterbox-F16.gguf` | default (no flag) | `--tts-lang en` | ☐ |
+| 6 | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all) | — | ☐ |
+
+## Notes
+
+- Weights live under `~/.cache/huggingface/hub/models--*/snapshots/<hash>/`.
+  If a snapshot hash changes, fix `models.json`, not code (see
+  `docs/environment.md`).
+- Available quants (from the user's test scripts): Kokoro F32; tiny-voca F32;
+  Soprano F32 / Q8_0; LFM3 BF16 / Q8_0 / Q4_K_M; chatterbox BF16 / Q8_0;
+  ZONOS3 BF16 / Q8_0.
+- LFM3 mmproj naming follows the model quant (`mmproj-<model>-<quant>.gguf`),
+  **except** Q4_K_M, which uses the Q4_0 mmproj.
+- Flip a row to ☑ when the model is onboarded (and tick it in `TODO.md`).
