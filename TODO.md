@@ -23,10 +23,14 @@ fixtures — no real model needed.
       SIGKILL, write to a temp `.wav`, read the bytes, clean up. Add a
       dummy-binary fixture (replaces `process-manager.test.js` +
       `tts-client.test.js`).
-- [ ] **A3 — config schema v2 (additive).** Add `llamaTtsPath`, per-model
-      `mmprojPath` / `args` / `lang`, and queue + timeout settings to
-      `config.js` + `models.example.json`; keep the old fields working for now.
-      Update `config.test.js`.
+- [x] **A3 — config schema v2 (additive).** Added `llamaTtsPath` (optional
+      for now), per-model `mmprojPath` / `lang` (`args` already existed) to
+      `config.js` + `models.example.json`; old fields (`llamaServerPath`,
+      per-model `port`) still required/working. "Queue settings" = the
+      runner's `tts.timeoutMs` + `process.shutdownGraceMs`, now validated as
+      positive integers (previously unvalidated `Number()`); the queue itself
+      is unbounded per `docs/decisions.md` #2 — no queue-depth knob.
+      `config.test.js` updated (70 pass).
 - [ ] **A4 — wire service to the runner.** `tts/service.js` calls the runner
       instead of `tts-client.js`; delete `tts/tts-client.js`. Update
       `tts-service.test.js`.

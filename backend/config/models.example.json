@@ -4,6 +4,7 @@
     "port": 3100
   },
   "llamaServerPath": "/usr/local/bin/llama-server",
+  "llamaTtsPath": "~/Projects/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs",
   "audioDir": "audio",
   "tts": {
@@ -18,11 +19,20 @@
     {
       "id": "example-kokoro",
       "displayName": "Kokoro (example)",
-      "modelPath": "~/models/kokoro-Q8.gguf",
+      "modelPath": "~/models/Kokoro-82M-F32.gguf",
+      "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
       "port": 9940,
       "defaultVoice": "af_heart",
       "voices": ["af_heart", "am_michael", "bf_emma"],
-      "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
+      "args": ["-ngl", "99"]
+    },
+    {
+      "id": "example-chatterbox",
+      "displayName": "Chatterbox (example)",
+      "modelPath": "~/models/chatterbox-Q8_0.gguf",
+      "mmprojPath": "~/models/mmproj-chatterbox-F16.gguf",
+      "port": 9941,
+      "lang": "en"
     }
   ]
 }

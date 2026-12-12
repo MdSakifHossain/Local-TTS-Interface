@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 68 tests; no real llama-server/model needed
+bun test             # 70 tests; no real llama-server/model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -20,25 +20,38 @@ First run creates `config/models.json` from `config/models.example.json`.
 {
   "server": { "host": "127.0.0.1", "port": 3100 },
   "llamaServerPath": "/usr/local/bin/llama-server",
+  "llamaTtsPath": "~/Projects/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs", "audioDir": "audio",
   "tts": { "timeoutMs": 120000, "titleMaxChars": 30 },
   "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
   "models": [{
     "id": "example-kokoro", "displayName": "Kokoro (example)",
-    "modelPath": "~/models/kokoro-Q8.gguf", "port": 9940,
+    "modelPath": "~/models/Kokoro-82M-F32.gguf",
+    "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
+    "port": 9940, "lang": null,
     "defaultVoice": "af_heart", "voices": ["af_heart", "am_michael"],
-    "args": ["-mm", "~/models/mmproj-kokoro.gguf", "--tts-voice", "af_heart"]
+    "args": ["-ngl", "99"]
   }]
 }
 ```
 
 - `args` must be a string array — shell strings are rejected (argv-only spawn).
-- Per-model flags pass straight to `llama-server` (e.g. `--tts-voice`, `--tts-lang`).
+  Extra per-model flags ride here (e.g. Soprano's `--temp 0`).
 - `voices` (optional): `speak` rejects unknown voices with a helpful 400.
   `defaultVoice` (optional): used when a request omits `voice`.
-- Kokoro needs both files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 - `tts.titleMaxChars` (optional, default 30): target length for the derived
   audio record `title` (integer ≥ 1; see API section).
+- `tts.timeoutMs` (default 120000) and `process.shutdownGraceMs` (default
+  5000): the one-shot runner's knobs — generation timeout, and the SIGTERM →
+  SIGKILL grace. The generation queue itself is unbounded by design
+  (`docs/decisions.md` #2); there is no queue-depth knob.
+
+**Schema v2 (Phase A rewrite, in progress):** `llamaTtsPath` (optional for
+now; path to the one-shot `llama-tts` binary) and per-model `mmprojPath`
+(spawned as `-mm`) / `lang` (spawned as `--tts-lang`; only chatterbox needs
+`"en"`) are the new fields. `llamaServerPath` and per-model `port` still work
+and stay until the old `llama-server` machinery is removed (TODO.md A6).
+Kokoro needs both files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 
 ## API
 
@@ -80,7 +93,7 @@ shutdown SIGTERMs all children first.
 
 ## Testing & layout
 
-`bun test`: 68 tests / 9 files, dummy fixtures in `tests/fixtures/` (health,
+`bun test`: 70 tests / 9 files, dummy fixtures in `tests/fixtures/` (health,
 /tts, crashes, hangs); `e2e.test.js` wires all real modules against a dummy.
 Source: `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-server}.js`,

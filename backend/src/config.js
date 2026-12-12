@@ -18,6 +18,17 @@ function requireString(obj, key, context) {
   return value;
 }
 
+// Like requireString, but the field may be absent (→ null). Used for the
+// additive schema v2 fields (llamaTtsPath, mmprojPath, lang).
+function optionalString(obj, key, context) {
+  const value = obj[key];
+  if (value === undefined) return null;
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new ConfigError(`${context}.${key} must be a non-empty string`);
+  }
+  return value;
+}
+
 function validatePositiveInt(value, context, fallback) {
   if (value === undefined) return fallback;
   if (!Number.isInteger(value) || value < 1) {
@@ -51,6 +62,12 @@ export function validateConfig(raw) {
 
   const llamaServerPath = expandHome(requireString(raw, "llamaServerPath", "config"));
 
+  // Schema v2 (Phase A): path to the one-shot `llama-tts` binary. Optional
+  // for now — the old llama-server design is still wired (TODO.md A4–A6);
+  // it becomes required when the rewrite lands.
+  const llamaTtsRaw = optionalString(raw, "llamaTtsPath", "config");
+  const llamaTtsPath = llamaTtsRaw ? expandHome(llamaTtsRaw) : null;
+
   if (!Array.isArray(raw.models) || raw.models.length === 0) {
     throw new ConfigError("config.models must be a non-empty array");
   }
@@ -70,6 +87,11 @@ export function validateConfig(raw) {
     const port = validatePort(model.port, context);
     if (seenPorts.has(port)) throw new ConfigError(`Duplicate model port: ${port}`);
     seenPorts.add(port);
+
+    // Schema v2: optional mmproj (spawned as `-mm`) and language
+    // (spawned as `--tts-lang`; only chatterbox needs it).
+    const mmprojRaw = optionalString(model, "mmprojPath", context);
+    const lang = optionalString(model, "lang", context);
 
     // args must be an array of strings. A plain string is rejected on
     // purpose: process spawning only ever accepts argv arrays, never
@@ -97,8 +119,10 @@ export function validateConfig(raw) {
       id,
       displayName: typeof model.displayName === "string" ? model.displayName : id,
       modelPath: expandHome(requireString(model, "modelPath", context)),
+      mmprojPath: mmprojRaw ? expandHome(mmprojRaw) : null,
       port,
       args: model.args ?? [],
+      lang,
       voices: model.voices ?? [],
       defaultVoice: model.defaultVoice ?? null,
     };
@@ -109,6 +133,7 @@ export function validateConfig(raw) {
 
   return {
     llamaServerPath,
+    llamaTtsPath,
     models,
     server: {
       host: typeof server.host === "string" ? server.host : "127.0.0.1",
@@ -116,17 +141,24 @@ export function validateConfig(raw) {
     },
     logsDir: expandHome(typeof raw.logsDir === "string" ? raw.logsDir : "logs"),
     audioDir: expandHome(typeof raw.audioDir === "string" ? raw.audioDir : "audio"),
+    // timeoutMs / shutdownGraceMs are the one-shot runner's knobs
+    // (generation timeout; SIGTERM→SIGKILL grace). The queue itself is
+    // unbounded by design (docs/decisions.md #2) — no queue-depth knob.
     tts: {
-      timeoutMs: raw.tts?.timeoutMs === undefined ? 120_000 : Number(raw.tts.timeoutMs),
+      timeoutMs: validatePositiveInt(raw.tts?.timeoutMs, "config.tts.timeoutMs", 120_000),
       titleMaxChars: validatePositiveInt(raw.tts?.titleMaxChars, "config.tts", 30),
     },
     process: {
-      startupTimeoutMs:
-        processSettings.startupTimeoutMs === undefined
-          ? 90_000
-          : Number(processSettings.startupTimeoutMs),
-      shutdownGraceMs:
-        processSettings.shutdownGraceMs === undefined ? 5_000 : Number(processSettings.shutdownGraceMs),
+      startupTimeoutMs: validatePositiveInt(
+        processSettings.startupTimeoutMs,
+        "config.process.startupTimeoutMs",
+        90_000
+      ),
+      shutdownGraceMs: validatePositiveInt(
+        processSettings.shutdownGraceMs,
+        "config.process.shutdownGraceMs",
+        5_000
+      ),
     },
   };
 }

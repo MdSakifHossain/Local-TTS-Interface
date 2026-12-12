@@ -20,6 +20,8 @@ describe("validateConfig", () => {
     expect(config.llamaServerPath).toBe("/usr/bin/llama-server");
     expect(config.server).toEqual({ host: "127.0.0.1", port: 3100 });
     expect(config.process.startupTimeoutMs).toBe(90_000);
+    expect(config.process.shutdownGraceMs).toBe(5_000);
+    expect(config.tts.timeoutMs).toBe(120_000);
     expect(config.models[0].args).toEqual(["-ngl", "99"]);
   });
 
@@ -88,6 +90,69 @@ describe("validateConfig", () => {
     });
     expect(config.models[0].displayName).toBe("m");
     expect(config.models[0].args).toEqual([]);
+  });
+
+  // --- Schema v2 (additive; TODO.md A3) ---
+
+  test("defaults new schema v2 fields to null", () => {
+    const config = validateConfig(validConfig());
+    expect(config.llamaTtsPath).toBeNull();
+    expect(config.models[0].mmprojPath).toBeNull();
+    expect(config.models[0].lang).toBeNull();
+  });
+
+  test("accepts llamaTtsPath and per-model mmprojPath / lang", () => {
+    const config = validateConfig({
+      ...validConfig(),
+      llamaTtsPath: "/usr/bin/llama-tts",
+      models: [{ ...validModel, mmprojPath: "~/models/mmproj.gguf", lang: "en" }],
+    });
+    expect(config.llamaTtsPath).toBe("/usr/bin/llama-tts");
+    expect(config.models[0].mmprojPath).not.toContain("~/");
+    expect(config.models[0].lang).toBe("en");
+  });
+
+  test("expands ~ in llamaTtsPath and mmprojPath", () => {
+    const config = validateConfig({
+      ...validConfig(),
+      llamaTtsPath: "~/bin/llama-tts",
+      models: [{ ...validModel, mmprojPath: "~/models/mmproj.gguf" }],
+    });
+    expect(config.llamaTtsPath.startsWith("~/")).toBe(false);
+    expect(config.models[0].mmprojPath.startsWith("~/")).toBe(false);
+  });
+
+  test("rejects invalid schema v2 fields", () => {
+    expect(() => validateConfig({ ...validConfig(), llamaTtsPath: 42 })).toThrow(/llamaTtsPath/);
+    expect(() => validateConfig({ ...validConfig(), llamaTtsPath: "  " })).toThrow(/llamaTtsPath/);
+    expect(() =>
+      validateConfig({ ...validConfig(), models: [{ ...validModel, lang: 5 }] })
+    ).toThrow(/lang/);
+    expect(() =>
+      validateConfig({ ...validConfig(), models: [{ ...validModel, mmprojPath: "" }] })
+    ).toThrow(/mmprojPath/);
+  });
+
+  test("validates tts.timeoutMs as a positive integer", () => {
+    expect(validateConfig({ ...validConfig(), tts: { timeoutMs: 5_000 } }).tts.timeoutMs).toBe(5_000);
+    expect(() => validateConfig({ ...validConfig(), tts: { timeoutMs: 0 } })).toThrow(ConfigError);
+    expect(() => validateConfig({ ...validConfig(), tts: { timeoutMs: "5000" } })).toThrow(ConfigError);
+    expect(() => validateConfig({ ...validConfig(), tts: { timeoutMs: 1.5 } })).toThrow(ConfigError);
+  });
+
+  test("validates process timeouts as positive integers", () => {
+    const config = validateConfig({
+      ...validConfig(),
+      process: { startupTimeoutMs: 10_000, shutdownGraceMs: 1_000 },
+    });
+    expect(config.process.startupTimeoutMs).toBe(10_000);
+    expect(config.process.shutdownGraceMs).toBe(1_000);
+    expect(() =>
+      validateConfig({ ...validConfig(), process: { shutdownGraceMs: 0 } })
+    ).toThrow(ConfigError);
+    expect(() =>
+      validateConfig({ ...validConfig(), process: { startupTimeoutMs: "90000" } })
+    ).toThrow(ConfigError);
   });
 });
 
