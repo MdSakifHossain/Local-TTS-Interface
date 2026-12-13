@@ -38,3 +38,9 @@ onboarding; extra quants can be added later as separate config entries.
 - **Kokoro quant decided (B1):** F32 is the only quant in the local HF cache
   and the one the user's test scripts use — exposed as the primary (and only)
   quant. If other quants are ever wanted, they become separate config entries.
+- **Long-text rate is per-model — measure it at each onboarding (B2–B6).**
+  CPU seconds-per-word scales with model size, so every model has its own
+  practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity
+  check during the step and record the number in that model's doc file
+  (pattern: `docs/kokoro.md`). Do not copy Kokoro's ~1400-word figure to
+  other models.

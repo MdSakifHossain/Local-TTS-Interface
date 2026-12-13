@@ -38,6 +38,10 @@ Test audio records were deleted via the API (library empty).
   startModel/stopModel, `model-card.tsx` process-state UI) and reads `port` —
   stale until Phase C1, deferred by plan (backend-first). It doesn't crash;
   buttons just 404.
+- API-side text-length cap: decided against for now — the 504 timeout is the
+  guard, it's global config, and safe length is model-dependent (~1400 words
+  is Kokoro-only). Recorded in `TODO.md` backlog + `backend/README.md`;
+  revisit for Phase C if the UI wants a counter/warning.
 
 ## Next step
 

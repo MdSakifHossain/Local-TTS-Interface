@@ -104,6 +104,10 @@ Decide the quantization for that model as part of its step.
 
 - Audio GC / max-library-size policy.
 - Startup config check that reports a missing model file clearly.
+- API-side text-length guard — decided against a hardcoded word cap (the 504
+  timeout is the guard; safe length is model-dependent). Revisit if the
+  Phase C UI wants a counter/warning; then the shape is an optional
+  per-model config field, not code.
 
 ## Completed
 

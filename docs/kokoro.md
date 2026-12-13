@@ -18,6 +18,7 @@
   exactly proportional to a 340-word run (106 s). CPU generation scales
   linearly at ~0.086 s/word, so the default `tts.timeoutMs` (120000) caps
   usable text at roughly 1400 words; longer inputs will 504. No context
-  limit hit up to ~700 words.
+  limit hit up to ~700 words. This rate is **Kokoro-specific** on this CPU —
+  other models differ (see `model-backlog.md`); don't reuse this number.
 - One-shot load + synthesis observed ~1 s (cache-warm) to ~4 s CPU
   (A5/A6 live smoke tests).
