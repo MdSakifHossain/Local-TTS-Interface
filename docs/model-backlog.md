@@ -2,8 +2,10 @@
 
 Six TTS models, rolled out **one per session** (see `TODO.md` Phase B). All
 voices speak English (user-verified) — expose each model's **full** voice list,
-no language filtering. Per-model flags mirror `void/<model>/command.sh`; the
-exact voice lists are in each `command.sh` / `props.json` under `void/`.
+no language filtering. Each `void/<model>/` directory holds the user-tested
+`command.sh` (the proven llama-tts invocation for voice/audio generation) and
+`props.json` (model metadata: voices, properties). Per-model flags mirror
+`command.sh`; exact voice lists are in both files.
 
 Quantization per model is an **open choice**: pick one primary quant when
 onboarding; extra quants can be added later as separate config entries.

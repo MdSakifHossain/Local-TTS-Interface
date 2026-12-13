@@ -52,6 +52,12 @@ frontend in `frontend/`.
   that must not be tracked — cloning repos to read docs (e.g. llama.cpp),
   experiments, temp downloads — belongs there. Never commit anything under
   `void/`; don't put scratch work anywhere else.
+- **`void/<model>/` holds each TTS model's reference material:**
+  `command.sh` is the user-tested llama-tts invocation (a reflection of the
+  quick voice/audio regeneration process — use it to get the exact per-model
+  flags and voices), and `props.json` is the model's metadata (voices,
+  properties) for a quick look. Consult both before onboarding or debugging a
+  model.
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
 
