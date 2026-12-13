@@ -13,6 +13,11 @@
 - **No text chunking in `llama-tts`** (verified in llama.cpp
   `tools/tts/tts.cpp` — no split/chunk logic). The old "text >510 phonemes
   auto-split" behavior was `llama-server`-only and is gone with it.
-  Long-text behavior on the one-shot path is unverified — check during B1.
+  **Long-text behavior verified in B1 (2026-12-13):** llama-tts synthesizes
+  the full text with no truncation — 681 words produced 213 s of audio,
+  exactly proportional to a 340-word run (106 s). CPU generation scales
+  linearly at ~0.086 s/word, so the default `tts.timeoutMs` (120000) caps
+  usable text at roughly 1400 words; longer inputs will 504. No context
+  limit hit up to ~700 words.
 - One-shot load + synthesis observed ~1 s (cache-warm) to ~4 s CPU
   (A5/A6 live smoke tests).

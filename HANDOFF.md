@@ -16,25 +16,24 @@ Rules:
 
 ## Current state
 
-**Phase A complete (A1–A7). Docs are in sync with the one-shot `llama-tts`
-code; 73 tests pass. Next up: Phase B1 (Kokoro onboarding).**
-
-- A7 docs sweep done: `backend/README.md` config example fixed (`"lang": null`
-  is rejected by `optionalString` — omit the field instead); `environment.md`
-  (llama-server "present but unused", Kokoro 9940 port retired); `kokoro.md`
-  rewritten (54 voices per scope decision, no `--tts-lang` for Kokoro,
-  llama-tts has **no text chunking** — verified in llama.cpp `tools/tts/tts.cpp`;
-  the old 510-phoneme auto-split was llama-server-only); `constraints.md`
-  (409 gone from expected errors → 400/404/502/504); `decisions.md` status
-  header flipped to "implemented". `commands.md` was already accurate.
+**Phase B1 done — Kokoro-82M is onboarded.** `backend/config/models.json`
+carries the full 54-voice list (from `void/Kokoro-82M/command.sh`), F32 quant
+(only quant in the local HF cache; decision noted in `docs/model-backlog.md`),
+no `lang` field. Live smoke test passed: 201 + valid 24 kHz PCM WAV (default
+`af_heart` and `bm_george` voices), all error paths (404 unknown model, 400
+unknown voice / empty text / bad JSON, 404 removed start endpoint).
+**Long-text behavior verified** (was the open item): llama-tts does no
+chunking and does not truncate — 681 words → 213 s of audio, proportional to
+a 340-word run; ~0.086 s/word on CPU, so the default 120 s timeout caps text
+at roughly 1400 words. Details in `docs/kokoro.md`. `bun test`: 73 pass.
+Test audio records were deleted via the API (library empty).
 
 ## Open items
 
-- Which quantization(s) to expose per model (models ship several). Default:
-  pick one primary quant; extra quants = separate config entries later. See
+- Which quantization(s) to expose for the remaining models (models ship
+  several). Kokoro is decided (F32). Default for the rest: pick one primary
+  quant; extra quants = separate config entries later. See
   `docs/model-backlog.md`.
-- Kokoro long-text behavior on the one-shot path is unverified (llama-tts does
-  no chunking) — check during B1.
 - The frontend still calls the removed start/stop endpoints (`api.ts`
   startModel/stopModel, `model-card.tsx` process-state UI) and reads `port` —
   stale until Phase C1, deferred by plan (backend-first). It doesn't crash;
@@ -42,10 +41,11 @@ code; 73 tests pass. Next up: Phase B1 (Kokoro onboarding).**
 
 ## Next step
 
-`TODO.md` → **Phase B1 — Kokoro-82M onboarding**: add the model to
-`config/models.json` (specs in `docs/model-backlog.md`, proven command in
-`void/Kokoro-82M/command.sh`), pick the quantization, `bun test` (dummy), then
-a real `curl` smoke test (speak + 400/404 paths + long-text check). Tick the
-model off in `model-backlog.md` when done. One session per step; update this
-file and `TODO.md` as you go. Do NOT re-litigate the locked decisions —
-they are in `docs/decisions.md`.
+`TODO.md` → **Phase B2 — tiny-voca onboarding** (2 voices: M2 / F2; specs in
+`docs/model-backlog.md`, proven command in `void/tiny-voca/command.sh`):
+add the model entry to `backend/config/models.json`, pick the quantization
+(F32 per the backlog notes — verify against the local HF cache), `bun test`
+(dummy), then a real `curl` smoke test (speak + error paths + long-text
+sanity). Tick the model off in `model-backlog.md` when done. One session per
+step; update this file and `TODO.md` as you go. Do NOT re-litigate the locked
+decisions — they are in `docs/decisions.md`.

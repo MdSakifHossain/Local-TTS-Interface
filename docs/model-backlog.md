@@ -12,7 +12,7 @@ onboarding; extra quants can be added later as separate config entries.
 
 | #   | Model           | Model file                   | mmproj                            | Voices           | Special flags                          | Status |
 | --- | --------------- | ---------------------------- | --------------------------------- | ---------------- | -------------------------------------- | :----: |
-| 1   | Kokoro-82M      | `Kokoro-82M-F32.gguf`        | `mmproj-Kokoro-82M-F16.gguf`      | 54 (all)         | —                                      |   ☐    |
+| 1   | Kokoro-82M      | `Kokoro-82M-F32.gguf`        | `mmproj-Kokoro-82M-F16.gguf`      | 54 (all)         | —                                      |   ☑    |
 | 2   | tiny-voca       | `tiny-voca-F32.gguf`         | `mmproj-tiny-voca-F32.gguf`       | 2 (M2, F2)       | —                                      |   ☐    |
 | 3   | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf`   | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag)  | `--temp 0`                             |   ☐    |
 | 4   | LFM3-Audio-2B   | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj                  | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` |   ☐    |
@@ -35,3 +35,6 @@ onboarding; extra quants can be added later as separate config entries.
 - LFM3 mmproj naming follows the model quant (`mmproj-<model>-<quant>.gguf`),
   **except** Q4_K_M, which uses the Q4_0 mmproj.
 - Flip a row to ☑ when the model is onboarded (and tick it in `TODO.md`).
+- **Kokoro quant decided (B1):** F32 is the only quant in the local HF cache
+  and the one the user's test scripts use — exposed as the primary (and only)
+  quant. If other quants are ever wanted, they become separate config entries.

@@ -80,8 +80,12 @@ Decide the quantization for that model as part of its step.
 
 ### Tier 1
 
-- [ ] **B1 — Kokoro-82M** (first: validates the new path on a known model).
-      54 voices.
+- [x] **B1 — Kokoro-82M** (first: validates the new path on a known model).
+      54 voices. Done: full 54-voice list in `models.json`, F32 quant (only
+      one in the local cache — see `model-backlog.md`), live smoke test
+      passed (201 + valid WAV, default + non-default voice, all 400/404
+      paths), long-text behavior verified (no truncation; ~0.086 s/word CPU,
+      120 s timeout ≈ 1400-word cap — see `docs/kokoro.md`).
 - [ ] **B2 — tiny-voca.** 2 voices (M2 / F2).
 - [ ] **B3 — Soprano-1.1-80M.** fixed voice; needs `--temp 0`.
 - [ ] **B4 — LFM3-Audio-2B.** male / female; Q4_K_M pairs with a Q4_0 mmproj.
