@@ -2,8 +2,8 @@ import { describe, test, expect } from "bun:test";
 import { createModelRegistry } from "../src/models/registry.js";
 
 const models = [
-  { id: "a", displayName: "A", modelPath: "/a.gguf", port: 9940, args: [] },
-  { id: "b", displayName: "B", modelPath: "/b.gguf", port: 9941, args: [] },
+  { id: "a", displayName: "A", modelPath: "/a.gguf", args: [] },
+  { id: "b", displayName: "B", modelPath: "/b.gguf", args: [] },
 ];
 
 describe("createModelRegistry", () => {

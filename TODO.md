@@ -50,9 +50,16 @@ fixtures — no real model needed.
       `e2e.test.js` uses the real runner, +1 runner test. Live Kokoro smoke
       test: start/stop → 404, speak → 201 + WAV, `{busy:true, queue:1}`
       observed mid-generation. 80 tests pass.
-- [ ] **A6 — remove the old machinery.** Delete `processes/process-manager.js`,
-      `models/llama-server.js`, the old config fields (`llamaServerPath`,
-      `port`) and their tests. Update `src/index.js` + `models/registry.js`.
+- [x] **A6 — remove the old machinery.** Deleted `process-manager.js`,
+      `llama-server.js`, `llama-server-args.test.js`, fixtures
+      `dummy-server.js` + `crash-after-start.js`; config fields
+      `llamaServerPath`, per-model `port` (+ duplicate/invalid-port
+      validation), `process.startupTimeoutMs` (`shutdownGraceMs` stays —
+      the runner uses it); `port` dropped from `modelView`. `index.js` /
+      `registry.js` needed no changes (A5 already unwired ProcessManager).
+      Local `models.json` cleaned. Live smoke test passed (models list
+      without port, speak → 201 + WAV, 400/404 paths, no temp leaks).
+      73 tests pass.
 - [ ] **A7 — docs.** `backend/README.md` (API), `commands.md`,
       `environment.md` (models no longer use ports), `kokoro.md`,
       `constraints.md` if needed. Finalize `decisions.md`.

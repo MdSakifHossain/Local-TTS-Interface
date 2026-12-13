@@ -19,7 +19,7 @@ function requireString(obj, key, context) {
 }
 
 // Like requireString, but the field may be absent (→ null). Used for the
-// additive schema v2 fields (llamaTtsPath, mmprojPath, lang).
+// optional per-model fields (mmprojPath, lang).
 function optionalString(obj, key, context) {
   const value = obj[key];
   if (value === undefined) return null;
@@ -60,10 +60,8 @@ export function validateConfig(raw) {
     throw new ConfigError("Config must be a JSON object");
   }
 
-  const llamaServerPath = expandHome(requireString(raw, "llamaServerPath", "config"));
-
-  // Schema v2 (Phase A): path to the one-shot `llama-tts` binary. Required
-  // since TODO.md A4 — the TTS service spawns it for every generation.
+  // Path to the one-shot `llama-tts` binary — the TTS service spawns it
+  // for every generation.
   const llamaTtsPath = expandHome(requireString(raw, "llamaTtsPath", "config"));
 
   if (!Array.isArray(raw.models) || raw.models.length === 0) {
@@ -71,7 +69,6 @@ export function validateConfig(raw) {
   }
 
   const seenIds = new Set();
-  const seenPorts = new Set();
   const models = raw.models.map((model, index) => {
     const context = `config.models[${index}]`;
     if (typeof model !== "object" || model === null) {
@@ -82,11 +79,7 @@ export function validateConfig(raw) {
     if (seenIds.has(id)) throw new ConfigError(`Duplicate model id: ${id}`);
     seenIds.add(id);
 
-    const port = validatePort(model.port, context);
-    if (seenPorts.has(port)) throw new ConfigError(`Duplicate model port: ${port}`);
-    seenPorts.add(port);
-
-    // Schema v2: optional mmproj (spawned as `-mm`) and language
+    // Optional mmproj (spawned as `-mm`) and language
     // (spawned as `--tts-lang`; only chatterbox needs it).
     const mmprojRaw = optionalString(model, "mmprojPath", context);
     const lang = optionalString(model, "lang", context);
@@ -118,7 +111,6 @@ export function validateConfig(raw) {
       displayName: typeof model.displayName === "string" ? model.displayName : id,
       modelPath: expandHome(requireString(model, "modelPath", context)),
       mmprojPath: mmprojRaw ? expandHome(mmprojRaw) : null,
-      port,
       args: model.args ?? [],
       lang,
       voices: model.voices ?? [],
@@ -130,7 +122,6 @@ export function validateConfig(raw) {
   const processSettings = raw.process ?? {};
 
   return {
-    llamaServerPath,
     llamaTtsPath,
     models,
     server: {
@@ -147,11 +138,6 @@ export function validateConfig(raw) {
       titleMaxChars: validatePositiveInt(raw.tts?.titleMaxChars, "config.tts", 30),
     },
     process: {
-      startupTimeoutMs: validatePositiveInt(
-        processSettings.startupTimeoutMs,
-        "config.process.startupTimeoutMs",
-        90_000
-      ),
       shutdownGraceMs: validatePositiveInt(
         processSettings.shutdownGraceMs,
         "config.process.shutdownGraceMs",

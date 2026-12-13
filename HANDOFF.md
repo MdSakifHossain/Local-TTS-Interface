@@ -16,51 +16,50 @@ Rules:
 
 ## Current state
 
-**A5 done (routes: legacy start/stop removed; busy/queue status live).**
+**A6 done — the old llama-server machinery is gone. Phase A code is complete;
+only the A7 docs sweep remains before Phase B (model onboarding).**
 
-- `routes.js`: `createRoutes({ registry, runner, ttsService, audioLibrary })`
-  — no `processManager`. Start/stop endpoints deleted (POSTs to them hit the
-  catch-all 404). `/api/models/:id/status` → `{ model, busy, queue }`:
-  `busy` = this model generating right now, `queue` = runner pipeline depth
-  (running + waiting, all models). Model views no longer carry `process`
-  (`port` still exposed — it dies with A6's config-field removal).
-- `runner.js`: added `current()` (id of the model generating now, else null)
-  next to `pending()` — backs the busy flag. Generation itself unchanged.
-- `index.js`: ProcessManager construction and `stopAll()` on shutdown are
-  gone; shutdown is just `server.stop()` + exit (one-shot children finish
-  and exit on their own; a request in flight at shutdown loses its response
-  — accepted, children don't leak).
-- Tests: **80 pass**. `routes.test.js` rewritten (fake processManager and
-  the 409-not-running path gone; added a start/stop-are-gone 404 guard);
-  `e2e.test.js` wires the real runner; new runner test for `current()`.
-- Live smoke test (real Kokoro + real `llama-tts`): start/stop → 404;
-  speak → 201 + valid WAV (~4s CPU); `{busy:true, queue:1}` observed
-  mid-generation, `{busy:false, queue:0}` after. Smoke-test audio records
-  deleted afterwards; backend stopped.
-- Docs touched: `backend/README.md` (API table, lifecycle, errors — 409
-  dropped), `docs/commands.md` (dropped the `/start` curl). The rest of the
-  docs sweep is A7.
+- Deleted: `processes/process-manager.js`, `models/llama-server.js`,
+  `llama-server-args.test.js`, fixtures `dummy-server.js` +
+  `crash-after-start.js`.
+- Config (`config.js`): dropped `llamaServerPath`, per-model `port` (incl.
+  duplicate/invalid-port validation), and `process.startupTimeoutMs`.
+  `shutdownGraceMs` stays (the runner uses it); `server.port` validation
+  stays. `validatePort` is now only used for `config.server.port`.
+- `routes.js`: `port` dropped from `modelView` — model views are now
+  `{id, displayName, voices, defaultVoice}`.
+- `index.js` / `registry.js` needed **no changes** (A5 already unwired
+  ProcessManager; the registry is field-agnostic).
+- Tests: **73 pass** (was 80: −4 llama-server-args tests, −3 port tests).
+  `routes.test.js` gained a `port`-undefined guard on the model view;
+  config/registry fixtures no longer carry `port`.
+- Local `config/models.json` (git-ignored) cleaned of the dead fields —
+  extra fields would have been ignored anyway.
+- Live smoke test (real Kokoro + real `llama-tts`): `/api/models` without
+  `port`; speak → 201 + valid WAV (~1s, cache-warm — faster than A5's ~4s);
+  400 (empty text, bad voice) / 404 (unknown model) paths; record deleted
+  after; no temp-file leaks; backend stopped.
+- Docs: `backend/README.md` fixed where it directly contradicted the code
+  (config example, schema note, test/layout counts, limitations). The full
+  docs sweep is **A7** — note `docs/decisions.md`'s status header still says
+  "decided but not yet implemented" and `docs/environment.md` still calls
+  llama-server "being retired"; both are A7 territory.
 
 ## Open items
 
 - Which quantization(s) to expose per model (models ship several). Default:
   pick one primary quant; extra quants = separate config entries later. See
   `docs/model-backlog.md`.
-- A6 scope reminder: delete `processes/process-manager.js`,
-  `models/llama-server.js`, `llama-server-args.test.js`, fixtures
-  `dummy-server.js` + `crash-after-start.js`; drop config fields
-  `llamaServerPath` + per-model `port` (and `process.startupTimeoutMs` —
-  dead once ProcessManager is gone; `shutdownGraceMs` stays, the runner
-  uses it); update `config.js`, `models.example.json`, `registry.js`, and
-  drop `port` from `modelView` in `routes.js`.
-- The frontend still calls the removed endpoints (`api.ts` startModel/
-  stopModel, `model-card.tsx` process-state UI) — stale until Phase C1,
-  which is deferred by plan (backend-first). It doesn't crash (optional
-  chaining), buttons will just 404.
+- The frontend still calls the removed start/stop endpoints (`api.ts`
+  startModel/stopModel, `model-card.tsx` process-state UI) and reads `port`
+  — stale until Phase C1, deferred by plan (backend-first). It doesn't crash;
+  buttons just 404.
 
 ## Next step
 
-`TODO.md` → **Phase A6** (remove the old machinery). Work the phases in
-order, **one session per step**, check items off in `TODO.md`, and update
-this file. Do NOT re-litigate the locked decisions — they are in
-`docs/decisions.md`.
+`TODO.md` → **Phase A7** (docs: `backend/README.md` API pass,
+`commands.md`, `environment.md`, `kokoro.md`, `constraints.md` if needed;
+finalize `decisions.md` — flip its status header now that Phase A code has
+landed). Work the phases in order, **one session per step**, check items off
+in `TODO.md`, and update this file. Do NOT re-litigate the locked decisions —
+they are in `docs/decisions.md`.

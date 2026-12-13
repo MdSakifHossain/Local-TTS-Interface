@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 80 tests; no real llama-server/model needed
+bun test             # 73 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -19,16 +19,15 @@ First run creates `config/models.json` from `config/models.example.json`.
 ```json
 {
   "server": { "host": "127.0.0.1", "port": 3100 },
-  "llamaServerPath": "/usr/local/bin/llama-server",
   "llamaTtsPath": "~/Projects/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs", "audioDir": "audio",
   "tts": { "timeoutMs": 120000, "titleMaxChars": 30 },
-  "process": { "startupTimeoutMs": 90000, "shutdownGraceMs": 5000 },
+  "process": { "shutdownGraceMs": 5000 },
   "models": [{
     "id": "example-kokoro", "displayName": "Kokoro (example)",
     "modelPath": "~/models/Kokoro-82M-F32.gguf",
     "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
-    "port": 9940, "lang": null,
+    "lang": null,
     "defaultVoice": "af_heart", "voices": ["af_heart", "am_michael"],
     "args": []
   }]
@@ -49,13 +48,12 @@ First run creates `config/models.json` from `config/models.example.json`.
   SIGKILL grace. The generation queue itself is unbounded by design
   (`docs/decisions.md` #2); there is no queue-depth knob.
 
-**Schema v2 (Phase A rewrite, in progress):** `llamaTtsPath` (**required**
-since A4; path to the one-shot `llama-tts` binary — every `speak` spawns it)
-and per-model `mmprojPath` (spawned as `-mm`) / `lang` (spawned as
-`--tts-lang`; only chatterbox needs `"en"`). `llamaServerPath` and per-model
-`port` are still required until the old `llama-server` machinery is removed
-(TODO.md A6). Kokoro needs both files: `-m model.gguf` **and** `-mm
-mmproj.gguf`.
+**Schema v2 (Phase A rewrite):** `llamaTtsPath` (**required**; path to the
+one-shot `llama-tts` binary — every `speak` spawns it) and per-model
+`mmprojPath` (spawned as `-mm`) / `lang` (spawned as `--tts-lang`; only
+chatterbox needs `"en"`). The old `llama-server` fields (`llamaServerPath`,
+per-model `port`, `process.startupTimeoutMs`) are gone. Kokoro needs both
+files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 
 ## API
 
@@ -98,15 +96,13 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 80 tests / 9 files, dummy fixtures in `tests/fixtures/` (dummy
-llama-tts binary; legacy dummy llama-server); `e2e.test.js` wires all real
-modules against the dummy llama-tts. Source: `src/index.js` (root),
-`config.js`, `logger.js`, `errors.js`, `http/{server,routes,responses}.js`,
-`models/{registry,llama-server,llama-tts}.js`,
-`processes/{process-manager,runner}.js`, `tts/service.js`,
-`audio/library.js`.
+`bun test`: 73 tests / 8 files, dummy fixture in `tests/fixtures/` (dummy
+llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
+`src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
+`http/{server,routes,responses}.js`, `models/{registry,llama-tts}.js`,
+`processes/runner.js`, `tts/service.js`, `audio/library.js`.
 
 ## Known limitations
 
 - No streaming TTS; full WAV per request.
-- No audio GC; fixed config ports; `llamaServerPath` global; no log rotation.
+- No audio GC; no log rotation.

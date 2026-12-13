@@ -16,7 +16,7 @@ let server;
 afterAll(() => server?.stop(true));
 
 const models = [
-  { id: "kokoro", displayName: "Kokoro", modelPath: "/k.gguf", port: 9940, args: [] },
+  { id: "kokoro", displayName: "Kokoro", modelPath: "/k.gguf", args: [] },
 ];
 
 // `current` = model id being generated right now (or null);
@@ -60,6 +60,7 @@ describe("HTTP API: basic", () => {
     const body = await (await fetch(`${base}/api/models`)).json();
     expect(body.models[0]).toMatchObject({ id: "kokoro", displayName: "Kokoro" });
     expect(body.models[0].process).toBeUndefined();
+    expect(body.models[0].port).toBeUndefined();
   });
 
   test("unknown routes return a JSON 404", async () => {

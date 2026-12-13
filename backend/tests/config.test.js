@@ -8,12 +8,10 @@ const validModel = {
   id: "kokoro",
   displayName: "Kokoro",
   modelPath: "/models/kokoro.gguf",
-  port: 9940,
   args: ["-ngl", "99"],
 };
 
 const validConfig = () => ({
-  llamaServerPath: "/usr/bin/llama-server",
   llamaTtsPath: "/usr/bin/llama-tts",
   models: [validModel],
 });
@@ -21,9 +19,7 @@ const validConfig = () => ({
 describe("validateConfig", () => {
   test("accepts a valid config and applies defaults", () => {
     const config = validateConfig(validConfig());
-    expect(config.llamaServerPath).toBe("/usr/bin/llama-server");
     expect(config.server).toEqual({ host: "127.0.0.1", port: 3100 });
-    expect(config.process.startupTimeoutMs).toBe(90_000);
     expect(config.process.shutdownGraceMs).toBe(5_000);
     expect(config.tts.timeoutMs).toBe(120_000);
     expect(config.models[0].args).toEqual(["-ngl", "99"]);
@@ -38,10 +34,6 @@ describe("validateConfig", () => {
     expect(config.models[0].modelPath).not.toContain("~/");
   });
 
-  test("rejects missing llamaServerPath", () => {
-    expect(() => validateConfig({ models: [validModel] })).toThrow(ConfigError);
-  });
-
   test("rejects missing llamaTtsPath", () => {
     const { llamaTtsPath, ...rest } = validConfig();
     expect(() => validateConfig(rest)).toThrow(/llamaTtsPath/);
@@ -52,21 +44,8 @@ describe("validateConfig", () => {
   });
 
   test("rejects duplicate model ids", () => {
-    const config = { ...validConfig(), models: [validModel, { ...validModel, port: 9941 }] };
+    const config = { ...validConfig(), models: [validModel, { ...validModel, modelPath: "/other.gguf" }] };
     expect(() => validateConfig(config)).toThrow(/Duplicate model id/);
-  });
-
-  test("rejects duplicate ports", () => {
-    const config = { ...validConfig(), models: [validModel, { ...validModel, id: "other" }] };
-    expect(() => validateConfig(config)).toThrow(/Duplicate model port/);
-  });
-
-  test("rejects invalid ports", () => {
-    for (const port of [0, 70000, 9940.5, "9940"]) {
-      expect(() => validateConfig({ ...validConfig(), models: [{ ...validModel, port }] })).toThrow(
-        /port/
-      );
-    }
   });
 
   test("rejects args given as a shell command string", () => {
@@ -95,13 +74,13 @@ describe("validateConfig", () => {
   test("defaults displayName and args", () => {
     const config = validateConfig({
       ...validConfig(),
-      models: [{ id: "m", modelPath: "/m.gguf", port: 9940 }],
+      models: [{ id: "m", modelPath: "/m.gguf" }],
     });
     expect(config.models[0].displayName).toBe("m");
     expect(config.models[0].args).toEqual([]);
   });
 
-  // --- Schema v2 (additive; TODO.md A3) ---
+  // --- Schema v2 fields (TODO.md A3; A6 removed the legacy fields) ---
 
   test("defaults per-model schema v2 fields to null", () => {
     const config = validateConfig(validConfig());
@@ -149,18 +128,17 @@ describe("validateConfig", () => {
     expect(() => validateConfig({ ...validConfig(), tts: { timeoutMs: 1.5 } })).toThrow(ConfigError);
   });
 
-  test("validates process timeouts as positive integers", () => {
+  test("validates process.shutdownGraceMs as a positive integer", () => {
     const config = validateConfig({
       ...validConfig(),
-      process: { startupTimeoutMs: 10_000, shutdownGraceMs: 1_000 },
+      process: { shutdownGraceMs: 1_000 },
     });
-    expect(config.process.startupTimeoutMs).toBe(10_000);
     expect(config.process.shutdownGraceMs).toBe(1_000);
     expect(() =>
       validateConfig({ ...validConfig(), process: { shutdownGraceMs: 0 } })
     ).toThrow(ConfigError);
     expect(() =>
-      validateConfig({ ...validConfig(), process: { startupTimeoutMs: "90000" } })
+      validateConfig({ ...validConfig(), process: { shutdownGraceMs: "5000" } })
     ).toThrow(ConfigError);
   });
 });

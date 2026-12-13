@@ -42,7 +42,6 @@ function modelView(model) {
   return {
     id: model.id,
     displayName: model.displayName,
-    port: model.port,
     voices: model.voices,
     defaultVoice: model.defaultVoice,
   };
