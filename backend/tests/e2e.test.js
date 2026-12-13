@@ -42,14 +42,8 @@ const runner = createRunner({
 });
 const ttsService = createTtsService({ runner, audioLibrary });
 
-// The routes still accept a processManager until A5 removes the legacy
-// start/stop endpoints; nothing in this flow uses it beyond model views.
-const fakeProcessManager = {
-  getStatus: () => ({ state: "stopped", pid: null, exitCode: null }),
-};
-
 const server = createServer({
-  routes: createRoutes({ registry, processManager: fakeProcessManager, ttsService, audioLibrary }),
+  routes: createRoutes({ registry, runner, ttsService, audioLibrary }),
   host: "127.0.0.1",
   port: 0,
   logger,

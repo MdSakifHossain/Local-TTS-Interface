@@ -11,8 +11,6 @@ import { createServer } from "../src/http/server.js";
 import { createModelRegistry } from "../src/models/registry.js";
 import { createLogger } from "../src/logger.js";
 import { createAudioLibrary } from "../src/audio/library.js";
-import { STATE } from "../src/processes/process-manager.js";
-import { ApiError } from "../src/errors.js";
 
 let server;
 afterAll(() => server?.stop(true));
@@ -21,34 +19,25 @@ const models = [
   { id: "kokoro", displayName: "Kokoro", modelPath: "/k.gguf", port: 9940, args: [] },
 ];
 
-function startServer({ processStatuses = {}, startedModels = [], stoppedModels = [] } = {}) {
+// `current` = model id being generated right now (or null);
+// `pending` = requests in the global FIFO pipeline.
+function startServer({ current = null, pending = 0 } = {}) {
   const registry = createModelRegistry(models);
   const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
 
-  const fakeProcessManager = {
-    getStatus: (id) =>
-      processStatuses[id] ?? { state: STATE.STOPPED, pid: null, exitCode: null },
-    start: async (id) => {
-      startedModels.push(id);
-      return { state: STATE.RUNNING, pid: 1234 };
-    },
-    stop: async (id) => {
-      stoppedModels.push(id);
-      return { state: STATE.STOPPED, pid: null };
-    },
+  const fakeRunner = {
+    pending: () => pending,
+    current: () => current,
   };
 
   const fakeTtsService = {
     speak: async (model, opts) => {
-      if (opts.text === "NOTRUNNING") {
-        throw new ApiError("Model kokoro is not running (state: stopped).", 409);
-      }
       return audioLibrary.save({ modelId: model.id, bytes: new TextEncoder().encode("RIFFtest") });
     },
   };
 
   server = createServer({
-    routes: createRoutes({ registry, processManager: fakeProcessManager, ttsService: fakeTtsService, audioLibrary }),
+    routes: createRoutes({ registry, runner: fakeRunner, ttsService: fakeTtsService, audioLibrary }),
     host: "127.0.0.1",
     port: 0,
     logger: createLogger("test"),
@@ -66,10 +55,11 @@ describe("HTTP API: basic", () => {
     expect(body.version).toBe("0.3.0");
   });
 
-  test("GET /api/models lists models with process state", async () => {
-    const { base } = startServer({ processStatuses: { kokoro: { state: STATE.RUNNING, pid: 42 } } });
+  test("GET /api/models lists models without process state", async () => {
+    const { base } = startServer();
     const body = await (await fetch(`${base}/api/models`)).json();
-    expect(body.models[0]).toMatchObject({ id: "kokoro", process: { state: "running", pid: 42 } });
+    expect(body.models[0]).toMatchObject({ id: "kokoro", displayName: "Kokoro" });
+    expect(body.models[0].process).toBeUndefined();
   });
 
   test("unknown routes return a JSON 404", async () => {
@@ -79,40 +69,32 @@ describe("HTTP API: basic", () => {
   });
 });
 
-describe("HTTP API: model lifecycle", () => {
-  test("GET /api/models/:id/status", async () => {
-    const { base } = startServer({ processStatuses: { kokoro: { state: STATE.RUNNING, pid: 7 } } });
+describe("HTTP API: model status (one-shot queue)", () => {
+  test("GET /api/models/:id/status reports busy/queue from the runner", async () => {
+    const { base } = startServer({ current: "kokoro", pending: 2 });
     const body = await (await fetch(`${base}/api/models/kokoro/status`)).json();
-    expect(body.process).toMatchObject({ state: "running", pid: 7 });
+    expect(body).toEqual({ model: "kokoro", busy: true, queue: 2 });
   });
 
-  test("POST start/stop delegate to the process manager", async () => {
-    const started = [];
-    const stopped = [];
-    const { base } = startServer({ startedModels: started, stoppedModels: stopped });
-
-    const startRes = await fetch(`${base}/api/models/kokoro/start`, { method: "POST" });
-    expect(startRes.status).toBe(200);
-    expect((await startRes.json()).process.state).toBe("running");
-    expect(started).toEqual(["kokoro"]);
-
-    const stopRes = await fetch(`${base}/api/models/kokoro/stop`, { method: "POST" });
-    expect(stopRes.status).toBe(200);
-    expect(stopped).toEqual(["kokoro"]);
+  test("status is idle when nothing is generating", async () => {
+    const { base } = startServer();
+    const body = await (await fetch(`${base}/api/models/kokoro/status`)).json();
+    expect(body).toEqual({ model: "kokoro", busy: false, queue: 0 });
   });
 
-  test("POST start returns 409 when already running", async () => {
-    const { base } = startServer({ processStatuses: { kokoro: { state: STATE.RUNNING, pid: 1 } } });
-    const res = await fetch(`${base}/api/models/kokoro/start`, { method: "POST" });
-    expect(res.status).toBe(409);
+  test("the start/stop endpoints are gone", async () => {
+    const { base } = startServer();
+    for (const path of ["/api/models/kokoro/start", "/api/models/kokoro/stop"]) {
+      const res = await fetch(`${base}${path}`, { method: "POST" });
+      expect(res.status).toBe(404);
+      expect((await res.json()).error).toBe("Not found");
+    }
   });
 
-  test("lifecycle endpoints return 404 for unknown models", async () => {
+  test("status and speak return 404 for unknown models", async () => {
     const { base } = startServer();
     for (const [method, path] of [
       ["GET", "/api/models/nope/status"],
-      ["POST", "/api/models/nope/start"],
-      ["POST", "/api/models/nope/stop"],
       ["POST", "/api/models/nope/speak"],
     ]) {
       const res = await fetch(`${base}${path}`, { method });
@@ -140,16 +122,6 @@ describe("HTTP API: speak and audio", () => {
     expect(fileRes.status).toBe(200);
     expect(fileRes.headers.get("content-type")).toBe("audio/wav");
     expect(await fileRes.text()).toContain("RIFF");
-  });
-
-  test("speak returns 409 when the model is not running", async () => {
-    const { base } = startServer();
-    const res = await fetch(`${base}/api/models/kokoro/speak`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "NOTRUNNING" }),
-    });
-    expect(res.status).toBe(409);
   });
 
   test("speak validates the request body", async () => {

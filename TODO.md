@@ -41,9 +41,15 @@ fixtures — no real model needed.
       and `e2e.test.js` (rewired to the dummy llama-tts) updated; live
       Kokoro smoke test passed (201 + real WAV, 400/404 error paths,
       no temp-file leaks). 80 tests pass.
-- [ ] **A5 — routes.** Remove `POST /models/:id/start` + `/stop`; adapt
-      `POST /models/:id/speak` to the one-shot flow; add a busy/queue status if
-      useful. Update `routes.test.js`.
+- [x] **A5 — routes.** Removed `POST /models/:id/start` + `/stop` (now
+      generic 404s) and all `processManager` wiring from `routes.js` +
+      `index.js`; model views no longer expose process state (`/speak` was
+      already one-shot since A4). `GET /api/models/:id/status` now returns
+      `{busy, queue}` — added `runner.current()` (model generating right
+      now) next to `pending()` (pipeline depth). `routes.test.js` rewritten,
+      `e2e.test.js` uses the real runner, +1 runner test. Live Kokoro smoke
+      test: start/stop → 404, speak → 201 + WAV, `{busy:true, queue:1}`
+      observed mid-generation. 80 tests pass.
 - [ ] **A6 — remove the old machinery.** Delete `processes/process-manager.js`,
       `models/llama-server.js`, the old config fields (`llamaServerPath`,
       `port`) and their tests. Update `src/index.js` + `models/registry.js`.

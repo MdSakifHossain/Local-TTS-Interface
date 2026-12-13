@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { createLogger } from "./logger.js";
 import { loadConfig, DEFAULT_CONFIG_PATH, ConfigError } from "./config.js";
 import { createModelRegistry } from "./models/registry.js";
-import { ProcessManager } from "./processes/process-manager.js";
 import { createRunner } from "./processes/runner.js";
 import { createAudioLibrary } from "./audio/library.js";
 import { createTtsService } from "./tts/service.js";
@@ -35,22 +34,12 @@ try {
 
 const registry = createModelRegistry(config.models);
 
-const processManager = new ProcessManager({
-  registry,
-  config,
-  logger: createLogger("processes"),
-  logsDir: join(import.meta.dir, "..", config.logsDir),
-  startupTimeoutMs: config.process.startupTimeoutMs,
-  shutdownGraceMs: config.process.shutdownGraceMs,
-});
-
 const audioLibrary = createAudioLibrary({
   dir: join(import.meta.dir, "..", config.audioDir),
 });
 
 // One-shot llama-tts runner: global FIFO queue, exactly one generation
-// at a time. The old ProcessManager stays wired only for the legacy
-// start/stop routes until TODO.md A5 removes them.
+// at a time. There is no persistent model process anymore.
 const runner = createRunner({
   config,
   logger: createLogger("runner"),
@@ -65,7 +54,7 @@ const ttsService = createTtsService({
 });
 
 const server = createServer({
-  routes: createRoutes({ registry, processManager, ttsService, audioLibrary }),
+  routes: createRoutes({ registry, runner, ttsService, audioLibrary }),
   host: config.server.host,
   port: config.server.port,
   logger: createLogger("http"),
@@ -74,15 +63,11 @@ const server = createServer({
 logger.info(`Backend listening on http://${server.hostname}:${server.port}`);
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, async () => {
+  process.on(signal, () => {
+    // One-shot generations are child processes that write a WAV and exit
+    // on their own; there are no persistent model processes to stop.
     logger.info(`Received ${signal}, shutting down`);
-    try {
-      await processManager.stopAll();
-      server.stop();
-      process.exit(0);
-    } catch (err) {
-      logger.error("Shutdown failed:", err);
-      process.exit(1);
-    }
+    server.stop();
+    process.exit(0);
   });
 }

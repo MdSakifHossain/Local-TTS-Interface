@@ -91,6 +91,20 @@ describe("runner: timeout escalation", () => {
   }, 10_000);
 });
 
+describe("runner: busy status", () => {
+  test("current() reports the model generating, null when idle", async () => {
+    const runner = makeRunner();
+    expect(runner.current()).toBe(null);
+
+    const run = runner.run({ model, text: "SLOW_OK-status" }); // sleeps 200ms
+    await Bun.sleep(50); // let the generation start
+    expect(runner.current()).toBe("dummy");
+
+    await run;
+    expect(runner.current()).toBe(null);
+  });
+});
+
 describe("runner: global FIFO queue", () => {
   test("concurrent runs are serialized in submission order", async () => {
     const eventsFile = join(tmpDir, "events.txt");

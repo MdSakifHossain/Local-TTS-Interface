@@ -8,7 +8,6 @@
 
 import { json, errorResponse, fileResponse, preflightResponse, CORS_HEADERS } from "./responses.js";
 import { ApiError } from "../errors.js";
-import { STATE } from "../processes/process-manager.js";
 
 const VERSION = "0.3.0";
 
@@ -37,20 +36,19 @@ async function parseJsonBody(req) {
   }
 }
 
-/** Serializable view of a model, with or without process state. */
-function modelView(model, processManager, { withProcess = true } = {}) {
-  const view = {
+/** Serializable view of a model. There is no process state anymore —
+ * generations are one-shot (docs/decisions.md #1, #3). */
+function modelView(model) {
+  return {
     id: model.id,
     displayName: model.displayName,
     port: model.port,
     voices: model.voices,
     defaultVoice: model.defaultVoice,
   };
-  if (withProcess) view.process = processManager.getStatus(model.id);
-  return view;
 }
 
-export function createRoutes({ registry, processManager, ttsService, audioLibrary }) {
+export function createRoutes({ registry, runner, ttsService, audioLibrary }) {
   /** Resolve a :id param to a known model, or 404. */
   function requireModel(id) {
     const model = registry.list().find((m) => m.id === id);
@@ -71,40 +69,25 @@ export function createRoutes({ registry, processManager, ttsService, audioLibrar
     "/api/models": {
       GET: () =>
         json({
-          models: registry.list().map((model) => modelView(model, processManager)),
+          models: registry.list().map((model) => modelView(model)),
         }),
     },
 
     "/api/models/:id": {
-      GET: wrap((req) => json(modelView(requireModel(req.params.id), processManager))),
+      GET: wrap((req) => json(modelView(requireModel(req.params.id)))),
     },
 
     "/api/models/:id/status": {
       GET: wrap((req) => {
         const model = requireModel(req.params.id);
-        return json({ model: model.id, process: processManager.getStatus(model.id) });
-      }),
-    },
-
-    "/api/models/:id/start": {
-      POST: wrap(async (req) => {
-        const model = requireModel(req.params.id);
-        const current = processManager.getStatus(model.id);
-        if (current.state === STATE.RUNNING || current.state === STATE.STARTING) {
-          throw new ApiError(`Model ${model.id} is already ${current.state}`, 409);
-        }
-        // Blocking on purpose: model load can take a while, and the
-        // caller gets the final state in one response.
-        const process = await processManager.start(model.id);
-        return json({ model: model.id, process });
-      }),
-    },
-
-    "/api/models/:id/stop": {
-      POST: wrap(async (req) => {
-        const model = requireModel(req.params.id);
-        const process = await processManager.stop(model.id);
-        return json({ model: model.id, process });
+        // One-shot world: a model is either generating right now
+        // (`busy`) or not; `queue` is the depth of the global FIFO
+        // pipeline (running + waiting requests, all models).
+        return json({
+          model: model.id,
+          busy: runner.current() === model.id,
+          queue: runner.pending(),
+        });
       }),
     },
 

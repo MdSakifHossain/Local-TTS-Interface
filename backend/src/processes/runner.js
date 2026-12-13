@@ -32,6 +32,7 @@ export function createRunner({
 }) {
   let chain = Promise.resolve(); // tail of the FIFO queue
   let pending = 0;
+  let currentModelId = null; // model being generated right now (null when idle)
 
   /**
    * Generate speech for `model`. Returns { bytes, contentType }.
@@ -47,7 +48,17 @@ export function createRunner({
     return result.finally(() => pending--);
   }
 
+  /** Wraps one generation with busy-status tracking (see `current`). */
   async function generate({ model, text, voice, lang }) {
+    currentModelId = model.id;
+    try {
+      return await synthesize({ model, text, voice, lang });
+    } finally {
+      currentModelId = null;
+    }
+  }
+
+  async function synthesize({ model, text, voice, lang }) {
     const outputPath = join(tmpDir, `tts-${randomUUID()}.wav`);
     const argv = buildCommand(model, text, voice, lang, outputPath, config);
     logger?.info?.(`Generating for model ${model.id}: ${argv.join(" ")}`);
@@ -114,7 +125,12 @@ export function createRunner({
     }
   }
 
-  return { run, pending: () => pending };
+  /**
+   * Queue introspection for the status endpoints:
+   * `pending()` = requests in the pipeline (running + waiting);
+   * `current()` = id of the model generating right now, or null.
+   */
+  return { run, pending: () => pending, current: () => currentModelId };
 }
 
 /** Resolves true if the timeout fired first, false once the child exits. */
