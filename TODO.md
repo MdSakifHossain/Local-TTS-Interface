@@ -91,7 +91,13 @@ Decide the quantization for that model as part of its step.
       (201 + valid 24 kHz WAV for both voices, 400/404 error paths),
       long-text verified (linear, no truncation; ~90× realtime,
       vocoder-bound single pass — see `docs/tiny-voca.md`).
-- [ ] **B3 — Soprano-1.1-80M.** fixed voice; needs `--temp 0`.
+- [x] **B3 — Soprano-1.1-80M.** fixed voice; needs `--temp 0`. Done: F32
+      quant (Q8_0 also cached — separate entry if ever wanted), fixed voice
+      (no `voices`/`defaultVoice`; passing a voice is a verified no-op),
+      `args: ["--temp", "0"]` (deterministic output), live smoke test passed
+      (201 + valid 32 kHz WAV, 400/404/502 error paths), **hard text cap
+      ~277 words** (502 beyond — pipeline limit, `-c` doesn't raise it),
+      ~8× realtime, ~32 ms/word — see `docs/soprano.md`.
 - [ ] **B4 — LFM3-Audio-2B.** male / female; Q4_K_M pairs with a Q4_0 mmproj.
 
 ### Tier 2

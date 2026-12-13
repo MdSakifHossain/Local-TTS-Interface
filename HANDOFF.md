@@ -16,18 +16,18 @@ Rules:
 
 ## Current state
 
-**Phase B2 done — tiny-voca is onboarded.** Config entry in
-`backend/config/models.json`: F32 quant (only quant in the local HF cache;
-mmproj is F32 here, unlike Kokoro's F16), voices `M2`/`F2`, default `M2`,
-`args: []`, no `lang`. Live smoke test passed: 201 + valid 24 kHz PCM WAV for
-both voices, all error paths (404 unknown model, 400 unknown voice / empty
-text / bad JSON). **Long-text verified**: linear, no truncation — 127/381/762
-words → 31.9/95.0/189.6 s of audio (~0.249 s audio per word, constant);
-wall time ~0.003 s/word (~90× realtime) because tiny-voca is single-pass /
-non-autoregressive (vocoder-bound: `generation 0.00s + vocoder ~1s`). The
-120 s timeout is not the binding constraint for this model — audio size is.
-Details in `docs/tiny-voca.md`. `bun test`: 73 pass. Test audio records
-cleared via the API (library empty).
+**Phase B3 done — Soprano-1.1-80M is onboarded.** Config entry in
+`backend/config/models.json`: F32 quant, fixed voice (no `voices` /
+`defaultVoice` — the model has one built-in voice, no `--tts-voice` flag),
+`args: ["--temp", "0"]` (deterministic output — verified byte-identical WAVs
+across runs), no `lang`. Live smoke test passed: 201 + valid 32 kHz mono PCM
+WAV (note: 32 kHz, unlike tiny-voca's 24 kHz), error paths (404 unknown model,
+400 empty text / bad JSON, 502 over-cap text), voice-passed edge case (201 but
+no-op). **Hard text cap ~277 words** — `llama-tts` 502s beyond it ("prompt
+does not fit in the context"); `-c 1024` does not raise it, so it's a pipeline
+limit, not config. ~8× realtime, ~32 ms/word (127 words → 32.7 s audio in
+4.06 s wall). Details in `docs/soprano.md`. `bun test`: 73 pass. Test audio
+records cleared via the API (library empty).
 
 Reminder from B1 that still holds: the frontend still calls the removed
 start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
@@ -35,20 +35,23 @@ start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
 ## Open items
 
 - Which quantization(s) to expose for the remaining models (models ship
-  several). Kokoro (F32) and tiny-voca (F32) decided. Default for the rest:
-  pick one primary quant; extra quants = separate config entries later. See
-  `docs/model-backlog.md`.
+  several). Kokoro (F32), tiny-voca (F32), Soprano (F32) decided. Default for
+  the rest: pick one primary quant; extra quants = separate config entries
+  later. See `docs/model-backlog.md`.
 - API-side text-length cap: decided against for now — the 504 timeout is the
-  guard. Note for Phase C: tiny-voca is effectively uncapped (~40k words by
-  time), Kokoro caps at ~1400 words — if the UI wants a counter/warning it
-  must be per-model. Recorded in `TODO.md` backlog + `backend/README.md`.
+  guard. Note for Phase C: safe length is very model-dependent — tiny-voca is
+  effectively uncapped (~40k words by time), Kokoro caps at ~1400 words (by
+  time), **Soprano hard-caps at ~277 words (502 beyond, token-based, not a
+  timeout)** — if the UI wants a counter/warning it must be per-model.
+  Recorded in `TODO.md` backlog + `backend/README.md`.
 
 ## Next step
 
-`TODO.md` → **Phase B3 — Soprano-1.1-80M onboarding** (fixed voice, no voice
-flag; special flag `--temp 0`; specs in `docs/model-backlog.md`, proven
-command in `void/Soprano-1.1-80M/command.sh`). Same routine: config entry → `bun test` (dummy) → live curl smoke test
-(speak + error paths + long-text sanity, record the rate in a new
-`docs/soprano.md`) → tick `model-backlog.md` → update this file and
-`TODO.md`. Do NOT re-litigate the locked decisions — they are in
-`docs/decisions.md`.
+`TODO.md` → **Phase B4 — LFM3-Audio-2B onboarding** (male / female voices;
+Q4_K_M pairs with a Q4_0 mmproj — note the mmproj naming rule in
+`docs/model-backlog.md`; specs there, proven command in
+`void/LFM3-Audio-2B/command.sh`, metadata in `void/LFM3-Audio-2B/props.json`).
+Same routine: config entry → `bun test` (dummy) → live curl smoke test (speak +
+error paths + long-text sanity, record the rate in a new `docs/lfm3.md`) →
+tick `model-backlog.md` → update this file and `TODO.md`. Do NOT re-litigate
+the locked decisions — they are in `docs/decisions.md`.
