@@ -13,7 +13,7 @@ onboarding; extra quants can be added later as separate config entries.
 | #   | Model           | Model file                   | mmproj                            | Voices           | Special flags                          | Status |
 | --- | --------------- | ---------------------------- | --------------------------------- | ---------------- | -------------------------------------- | :----: |
 | 1   | Kokoro-82M      | `Kokoro-82M-F32.gguf`        | `mmproj-Kokoro-82M-F16.gguf`      | 54 (all)         | —                                      |   ☑    |
-| 2   | tiny-voca       | `tiny-voca-F32.gguf`         | `mmproj-tiny-voca-F32.gguf`       | 2 (M2, F2)       | —                                      |   ☐    |
+| 2   | tiny-voca       | `tiny-voca-F32.gguf`         | `mmproj-tiny-voca-F32.gguf`       | 2 (M2, F2)       | —                                      |   ☑    |
 | 3   | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf`   | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag)  | `--temp 0`                             |   ☐    |
 | 4   | LFM3-Audio-2B   | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj                  | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` |   ☐    |
 
@@ -38,6 +38,11 @@ onboarding; extra quants can be added later as separate config entries.
 - **Kokoro quant decided (B1):** F32 is the only quant in the local HF cache
   and the one the user's test scripts use — exposed as the primary (and only)
   quant. If other quants are ever wanted, they become separate config entries.
+- **tiny-voca quant decided (B2):** F32 — the only quant in the local HF
+  cache (model + F32 mmproj, snapshot `cd50a37f…`) and the one the user's
+  test script uses. Same rule as Kokoro: other quants would be separate
+  config entries. Long-text rate measured: ~0.003 s/word (~90× realtime,
+  vocoder-bound) — see `docs/tiny-voca.md`.
 - **Long-text rate is per-model — measure it at each onboarding (B2–B6).**
   CPU seconds-per-word scales with model size, so every model has its own
   practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity

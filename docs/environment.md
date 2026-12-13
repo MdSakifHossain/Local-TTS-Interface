@@ -10,6 +10,9 @@
   `~/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666/`
   → `Kokoro-82M-F32.gguf` + `mmproj-Kokoro-82M-F16.gguf`.
   If the snapshot hash changes, fix `models.json`, not code.
+- tiny-voca weights (B2): `~/.cache/huggingface/hub/models--ggml-org--tiny-voca-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969/`
+  → `tiny-voca-F32.gguf` + `mmproj-tiny-voca-F32.gguf` (note: F32 mmproj,
+  unlike Kokoro's F16). F32 is the only quant in the cache.
 - **Never touch ports 9931 / 46789** (user's own llama-router / Qwen server).
   Backend 3100. Models use **no ports** anymore (Phase A) — the old Kokoro
   9940 reservation is retired.
