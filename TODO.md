@@ -4,7 +4,7 @@
 > `HANDOFF.md` (current state + next step). Locked decisions live in
 > `docs/decisions.md` — do not re-litigate them. Per-model specs (model file,
 > mmproj, voice count, flags) are in `docs/model-backlog.md`; the exact proven
-> commands are in `void/<model>/command.sh`.
+> commands are in `model-materials/<model>/command.sh`.
 
 ## Phase A — Engine rewrite (backend: one-shot llama-tts)
 
@@ -14,7 +14,7 @@ fixtures — no real model needed.
 
 - [x] **A1 — llama-tts argv builder.** New pure module (e.g.
       `src/models/llama-tts.js`): `(model, text, voice, lang, outputPath) → argv[]`.
-      Mirror the per-model flags from `void/*/command.sh` (see
+      Mirror the per-model flags from `model-materials/*/command.sh` (see
       `docs/model-backlog.md`). Unit-test it (replaces the role of
       `llama-server-args.test.js`).
 - [x] **A2 — one-shot runner + global queue.** New module (e.g.

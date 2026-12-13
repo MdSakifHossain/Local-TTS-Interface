@@ -1,6 +1,6 @@
 # tiny-voca specifics (verified)
 
-- **2 voices: `M2` / `F2`** (from `void/tiny-voca/props.json` + the proven
+- **2 voices: `M2` / `F2`** (from `model-materials/tiny-voca/props.json` + the proven
   `command.sh`). Default voice: `M2`. Both speak English — expose both, no
   filtering.
 - **No special flags** — no `--tts-lang`, no `--temp`. Config `args: []`,

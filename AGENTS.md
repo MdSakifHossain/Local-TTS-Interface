@@ -42,22 +42,26 @@ frontend in `frontend/`.
 - After work: run `bun test`; update `HANDOFF.md` if there's anything the next
   session must know (leave it empty otherwise — see its header); update
   `TODO.md` (delete verified-done items); review the diff.
-- Git: root repo, branch `main`. **GOLDEN RULE: always `git add` and commit** — every completed change gets committed in the same session; never leave work uncommitted. Never commit secrets, real model config,
-  generated audio, or ignored local data. Never discard user changes. Small
+- Git: root repo, branch `main`. **GOLDEN RULE: always `git add` and commit** — every completed change gets committed in the same session; never leave work uncommitted. Never commit secrets,
+  generated audio, or ignored local data. `backend/config/models.json` is the
+  one exception to the ignore-by-default rule — it is the golden model config
+  and **must stay tracked/committed** (it contains local paths, no secrets).
+  Never discard user changes. Small
   meaningful commits; checkpoint before risky changes. Don't record commit
   history in docs.
 - Persistent context lives in the repo, not chat. Distinguish verified facts
   from assumptions.
-- **Scratch work goes in `void/`** (repo root, git-ignored). Anything local
+- **Scratch work goes in `scratch/`** (repo root, git-ignored). Anything local
   that must not be tracked — cloning repos to read docs (e.g. llama.cpp),
   experiments, temp downloads — belongs there. Never commit anything under
-  `void/`; don't put scratch work anywhere else.
-- **`void/<model>/` holds each TTS model's reference material:**
+  `scratch/`; don't put scratch work anywhere else.
+- **`model-materials/<model>/` holds each TTS model's reference material**
+  (tracked in git — preserve until all models are onboarded into the backend):
   `command.sh` is the user-tested llama-tts invocation (a reflection of the
   quick voice/audio regeneration process — use it to get the exact per-model
   flags and voices), and `props.json` is the model's metadata (voices,
   properties) for a quick look. Consult both before onboarding or debugging a
-  model.
+  model. Generated audio (`output/`) is not part of it — don't keep it.
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
 

@@ -50,7 +50,7 @@ start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
 `TODO.md` → **Phase B4 — LFM3-Audio-2B onboarding** (male / female voices;
 Q4_K_M pairs with a Q4_0 mmproj — note the mmproj naming rule in
 `docs/model-backlog.md`; specs there, proven command in
-`void/LFM3-Audio-2B/command.sh`, metadata in `void/LFM3-Audio-2B/props.json`).
+`model-materials/LFM3-Audio-2B/command.sh`, metadata in `model-materials/LFM3-Audio-2B/props.json`).
 Same routine: config entry → `bun test` (dummy) → live curl smoke test (speak +
 error paths + long-text sanity, record the rate in a new `docs/lfm3.md`) →
 tick `model-backlog.md` → update this file and `TODO.md`. Do NOT re-litigate

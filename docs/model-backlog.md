@@ -2,7 +2,7 @@
 
 Six TTS models, rolled out **one per session** (see `TODO.md` Phase B). All
 voices speak English (user-verified) — expose each model's **full** voice list,
-no language filtering. Each `void/<model>/` directory holds the user-tested
+no language filtering. Each `model-materials/<model>/` directory holds the user-tested
 `command.sh` (the proven llama-tts invocation for voice/audio generation) and
 `props.json` (model metadata: voices, properties). Per-model flags mirror
 `command.sh`; exact voice lists are in both files.

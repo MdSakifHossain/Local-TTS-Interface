@@ -1,7 +1,7 @@
 # Soprano-1.1-80M specifics (verified)
 
 - **Fixed voice — no `--tts-voice` flag.** The model has one built-in voice
-  (no `voices` array in `void/Soprano-1.1-80M/props.json`, unlike the other
+  (no `voices` array in `model-materials/Soprano-1.1-80M/props.json`, unlike the other
   models). Config declares no `voices` / `defaultVoice`. Passing a `voice` in
   a request is accepted (201) but is a **no-op**: with `--temp 0` generation is
   deterministic, and the WAVs with and without a voice were byte-identical
