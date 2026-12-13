@@ -1,11 +1,11 @@
 # Settled decisions (rationale in HANDOFF history when relevant)
 
-> **Status 2026-12-12:** the "Architecture rewrite" decisions below are
-> **decided but not yet implemented** — the code is still the previous
-> `llama-server` design. Implementation is tracked step-by-step in `TODO.md`
-> (Phase A). Until Phase A lands, the code intentionally contradicts these.
+> **Status:** the "Architecture rewrite" decisions below are **implemented**
+> — Phase A (A1–A7) landed; the code is now the one-shot `llama-tts` design
+> and matches these decisions. Remaining phases (B: model onboarding,
+> C: frontend) are tracked in `TODO.md`.
 
-## Architecture rewrite (decided 2026-12-12, implementation pending — TODO.md Phase A)
+## Architecture rewrite (decided 2026-12-12, implemented in Phase A)
 
 1. **Engine = one-shot `llama-tts`, not persistent `llama-server`.** Each
    generation spawns `llama-tts`, which loads the model, synthesizes, writes a

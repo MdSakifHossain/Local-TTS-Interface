@@ -60,9 +60,16 @@ fixtures — no real model needed.
       Local `models.json` cleaned. Live smoke test passed (models list
       without port, speak → 201 + WAV, 400/404 paths, no temp leaks).
       73 tests pass.
-- [ ] **A7 — docs.** `backend/README.md` (API), `commands.md`,
-      `environment.md` (models no longer use ports), `kokoro.md`,
-      `constraints.md` if needed. Finalize `decisions.md`.
+- [x] **A7 — docs.** `backend/README.md` API pass (fixed the config example:
+      `"lang": null` would be rejected by `optionalString` — omit instead);
+      `commands.md` verified accurate, no change; `environment.md` (llama-server
+      now "present but unused", Kokoro 9940 port reservation retired);
+      `kokoro.md` rewritten (54 voices per scope decision — supersedes the old
+      28-voice note; no `--tts-lang` for Kokoro; the "510-phoneme auto-split"
+      was llama-server-only — `llama-tts` has no chunking, verified in source;
+      long-text behavior flagged for B1); `constraints.md` (409 → 504 in the
+      expected-error list, llama-server → llama-tts); `decisions.md` status
+      header flipped to "implemented".
 
 ## Phase B — Model onboarding (one model per session)
 

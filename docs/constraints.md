@@ -8,11 +8,11 @@ Moved out of `AGENTS.md` — still binding, read before any change.
 - **Never build shell strings from user input.** Child processes only via argv
   arrays (validated at config load; plain strings rejected).
 - **No silently swallowed errors.** Expected failures = `ApiError` with 400/404/
-  409/502; unexpected errors hit the central 500 handler in `src/http/server.js`
+  502/504; unexpected errors hit the central 500 handler in `src/http/server.js`
   and are logged. Never crash the server.
 - **Model-specific logic lives in config, not code.** Adding a TTS model = one
   JSON entry in `backend/config/models.json`, zero code changes.
-- **Tests pass without a real model/llama-server** — dummy child processes in
+- **Tests pass without a real model/llama-tts** — dummy child processes in
   `tests/fixtures/`. New features get tests using the dummies.
 - **Verify external APIs/CLI flags against official docs — never assume.**
 - **Python is banned** (user has no Python knowledge; pure JS only).

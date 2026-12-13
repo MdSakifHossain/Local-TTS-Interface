@@ -27,7 +27,6 @@ First run creates `config/models.json` from `config/models.example.json`.
     "id": "example-kokoro", "displayName": "Kokoro (example)",
     "modelPath": "~/models/Kokoro-82M-F32.gguf",
     "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
-    "lang": null,
     "defaultVoice": "af_heart", "voices": ["af_heart", "am_michael"],
     "args": []
   }]
@@ -39,6 +38,8 @@ First run creates `config/models.json` from `config/models.example.json`.
 
 - `args` must be a string array — shell strings are rejected (argv-only spawn).
   Extra per-model flags ride here (e.g. Soprano's `--temp 0`).
+- `lang` (optional, omit if unset — explicit `null` is rejected): spawned as
+  `--tts-lang`; only chatterbox needs `"en"`.
 - `voices` (optional): `speak` rejects unknown voices with a helpful 400.
   `defaultVoice` (optional): used when a request omits `voice`.
 - `tts.titleMaxChars` (optional, default 30): target length for the derived
