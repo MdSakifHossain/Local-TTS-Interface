@@ -71,7 +71,8 @@ Retired by the rewrite above; kept here so the history is clear:
    to "Speech" for old records.
 4. CORS `*` on every response incl. OPTIONS preflight.
 5. Liveness indicator = `StatusDot` (`components/status-dot.tsx`):
-   status-derived colors only (running = green + Tailwind `animate-ping`,
-   stopped = amber static), no color props at call sites, `motion-reduce`
+   status-derived colors only, no color props at call sites, `motion-reduce`
    respected, `aria-label`/`title` included. Details in `docs/frontend.md`.
-   (Frontend work is deferred to Phase C.)
+   Adapted in C1 to the one-shot world: statuses are `generating` (green +
+   Tailwind `animate-ping`) / `idle` (amber static), rendered in the Speak card
+   from the selected model's `/status` — model cards are plain selectors now.

@@ -2,14 +2,16 @@
 import { cn } from "@/lib/utils"
 
 // Single source of truth for status → colors. Don't pass colors in; extend this map.
+// One-shot generations (docs/decisions.md #3): a model is either generating
+// right now or idle — there is no "running" process state anymore.
 const STATUS_STYLES = {
-  running: { dot: "bg-green-500", ping: "bg-green-400", label: "Running" },
-  stopped: { dot: "bg-amber-500", ping: null, label: "Stopped" },
+  generating: { dot: "bg-green-500", ping: "bg-green-400", label: "Generating" },
+  idle: { dot: "bg-amber-500", ping: null, label: "Idle" },
 }
 
-// Ping only when running (ping = alive/active); stopped is a static dot.
+// Ping only while generating (ping = active); idle is a static dot.
 export function StatusDot({ status, animate = true, className }) {
-  const style = STATUS_STYLES[status] ?? STATUS_STYLES.stopped
+  const style = STATUS_STYLES[status] ?? STATUS_STYLES.idle
   return (
     <span
       className={cn("relative flex size-3", className)}

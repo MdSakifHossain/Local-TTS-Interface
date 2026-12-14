@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { StatusDot } from "@/components/status-dot"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,13 +16,21 @@ import { speakModel } from "@/lib/api"
 import { AudioLines } from "lucide-react"
 import { useState } from "react"
 
-export function SpeakCard({ model, onGenerated, onSpeakingChange }) {
+// `status` is the selected model's `/status` payload ({ busy, queue }) —
+// the backend's view of the one-shot generation queue.
+export function SpeakCard({ model, status, onGenerated, onSpeakingChange }) {
   const [text, setText] = useState("")
   const [voice, setVoice] = useState(
     model.defaultVoice ?? model.voices?.[0] ?? ""
   )
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
+
+  // Backend truth: is this model generating right now?
+  const busy = Boolean(status?.busy)
+  // Our request is in flight, but another generation owns the queue.
+  const queued = speaking && status != null && !busy && status.queue > 1
+  const ahead = queued ? status.queue - 1 : 0
 
   async function handleSpeak(event) {
     event.preventDefault()
@@ -43,7 +52,10 @@ export function SpeakCard({ model, onGenerated, onSpeakingChange }) {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>Speak</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          Speak
+          <StatusDot status={busy ? "generating" : "idle"} />
+        </CardTitle>
         <CardDescription>
           Synthesize speech with {model.displayName ?? model.id}
         </CardDescription>
@@ -71,14 +83,8 @@ export function SpeakCard({ model, onGenerated, onSpeakingChange }) {
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>
-                {error.status === 409 ? "Model not running" : "Speech failed"}
-              </AlertTitle>
-              <AlertDescription>
-                {error.status === 409
-                  ? `${error.message} — start the model first.`
-                  : error.message}
-              </AlertDescription>
+              <AlertTitle>Speech failed</AlertTitle>
+              <AlertDescription>{error.message}</AlertDescription>
             </Alert>
           )}
 
@@ -89,8 +95,14 @@ export function SpeakCard({ model, onGenerated, onSpeakingChange }) {
             disabled={speaking || !text.trim()}
           >
             <AudioLines data-icon="inline-start" />
-            {speaking ? "Synthesizing…" : "Generate"}
+            {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Generate"}
           </Button>
+          {queued && (
+            <p className="text-center text-xs text-muted-foreground">
+              {ahead} {ahead === 1 ? "generation" : "generations"} ahead in the
+              queue
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>

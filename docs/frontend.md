@@ -29,13 +29,26 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
   the library and clear the latest record) buttons — delete is immediate,
   no confirmation.
-- Status dot (`status-dot.tsx`): pinging live indicator for "model alive" states.
-  API: `status` (`"running"` = green + ping, `"stopped"` = amber static), optional
-  `animate` (default `true`; disabled under `motion-reduce`), `className` passthrough
-  for positioning. Colors live in one `STATUS_STYLES` map inside the component —
-  never pass colors from call sites, extend the map instead. Ping only when running;
-  stopped is deliberately static. `model-card.tsx` renders it inline in the card
-  title (`state === "running"` → running, everything else → stopped).
+- Status dot (`status-dot.tsx`): pinging live indicator for generation states —
+  there is no "model alive" state anymore (one-shot generations,
+  `docs/decisions.md` #3). API: `status` (`"generating"` = green + ping,
+  `"idle"` = amber static), optional `animate` (default `true`; disabled under
+  `motion-reduce`), `className` passthrough for positioning. Colors live in one
+  `STATUS_STYLES` map inside the component — never pass colors from call sites,
+  extend the map instead. Ping only while generating; idle is deliberately
+  static. `speak-card.tsx` renders it inline in the card title, driven by the
+  selected model's `/status` payload (`busy` → generating, else idle).
+- Model picker (`model-card.tsx` + `App.tsx`): model cards are **selectors** —
+  click or Enter/Space picks the model the Speak panel uses; the selected card
+  gets `ring-2 ring-primary` + `aria-pressed`. No start/stop buttons, no state
+  badge, no per-card dot (there is no process state). `App.tsx` defaults to the
+  first model and polls `getModelStatus(selected.id)` every 2 s for the
+  busy/queue indicator; a payload belonging to another model is ignored.
+- Speak card (`speak-card.tsx`): the single generate action. Button label is
+  "Generate" / "Synthesizing…" / "Queued…"; while the request sits behind
+  another model's generation it shows "N generations ahead in the queue"
+  (`status.queue - 1`). No 409 handling — speaking works any time, the backend
+  queues it.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

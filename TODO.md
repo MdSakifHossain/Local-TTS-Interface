@@ -128,8 +128,18 @@ Decide the quantization for that model as part of its step.
 
 ## Phase C — Frontend (deferred; backend first)
 
-- [ ] **C1 — drop the start/stop UI;** single "generate" action + a busy/queue
-      indicator; wire it to the new `/speak`.
+- [x] **C1 — drop the start/stop UI;** single "generate" action + a busy/queue
+      indicator; wire it to the new `/speak`. Done: `startModel`/`stopModel`
+      removed from `lib/api.ts` (replaced by `getModelStatus`); model cards are
+      selectors now (click/Enter/Space, selected ring, first model default —
+      responsive 2/3-col grid) with no start/stop buttons or state badge; one
+      SpeakCard for the selected model: button "Generate" → "Synthesizing…" /
+      "Queued…", `StatusDot` in its title (`generating`/`idle`, renamed from
+      `running`/`stopped`), and an "N generations ahead in the queue" hint
+      while queued; the 409 error branch is gone. `bun test` 73 pass; `tsc`
+      + `vite build` clean (eslint unchanged at 17 pre-existing errors);
+      headless-Chromium smoke test (6 cards render, default selection, no
+      console errors) + live `/speak` 201, test record deleted after.
 
 ## Backlog (not scheduled)
 

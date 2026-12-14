@@ -5,21 +5,19 @@ import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import {
-  getHealth,
-  listAudio,
-  listModels,
-  startModel,
-  stopModel,
-} from "@/lib/api"
+import { getHealth, getModelStatus, listAudio, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
+
+// How often the selected model's busy/queue status is refreshed.
+const STATUS_POLL_MS = 2000
 
 export function App() {
   const [health, setHealth] = useState(null)
   const [models, setModels] = useState([])
+  const [selectedId, setSelectedId] = useState(null)
+  // { busy, queue } for the selected model (null = unknown/unreachable).
+  const [status, setStatus] = useState(null)
   const [backendError, setBackendError] = useState(null)
-  const [actionError, setActionError] = useState(null)
-  const [busy, setBusy] = useState(null) // { id, action } while a start/stop is in flight
   const [audioItems, setAudioItems] = useState([])
   const [latestRecord, setLatestRecord] = useState(null)
   const [generating, setGenerating] = useState(false)
@@ -54,37 +52,31 @@ export function App() {
     refreshAudio()
   }, [refresh, refreshAudio])
 
-  // Poll while any model is in a transitional state (start/stop in flight
-  // elsewhere, or a slow llama-server boot).
-  const transitional = models.some((m) =>
-    ["starting", "stopping"].includes(m.process?.state)
-  )
-  useEffect(() => {
-    if (!transitional) return undefined
-    const timer = setInterval(refresh, 2000)
-    return () => clearInterval(timer)
-  }, [transitional, refresh])
+  // The picker drives the speak panel; the first model is selected by default.
+  const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
 
-  async function runAction(id, action) {
-    setBusy({ id, action })
-    setActionError(null)
-    try {
-      await (action === "start" ? startModel(id) : stopModel(id))
-      // Stopping clears the audio player card so a later start doesn't
-      // resurface the last generated audio.
-      if (action === "stop") {
-        // Stop sound plays in ModelCard on the -> stopped state transition.
-        setLatestRecord(null)
+  // Busy/queue indicator: poll the selected model's status. There is no
+  // process state to watch anymore — generations are one-shot and queued
+  // globally (docs/decisions.md #2, #3).
+  const selectedModelId = selected?.id
+  useEffect(() => {
+    if (!selectedModelId) return undefined
+    let cancelled = false
+    async function poll() {
+      try {
+        const next = await getModelStatus(selectedModelId)
+        if (!cancelled) setStatus(next)
+      } catch {
+        // Best-effort indicator; the health alert covers an unreachable backend.
       }
-      await refresh()
-    } catch (err) {
-      setActionError(
-        `${action === "start" ? "Start" : "Stop"} failed: ${err.message}`
-      )
-    } finally {
-      setBusy(null)
     }
-  }
+    poll()
+    const timer = setInterval(poll, STATUS_POLL_MS)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [selectedModelId])
 
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-6 p-6">
@@ -116,40 +108,33 @@ export function App() {
         </Alert>
       )}
 
-      {actionError && (
-        <Alert variant="destructive">
-          <AlertTitle>Action failed</AlertTitle>
-          <AlertDescription>{actionError}</AlertDescription>
-        </Alert>
+      {models.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {models.map((model) => (
+            <ModelCard
+              key={model.id}
+              model={model}
+              selected={model.id === selected?.id}
+              onSelect={() => setSelectedId(model.id)}
+            />
+          ))}
+        </div>
       )}
 
-      {models.map((model) => (
-        <ModelCard
-          key={model.id}
-          model={model}
-          busy={busy}
-          onAction={runAction}
-        />
-      ))}
-
-      {models.some((model) => model.process?.state === "running") && (
+      {selected && (
         <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-6">
-            {models
-              .filter((model) => model.process?.state === "running")
-              .map((model) => (
-                <SpeakCard
-                  key={`speak-${model.id}`}
-                  model={model}
-                  onGenerated={(record) => {
-                    refreshAudio()
-                    setLatestRecord(record)
-                    new Audio("/sfx/completion.wav").play().catch(() => {})
-                  }}
-                  onSpeakingChange={setGenerating}
-                />
-              ))}
-          </div>
+          <SpeakCard
+            key={selected.id}
+            model={selected}
+            // Ignore a status payload that belongs to a previously selected model.
+            status={status?.model === selected.id ? status : null}
+            onGenerated={(record) => {
+              refreshAudio()
+              setLatestRecord(record)
+              new Audio("/sfx/completion.wav").play().catch(() => {})
+            }}
+            onSpeakingChange={setGenerating}
+          />
 
           <AudioPanel
             record={latestRecord}

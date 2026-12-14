@@ -26,12 +26,10 @@ export function getModel(id) {
   return request(`/api/models/${id}`)
 }
 
-export function startModel(id) {
-  return request(`/api/models/${id}/start`, { method: "POST" })
-}
-
-export function stopModel(id) {
-  return request(`/api/models/${id}/stop`, { method: "POST" })
+// One-shot world: `{ model, busy, queue }` — is this model generating right
+// now, and how deep is the global FIFO pipeline (all models).
+export function getModelStatus(id) {
+  return request(`/api/models/${id}/status`)
 }
 
 export function speakModel(id, { text, voice }) {
