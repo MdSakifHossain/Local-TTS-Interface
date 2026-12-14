@@ -23,7 +23,7 @@ onboarding; extra quants can be added later as separate config entries.
 
 | #   | Model       | Model file                 | mmproj                                    | Voices            | Special flags   | Status |
 | --- | ----------- | -------------------------- | ----------------------------------------- | ----------------- | --------------- | :----: |
-| 5   | chatterbox  | `chatterbox-<quant>.gguf`  | `mmproj-chatterbox-F16.gguf`              | default (no flag) | `--tts-lang en` |   ☐    |
+| 5   | chatterbox  | `chatterbox-<quant>.gguf`  | `mmproj-chatterbox-F16.gguf`              | default (no flag) | `--tts-lang en` |   ☑    |
 | 6   | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all)          | —               |   ☐    |
 
 ## Notes
@@ -55,6 +55,14 @@ onboarding; extra quants can be added later as separate config entries.
   Q4_K_M uses the Q4_0 mmproj). BF16 / Q8_0 also in the local cache; separate
   config entries if ever wanted. No special flags; 24 kHz output; ~0.03 s/word
   marginal, no hard cap found up to 625 words — see `docs/lfm3.md`.
+- **chatterbox quant decided (B5):** Q8_0 — model `chatterbox-Q8_0.gguf`
+  (0.56 GB) + fixed `mmproj-chatterbox-F16.gguf` (0.60 GB), snapshot
+  `a5c19d4a…`. BF16 (1.0 GB) also in the local cache; separate config entry if
+  ever wanted. Only model passing `--tts-lang en` (config `lang`); fixed
+  `default` voice (no flag — llama-tts auto-picks it). **Hard audio cap
+  512 frames ≈ 20.5 s** (llama.cpp base `max_frames()`; longer text silently
+  truncated — verified at 307 words). Unknown voice → llama-tts exit 1 → 502
+  (unlike Soprano's no-op). See `docs/chatterbox.md`.
 - **Long-text rate is per-model — measure it at each onboarding (B2–B6).**
   CPU seconds-per-word scales with model size, so every model has its own
   practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity

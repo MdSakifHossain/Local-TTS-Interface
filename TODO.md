@@ -108,7 +108,15 @@ Decide the quantization for that model as part of its step.
 
 ### Tier 2
 
-- [ ] **B5 — chatterbox.** `--tts-lang en`; default voice.
+- [x] **B5 — chatterbox.** `--tts-lang en`; default voice. Done: Q8_0 quant
+      (BF16 also cached — separate entry if wanted; mmproj fixed F16), only
+      model with config `lang: "en"`, fixed `default` voice (no `voices`
+      list; unknown voice → llama-tts exit 1 → 502, unlike Soprano's no-op),
+      live smoke test passed (201 + valid 24 kHz WAV, 404/400 error paths,
+      `/status` busy/queue mid-generation). **Hard audio cap 512 frames ≈
+      20.5 s** (llama.cpp `max_frames()`; longer text silently truncated —
+      verified at 307 words). Deep per-model testing deferred to Phase C per
+      user — see `docs/chatterbox.md`.
 - [ ] **B6 — ZONOS3-Mini.** 27 voices.
 
 ## Phase C — Frontend (deferred; backend first)

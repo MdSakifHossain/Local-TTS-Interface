@@ -102,6 +102,14 @@
       "defaultVoice": "male",
       "voices": ["male", "female"],
       "args": []
+    },
+    {
+      "id": "chatterbox",
+      "displayName": "chatterbox",
+      "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-Q8_0.gguf",
+      "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
+      "lang": "en",
+      "args": []
     }
   ]
 }

@@ -20,6 +20,9 @@
   → `LFM3-Audio-2B-Q4_K_M.gguf` (1.1 GB) + `mmproj-LFM3-Audio-2B-Q4_0.gguf`
   (0.2 GB) — note the Q4_K_M model pairs with the **Q4_0** mmproj. BF16 and
   Q8_0 quants also in the cache (unused).
+- chatterbox weights (B5): `~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/`
+  → `chatterbox-Q8_0.gguf` (0.56 GB) + `mmproj-chatterbox-F16.gguf` (0.60 GB).
+  BF16 quant (1.0 GB) also in the cache (unused).
 - **Never touch ports 9931 / 46789** (user's own llama-router / Qwen server).
   Backend 3100. Models use **no ports** anymore (Phase A) — the old Kokoro
   9940 reservation is retired.

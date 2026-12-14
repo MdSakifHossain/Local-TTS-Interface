@@ -16,16 +16,20 @@ Rules:
 
 ## Current state
 
-**Phase B4 done — LFM3-Audio-2B is onboarded (Tier 1 complete).** Config entry
-in `backend/config/models.json`: Q4_K_M quant + `mmproj-…-Q4_0.gguf` (the
-naming exception — Q4_K_M pairs with the Q4_0 mmproj), voices `male`/`female`
-(default `male`), no special flags, no `lang`. Live smoke test passed: 201 +
-valid 24 kHz mono PCM WAV for both voices, error paths (404 unknown model,
-400 empty text / bad JSON / unknown voice). Long-text: 625 words → clean 201,
-no hard cap (unlike Soprano); ~0.03 s/word marginal + ~4 s warm load, so the
-120 s timeout gives a ~3500+ word ceiling — effectively uncapped. Details in
-`docs/lfm3.md`. `bun test`: 73 pass. Test audio records cleared via the API
-(library empty).
+**Phase B5 done — chatterbox is onboarded (Tier 1 complete, Tier 2 started).**
+Config entry in `backend/config/models.json`: Q8_0 quant + fixed
+`mmproj-chatterbox-F16.gguf`, config `lang: "en"` (the only model that passes
+`--tts-lang en`), no `voices` list (fixed `default` voice; llama-tts
+auto-picks it when no `--tts-voice` is given). Live smoke test passed: 201 +
+valid 24 kHz mono PCM WAV, error paths (404 unknown model, 400 empty text /
+bad JSON), `/status` `{busy, queue}` mid-generation. Two findings recorded in
+`docs/chatterbox.md`: **hard audio cap 512 frames ≈ 20.5 s** (llama.cpp base
+`max_frames()` — longer text silently truncated, verified at 307 words) and
+**unknown voice → 502** (llama-tts validates the voice and exits 1 — unlike
+Soprano, where passing a voice was a no-op). Per the user, deep per-model
+testing (rates, limits, quality) is **deferred to Phase C** — B5 was
+config-in + basic sanity only. `bun test`: 73 pass. Test audio records
+cleared via the API (library empty); backend stopped.
 
 Reminder from B1 that still holds: the frontend still calls the removed
 start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
@@ -33,26 +37,31 @@ start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
 ## Open items
 
 - Which quantization(s) to expose for the remaining models (models ship
-  several). Kokoro (F32), tiny-voca (F32), Soprano (F32), LFM3 (Q4_K_M)
-  decided. Default for the rest: pick one primary quant; extra quants =
-  separate config entries later. See `docs/model-backlog.md`.
+  several). Kokoro (F32), tiny-voca (F32), Soprano (F32), LFM3 (Q4_K_M),
+  chatterbox (Q8_0) decided. Default for the rest: pick one primary quant;
+  extra quants = separate config entries later. See `docs/model-backlog.md`.
 - API-side text-length cap: decided against for now — the 504 timeout is the
   guard. Note for Phase C: safe length is very model-dependent — tiny-voca is
   effectively uncapped (~40k words by time), Kokoro caps at ~1400 words (by
   time), LFM3 effectively uncapped (~3500+ words by time), **Soprano
-  hard-caps at ~277 words (502 beyond, token-based, not a timeout)** — if the
-  UI wants a counter/warning it must be per-model. Recorded in `TODO.md`
-  backlog + `backend/README.md`.
+  hard-caps at ~277 words (502 beyond, token-based)**, **chatterbox
+  hard-caps at 512 audio frames ≈ 20.5 s of audio (~300 words by time, but
+  the frame cap bites first for dense text — silent truncation, not an
+  error)** — if the UI wants a counter/warning it must be per-model.
+  Recorded in `TODO.md` backlog + `backend/README.md`.
 
 ## Next step
 
-`TODO.md` → **Phase B5 — chatterbox onboarding** (`--tts-lang en`; default
-voice, no `voices` list; quants in cache: BF16 / Q8_0; mmproj is fixed F16 —
-specs in `docs/model-backlog.md`, proven command in
-`model-materials/chatterbox/command.sh`, metadata in
-`model-materials/chatterbox/props.json`). Same routine: config entry →
-`bun test` (dummy) → live curl smoke test (speak + error paths + long-text
-sanity, record the rate in a new `docs/chatterbox.md`) → tick
-`model-backlog.md` → update this file and `TODO.md`. Note: chatterbox is the
-**only** model that passes `--tts-lang en` (via config `lang`). Do NOT
-re-litigate the locked decisions — they are in `docs/decisions.md`.
+`TODO.md` → **Phase B6 — ZONOS3-Mini onboarding** (last model; 27 voices —
+expose the full list from `model-materials/ZONOS3-Mini/props.json`; quants in
+cache: BF16 / Q8_0; mmproj is fixed F32 — specs in `docs/model-backlog.md`,
+proven command in `model-materials/ZONOS3-Mini/command.sh`). Same routine:
+config entry → `bun test` (dummy) → live curl smoke test (speak + error
+paths) → tick `model-backlog.md` → update this file and `TODO.md`. Keep deep
+per-model testing out of it (deferred to Phase C per user). One thing to
+sanity-check (not deep-test): long-text behavior — chatterbox hit llama.cpp's
+base 512-frame audio cap (~20.5 s, silent truncation); ZONOS3's pipeline has
+an internal 2000-frame constant but does NOT override the virtual
+`max_frames()` (base 512 applies) — verify what a long ZONOS3 generation
+actually produces. Do NOT re-litigate the locked decisions — they are in
+`docs/decisions.md`.
