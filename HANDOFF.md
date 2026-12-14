@@ -36,8 +36,6 @@ deleted afterwards. Backend and dev servers stopped, ports 3100/5199 free.
   ~1400 words, LFM3 ~uncapped, Soprano hard-caps ~277 words → 502, chatterbox
   hard-caps ~20.5 s silent truncation, ZONOS3 suspected truncation — see
   `docs/zonos3.md`). If the UI wants a counter/warning it must be per-model.
-- `frontend/public/sfx/activation.wav` + `game-over.mp3` are now unused (they
-  keyed off the removed process states); left in place, not deleted.
 
 ## Next step
 
