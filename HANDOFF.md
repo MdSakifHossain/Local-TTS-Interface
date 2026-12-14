@@ -29,18 +29,8 @@ that predate this work). Verified with a headless-Chromium render (6 cards,
 default selection, no console errors) and a live `/speak` 201 — test record
 deleted afterwards. Backend and dev servers stopped, ports 3100/5199 free.
 
-## Open items
-
-- API-side text-length cap: decided against for now — the 504 timeout is the
-  guard. Safe length is very model-dependent (tiny-voca ~uncapped, Kokoro
-  ~1400 words, LFM3 ~uncapped, Soprano hard-caps ~277 words → 502, chatterbox
-  hard-caps ~20.5 s silent truncation, ZONOS3 suspected truncation — see
-  `docs/zonos3.md`). If the UI wants a counter/warning it must be per-model.
-
 ## Next step
 
-`TODO.md` Phase C has no further items. The remaining Phase C work the user
-asked for is **full per-model testing** (generation rates, text caps, output
-quality) — including resolving the ZONOS3 long-text truncation question. There
-are no TODO entries for it yet; agree the plan/scope with the user before
-starting. Locked decisions are in `docs/decisions.md` — do not re-litigate.
+None scheduled. The per-model testing pass was dropped — the plan going forward
+is small UI fixes now, then gradual polish of backend + frontend. Locked
+decisions are in `docs/decisions.md` — do not re-litigate.
