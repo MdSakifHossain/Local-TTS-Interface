@@ -117,7 +117,14 @@ Decide the quantization for that model as part of its step.
       20.5 s** (llama.cpp `max_frames()`; longer text silently truncated —
       verified at 307 words). Deep per-model testing deferred to Phase C per
       user — see `docs/chatterbox.md`.
-- [ ] **B6 — ZONOS3-Mini.** 27 voices.
+- [x] **B6 — ZONOS3-Mini.** 27 voices. Done: Q8_0 quant (BF16 also cached —
+      separate entry if wanted; mmproj fixed F32), full 27-voice list in
+      `models.json` (default `Savannah_en-American_F_1`), no special flags,
+      live smoke test passed (201 + valid 44.1 kHz WAV for default + a
+      non-English voice, 400/404 error paths incl. unknown voice, `/status`
+      busy/queue mid-generation). Long text (1440 words) → 201 but only
+      33.5 s of audio — suspected silent truncation like chatterbox; full
+      per-model testing deferred to Phase C per user.
 
 ## Phase C — Frontend (deferred; backend first)
 

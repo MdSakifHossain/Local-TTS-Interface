@@ -110,6 +110,43 @@
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
       "lang": "en",
       "args": []
+    },
+    {
+      "id": "zonos3",
+      "displayName": "ZONOS3-Mini",
+      "modelPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
+      "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
+      "defaultVoice": "Savannah_en-American_F_1",
+      "voices": [
+        "Savannah_en-American_F_1",
+        "Ananya_hi_F_1",
+        "Arjun_hi_M_1",
+        "Chaitanya_te_M_1",
+        "Cillian_en-Irish_M_1",
+        "Gaspard_fr_M_1",
+        "Ginevra_it_F_1",
+        "Haoran_zh-energetic_M_1",
+        "Imogen_en-British_F_1",
+        "Jett_en-energetic_M_1",
+        "Leonor_pt_F_1",
+        "Liesel_de_F_1",
+        "Lorenzo_it_M_1",
+        "Meilin_zh-energetic_F_1",
+        "Minjun_ko_M_1",
+        "Morgana_en-witch_F_1",
+        "Rodrigo_es_M_1",
+        "Rupert_en-British_M_1",
+        "Sakura_en-anime_F_1",
+        "Seoyeon_ko_F_1",
+        "Sravya_te_F_1",
+        "Thaddeus_en-announcervoice_M_1",
+        "Thiago_pt_M_1",
+        "Willow_en-asrm_F_1",
+        "Wolfgang_de_M_1",
+        "Wyatt_en-American_M_1",
+        "Ximena_es_F_1"
+      ],
+      "args": []
     }
   ]
 }

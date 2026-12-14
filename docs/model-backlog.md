@@ -24,7 +24,7 @@ onboarding; extra quants can be added later as separate config entries.
 | #   | Model       | Model file                 | mmproj                                    | Voices            | Special flags   | Status |
 | --- | ----------- | -------------------------- | ----------------------------------------- | ----------------- | --------------- | :----: |
 | 5   | chatterbox  | `chatterbox-<quant>.gguf`  | `mmproj-chatterbox-F16.gguf`              | default (no flag) | `--tts-lang en` |   ☑    |
-| 6   | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all)          | —               |   ☐    |
+| 6   | ZONOS3-Mini | `ZONOS3-Mini-<quant>.gguf` | `mmproj-ZONOS3-Mini-F32.gguf` (fixed F32) | 27 (all)          | —               |   ☑    |
 
 ## Notes
 
@@ -63,6 +63,12 @@ onboarding; extra quants can be added later as separate config entries.
   512 frames ≈ 20.5 s** (llama.cpp base `max_frames()`; longer text silently
   truncated — verified at 307 words). Unknown voice → llama-tts exit 1 → 502
   (unlike Soprano's no-op). See `docs/chatterbox.md`.
+- **ZONOS3-Mini quant decided (B6):** Q8_0 — model `ZONOS3-Mini-Q8_0.gguf` +
+  fixed `mmproj-ZONOS3-Mini-F32.gguf`, snapshot `932e429e…`. BF16 also in the
+  local cache; separate config entry if ever wanted. Full 27-voice list exposed
+  (default `Savannah_en-American_F_1`); no special flags. 44.1 kHz output.
+  Long-text sanity: 1440 words → 201 but only 33.5 s of audio — suspected
+  silent truncation like chatterbox; verify in Phase C.
 - **Long-text rate is per-model — measure it at each onboarding (B2–B6).**
   CPU seconds-per-word scales with model size, so every model has its own
   practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity
