@@ -17,7 +17,7 @@ onboarding; extra quants can be added later as separate config entries.
 | 1   | Kokoro-82M      | `Kokoro-82M-F32.gguf`        | `mmproj-Kokoro-82M-F16.gguf`      | 54 (all)         | —                                      |   ☑    |
 | 2   | tiny-voca       | `tiny-voca-F32.gguf`         | `mmproj-tiny-voca-F32.gguf`       | 2 (M2, F2)       | —                                      |   ☑    |
 | 3   | Soprano-1.1-80M | `Soprano-1.1-80M-F32.gguf`   | `mmproj-Soprano-1.1-80M-F16.gguf` | fixed (no flag)  | `--temp 0`                             |   ☑    |
-| 4   | LFM3-Audio-2B   | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj                  | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` |   ☐    |
+| 4   | LFM3-Audio-2B   | `LFM3-Audio-2B-<quant>.gguf` | per-quant mmproj                  | 2 (male, female) | Q4_K_M pairs with `mmproj-…-Q4_0.gguf` |   ☑    |
 
 ## Tier 2 (after Tier 1)
 
@@ -50,6 +50,11 @@ onboarding; extra quants can be added later as separate config entries.
   it becomes a separate config entry. Fixed voice (no flag); `--temp 0` makes
   output deterministic. Hard text cap ~277 words (502 beyond — not a timeout
   or config issue); ~8× realtime, ~32 ms/word — see `docs/soprano.md`.
+- **LFM3 quant decided (B4):** Q4_K_M — model `LFM3-Audio-2B-Q4_K_M.gguf`
+  paired with `mmproj-LFM3-Audio-2B-Q4_0.gguf` (the naming exception above:
+  Q4_K_M uses the Q4_0 mmproj). BF16 / Q8_0 also in the local cache; separate
+  config entries if ever wanted. No special flags; 24 kHz output; ~0.03 s/word
+  marginal, no hard cap found up to 625 words — see `docs/lfm3.md`.
 - **Long-text rate is per-model — measure it at each onboarding (B2–B6).**
   CPU seconds-per-word scales with model size, so every model has its own
   practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity

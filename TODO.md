@@ -98,7 +98,13 @@ Decide the quantization for that model as part of its step.
       (201 + valid 32 kHz WAV, 400/404/502 error paths), **hard text cap
       ~277 words** (502 beyond — pipeline limit, `-c` doesn't raise it),
       ~8× realtime, ~32 ms/word — see `docs/soprano.md`.
-- [ ] **B4 — LFM3-Audio-2B.** male / female; Q4_K_M pairs with a Q4_0 mmproj.
+- [x] **B4 — LFM3-Audio-2B.** male / female; Q4_K_M pairs with a Q4_0 mmproj.
+      Done: Q4_K_M quant (model 1.1 GB + `mmproj-…-Q4_0.gguf` 0.2 GB — the
+      naming exception), voices `male`/`female` (default `male`), no special
+      flags, live smoke test passed (201 + valid 24 kHz WAV for both voices,
+      400/404 error paths incl. unknown voice), long-text verified (625 words
+      → clean 201, ~0.03 s/word marginal, no hard cap — timeout is the guard;
+      see `docs/lfm3.md`).
 
 ### Tier 2
 

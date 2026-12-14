@@ -16,6 +16,10 @@
 - Soprano weights (B3): `~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/`
   → `Soprano-1.1-80M-F32.gguf` + `mmproj-Soprano-1.1-80M-F16.gguf` (Q8_0 model
   quant also in the cache; F32 is what `models.json` uses).
+- LFM3-Audio-2B weights (B4): `~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/`
+  → `LFM3-Audio-2B-Q4_K_M.gguf` (1.1 GB) + `mmproj-LFM3-Audio-2B-Q4_0.gguf`
+  (0.2 GB) — note the Q4_K_M model pairs with the **Q4_0** mmproj. BF16 and
+  Q8_0 quants also in the cache (unused).
 - **Never touch ports 9931 / 46789** (user's own llama-router / Qwen server).
   Backend 3100. Models use **no ports** anymore (Phase A) — the old Kokoro
   9940 reservation is retired.

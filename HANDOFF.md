@@ -16,18 +16,16 @@ Rules:
 
 ## Current state
 
-**Phase B3 done — Soprano-1.1-80M is onboarded.** Config entry in
-`backend/config/models.json`: F32 quant, fixed voice (no `voices` /
-`defaultVoice` — the model has one built-in voice, no `--tts-voice` flag),
-`args: ["--temp", "0"]` (deterministic output — verified byte-identical WAVs
-across runs), no `lang`. Live smoke test passed: 201 + valid 32 kHz mono PCM
-WAV (note: 32 kHz, unlike tiny-voca's 24 kHz), error paths (404 unknown model,
-400 empty text / bad JSON, 502 over-cap text), voice-passed edge case (201 but
-no-op). **Hard text cap ~277 words** — `llama-tts` 502s beyond it ("prompt
-does not fit in the context"); `-c 1024` does not raise it, so it's a pipeline
-limit, not config. ~8× realtime, ~32 ms/word (127 words → 32.7 s audio in
-4.06 s wall). Details in `docs/soprano.md`. `bun test`: 73 pass. Test audio
-records cleared via the API (library empty).
+**Phase B4 done — LFM3-Audio-2B is onboarded (Tier 1 complete).** Config entry
+in `backend/config/models.json`: Q4_K_M quant + `mmproj-…-Q4_0.gguf` (the
+naming exception — Q4_K_M pairs with the Q4_0 mmproj), voices `male`/`female`
+(default `male`), no special flags, no `lang`. Live smoke test passed: 201 +
+valid 24 kHz mono PCM WAV for both voices, error paths (404 unknown model,
+400 empty text / bad JSON / unknown voice). Long-text: 625 words → clean 201,
+no hard cap (unlike Soprano); ~0.03 s/word marginal + ~4 s warm load, so the
+120 s timeout gives a ~3500+ word ceiling — effectively uncapped. Details in
+`docs/lfm3.md`. `bun test`: 73 pass. Test audio records cleared via the API
+(library empty).
 
 Reminder from B1 that still holds: the frontend still calls the removed
 start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
@@ -35,23 +33,26 @@ start/stop endpoints — stale until Phase C1, deferred by plan (backend-first).
 ## Open items
 
 - Which quantization(s) to expose for the remaining models (models ship
-  several). Kokoro (F32), tiny-voca (F32), Soprano (F32) decided. Default for
-  the rest: pick one primary quant; extra quants = separate config entries
-  later. See `docs/model-backlog.md`.
+  several). Kokoro (F32), tiny-voca (F32), Soprano (F32), LFM3 (Q4_K_M)
+  decided. Default for the rest: pick one primary quant; extra quants =
+  separate config entries later. See `docs/model-backlog.md`.
 - API-side text-length cap: decided against for now — the 504 timeout is the
   guard. Note for Phase C: safe length is very model-dependent — tiny-voca is
   effectively uncapped (~40k words by time), Kokoro caps at ~1400 words (by
-  time), **Soprano hard-caps at ~277 words (502 beyond, token-based, not a
-  timeout)** — if the UI wants a counter/warning it must be per-model.
-  Recorded in `TODO.md` backlog + `backend/README.md`.
+  time), LFM3 effectively uncapped (~3500+ words by time), **Soprano
+  hard-caps at ~277 words (502 beyond, token-based, not a timeout)** — if the
+  UI wants a counter/warning it must be per-model. Recorded in `TODO.md`
+  backlog + `backend/README.md`.
 
 ## Next step
 
-`TODO.md` → **Phase B4 — LFM3-Audio-2B onboarding** (male / female voices;
-Q4_K_M pairs with a Q4_0 mmproj — note the mmproj naming rule in
-`docs/model-backlog.md`; specs there, proven command in
-`model-materials/LFM3-Audio-2B/command.sh`, metadata in `model-materials/LFM3-Audio-2B/props.json`).
-Same routine: config entry → `bun test` (dummy) → live curl smoke test (speak +
-error paths + long-text sanity, record the rate in a new `docs/lfm3.md`) →
-tick `model-backlog.md` → update this file and `TODO.md`. Do NOT re-litigate
-the locked decisions — they are in `docs/decisions.md`.
+`TODO.md` → **Phase B5 — chatterbox onboarding** (`--tts-lang en`; default
+voice, no `voices` list; quants in cache: BF16 / Q8_0; mmproj is fixed F16 —
+specs in `docs/model-backlog.md`, proven command in
+`model-materials/chatterbox/command.sh`, metadata in
+`model-materials/chatterbox/props.json`). Same routine: config entry →
+`bun test` (dummy) → live curl smoke test (speak + error paths + long-text
+sanity, record the rate in a new `docs/chatterbox.md`) → tick
+`model-backlog.md` → update this file and `TODO.md`. Note: chatterbox is the
+**only** model that passes `--tts-lang en` (via config `lang`). Do NOT
+re-litigate the locked decisions — they are in `docs/decisions.md`.
