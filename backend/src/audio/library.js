@@ -45,9 +45,9 @@ export function createAudioLibrary({ dir }) {
   return {
     /**
      * Save audio bytes as a new library entry.
-     * Returns the record: { id, modelId, voice, title, filename, bytes, contentType, createdAt, url }.
+     * Returns the record: { id, modelId, voice, title, filename, bytes, contentType, createdAt, url, command }.
      */
-    save({ modelId, bytes, contentType = "audio/wav", voice = null, title = null }) {
+    save({ modelId, bytes, contentType = "audio/wav", voice = null, title = null, command = null }) {
       const createdAt = new Date().toISOString();
       const id = `${timestampSlug(createdAt)}-${randomBytes(4).toString("hex")}`;
       const filename = `${safeNamePart(modelId)}-${safeNamePart(id)}.wav`;
@@ -64,6 +64,7 @@ export function createAudioLibrary({ dir }) {
         contentType,
         createdAt,
         url: `/api/audio/${id}`,
+        command,
       };
       records.set(id, record);
       persistIndex();

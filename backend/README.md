@@ -82,7 +82,9 @@ non-empty lines of the spoken text joined (trimmed, space-separated) until at
 least `tts.titleMaxChars` chars (config, default 30) are collected, then
 capped at that length with `…` when cut —
 shown as the audio player title in the UI. Older records without it display a
-static fallback.
+static fallback. Records also carry `command`: the spawned `llama-tts` argv
+joined for display (same string as the server log line), shown in the UI
+under the audio player; `null` for records saved before this field existed.
 
 ## Lifecycle
 

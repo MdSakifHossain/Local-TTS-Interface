@@ -16,6 +16,14 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from "@/components/ui/code-block"
+import {
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -184,6 +192,19 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
             </AudioPlayer>
           </CardContent>
         </Card>
+      )}
+      {!loading && record?.command && (
+        <CodeBlock>
+          <CodeBlockHeader>
+            <CodeBlockTitle>Command</CodeBlockTitle>
+            <CodeBlockActions>
+              <CodeBlockCopyButton value={record.command} />
+            </CodeBlockActions>
+          </CodeBlockHeader>
+          <CodeBlockContent wrap>
+            {record.command}
+          </CodeBlockContent>
+        </CodeBlock>
       )}
       <ConfirmDialog
         open={confirmOpen}

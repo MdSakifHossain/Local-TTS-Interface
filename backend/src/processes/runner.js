@@ -35,7 +35,7 @@ export function createRunner({
   let currentModelId = null; // model being generated right now (null when idle)
 
   /**
-   * Generate speech for `model`. Returns { bytes, contentType }.
+   * Generate speech for `model`. Returns { bytes, contentType, command }.
    * Waits in the global queue until no other generation is running.
    */
   function run({ model, text, voice, lang }) {
@@ -104,7 +104,10 @@ export function createRunner({
         );
       }
       const bytes = new Uint8Array(await readFile(outputPath));
-      return { bytes, contentType: "audio/wav" };
+      // Display-only rendering of the spawned argv (same string as the log
+      // line above); stored on the record so the UI can show how the audio
+      // was generated. Never fed back to a shell.
+      return { bytes, contentType: "audio/wav", command: argv.join(" ") };
     } finally {
       await rm(outputPath, { force: true });
     }

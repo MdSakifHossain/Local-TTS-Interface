@@ -58,7 +58,7 @@ export function createTtsService({ runner, audioLibrary, titleMaxChars = 30 }) {
       // `lang` (only chatterbox needs `--tts-lang en`, per config).
       const resolvedLang = lang ?? model.lang ?? undefined;
 
-      const { bytes, contentType } = await runner.run({
+      const { bytes, contentType, command } = await runner.run({
         model,
         text,
         voice: resolvedVoice,
@@ -71,6 +71,7 @@ export function createTtsService({ runner, audioLibrary, titleMaxChars = 30 }) {
         contentType,
         voice: resolvedVoice ?? null,
         title: titleFromText(text, titleMaxChars),
+        command: command ?? null,
       });
     },
   };
