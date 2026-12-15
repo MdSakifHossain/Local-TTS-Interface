@@ -40,8 +40,12 @@ pass over all variants happens after D5 (deliberately deferred).
       `mmproj-LFM3-Audio-2B-BF16.gguf` — mmproj matches the quant, voices
       `male`/`female`, default `male`). Live smoke test passed (speak → 201,
       valid 16-bit mono 24 kHz WAV; record deleted afterwards).
-- [ ] **D3 — LFM3 Q8_0.** Entry `lfm3-q8_0-q8_0`: model `LFM3-Audio-2B-Q8_0.gguf`
-      + `mmproj-LFM3-Audio-2B-Q8_0.gguf`, same voices.
+- [x] **D3 — LFM3 Q8_0.** Entry `lfm3-q8_0-q8_0` added (copied the
+      `lfm3-q4_k_m-q4_0` entry, model `LFM3-Audio-2B-Q8_0.gguf` +
+      `mmproj-LFM3-Audio-2B-Q8_0.gguf`, voices `male`/`female`, default
+      `male`). Live smoke test passed (speak → 201, valid 16-bit mono
+      24 kHz WAV; record deleted afterwards). Pulled into the D2 session
+      at the user's request — all 3 LFM3 quants now wired in.
 - [ ] **D4 — chatterbox BF16.** Entry `chatterbox-bf16-f16`: model
       `chatterbox-BF16.gguf` + the **same** `mmproj-chatterbox-F16.gguf` as
       the Q8_0 entry, keep `lang: "en"`.

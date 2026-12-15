@@ -120,6 +120,15 @@
             "args": []
         },
         {
+            "id": "lfm3-q8_0-q8_0",
+            "displayName": "LFM3-Audio-2B (Q8_0, Q8_0)",
+            "modelPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/LFM3-Audio-2B-Q8_0.gguf",
+            "mmprojPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/mmproj-LFM3-Audio-2B-Q8_0.gguf",
+            "defaultVoice": "male",
+            "voices": ["male", "female"],
+            "args": []
+        },
+        {
             "id": "chatterbox-q8_0-f16",
             "displayName": "chatterbox (Q8_0, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-Q8_0.gguf",
