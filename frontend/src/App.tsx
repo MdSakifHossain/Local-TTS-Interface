@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { AudioPanel } from "@/components/audio-panel"
-import { buildPreviewCommand, CommandBlock } from "@/components/command-block"
+import { buildPreviewCommand } from "@/components/command-block"
 import { LibrarySheet } from "@/components/library-sheet"
 import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
@@ -169,16 +169,13 @@ export function App() {
           <AudioPanel
             record={latestRecord}
             loading={generating}
+            command={previewCommand}
             onDeleted={(id) => {
               refreshAudio()
               setLatestRecord((r) => (r?.id === id ? null : r))
             }}
           />
         </div>
-      )}
-
-      {previewCommand && (
-        <CommandBlock command={previewCommand} />
       )}
     </div>
   )

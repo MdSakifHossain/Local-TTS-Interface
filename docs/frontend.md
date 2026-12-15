@@ -27,8 +27,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - Audio panel (`audio-panel.tsx`): the output player has a 2-column grid
   with Download (anchor `download={record.filename}`) and Delete
   (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
-  the library and clear the latest record) buttons — delete is immediate,
-  no confirmation.
+  the library and clear the latest record) buttons; delete asks for
+  confirmation first (`ConfirmDialog`). The always-visible command preview
+  (`command` prop from `App.tsx`) renders below the player card.
 - Status dot (`status-dot.tsx`): pinging live indicator for generation states —
   there is no "model alive" state anymore (one-shot generations,
   `docs/decisions.md` #3). API: `status` (`"generating"` = green + ping,
@@ -52,16 +53,17 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `onVoiceChange` props) so the command preview can use it; App resets it to
   the model default whenever the selection changes.
 - Command block (`command-block.tsx`): **always visible** live preview of the
-  llama-tts command for the current selection — `App.tsx` builds it on every
+  llama-tts command for the current selection, rendered inside the audio
+  panel's aside (below the player card). `App.tsx` builds it on every
   keystroke/voice change via `buildPreviewCommand` (mirrors the backend's
-  `buildLlamaTtsArgs`; output path shown as `<output.wav>`), using `modelPath`
-  /`mmprojPath`/`lang`/`args` from the model view and `llamaTtsPath` from
-  `/api/health`. Styled like the shadcn code-block demo — `command.sh` title +
-  wrap-toggle/download/copy actions, numbered, bash-highlighted lines
-  (`useHighlightedCode`). Always dark: wrapped in a local `.dark` div, and the
-  shiki highlighter uses synthwave-84 for both token vars (see
-  `src/lib/highlighter.tsx`). Owns `formatCommand` (pretty-print) and the
-  download helper.
+  `buildLlamaTtsArgs`; output path shown as `<output.wav>`) and passes it as
+  the `command` prop, using `modelPath`/`mmprojPath`/`lang`/`args` from the
+  model view and `llamaTtsPath` from `/api/health`. Styled like the shadcn
+  code-block demo — `command.sh` title + wrap-toggle/download/copy actions,
+  numbered, bash-highlighted lines (`useHighlightedCode`). Always dark:
+  wrapped in a local `.dark` div, and the shiki highlighter uses synthwave-84
+  for both token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
+  (pretty-print) and the download helper.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

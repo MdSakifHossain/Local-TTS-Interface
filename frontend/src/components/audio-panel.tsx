@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { CommandBlock } from "@/components/command-block"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import {
   AudioPlayer,
@@ -67,7 +68,7 @@ function VolumeToggleIcon() {
 
 // Right-hand panel showing the latest generated audio (audiocn AudioPlayer,
 // styled like the docs "card" example).
-export function AudioPanel({ record, model, loading, onDeleted }) {
+export function AudioPanel({ record, model, loading, command, onDeleted }) {
   const [deleting, setDeleting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [error, setError] = useState(null)
@@ -185,6 +186,7 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
           </CardContent>
         </Card>
       )}
+      {command && <CommandBlock command={command} />}
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
