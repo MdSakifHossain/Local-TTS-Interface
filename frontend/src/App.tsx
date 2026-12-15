@@ -131,8 +131,6 @@ export function App() {
         </Alert>
       )}
 
-      {/* Scrollable output area; the speak composer stays pinned below it,
-          chat-style. */}
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {selected && (
           <AudioPanel
