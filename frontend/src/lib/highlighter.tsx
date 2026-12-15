@@ -39,11 +39,9 @@ let highlighter: Promise<HighlighterCore> | undefined
 
 function getHighlighter() {
   highlighter ??= createHighlighterCore({
-    // Synthwave '84 is dark-only, so light mode keeps github-light.
-    themes: [
-      import("shiki/themes/github-light.mjs"),
-      import("shiki/themes/synthwave-84.mjs"),
-    ],
+    // The only consumer (CommandBlock) is always dark, so synthwave-84
+    // serves both light/dark token vars.
+    themes: [import("shiki/themes/synthwave-84.mjs")],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })
@@ -87,7 +85,7 @@ export async function loadHighlighter(language: string) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
           lang,
-          themes: { light: "github-light", dark: "synthwave-84" },
+          themes: { light: "synthwave-84", dark: "synthwave-84" },
           defaultColor: false,
           grammarState: state,
         }).tokens

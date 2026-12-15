@@ -52,9 +52,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - Command block (`command-block.tsx`): read-only view of the llama-tts
   command that produced a record, styled like the shadcn code-block demo —
   `command.sh` title + wrap-toggle/download/copy actions, numbered,
-  bash-highlighted lines (`useHighlightedCode`; shiki themes: github-light
-  for light mode, synthwave-84 for dark — see `src/lib/highlighter.tsx`).
-  Owns `formatCommand`
+  bash-highlighted lines (`useHighlightedCode`). Always dark: wrapped in a
+  local `.dark` div, and the shiki highlighter uses synthwave-84 for both
+  token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
   (pretty-print) and the
   download helper; `audio-panel.tsx` just renders `<CommandBlock
   command={record.command} />`.

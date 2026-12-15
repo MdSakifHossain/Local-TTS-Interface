@@ -41,46 +41,49 @@ function download(value, filename) {
 
 // Read-only view of the llama-tts command that produced an audio record,
 // styled like the shadcn code-block demo: title + wrap/download/copy
-// actions, numbered, syntax-highlighted lines (bash).
+// actions, numbered, syntax-highlighted lines (bash). Always dark — the
+// local `.dark` wrapper pins the dark tokens regardless of app theme.
 export function CommandBlock({ command }) {
   const [wrap, setWrap] = useState(false)
   const text = formatCommand(command)
   const lines = useHighlightedCode(text, "bash")
 
   return (
-    <CodeBlock>
-      <CodeBlockHeader>
-        <CodeBlockTitle>
-          <TerminalIcon />
-          command.sh
-        </CodeBlockTitle>
-        <CodeBlockActions>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="Wrap lines"
-            aria-pressed={wrap}
-            className="aria-pressed:text-foreground"
-            onClick={() => setWrap(!wrap)}
-          >
-            <WrapTextIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="Download"
-            onClick={() => download(text, "command.sh")}
-          >
-            <DownloadIcon />
-          </Button>
-          <CodeBlockCopyButton value={text} />
-        </CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockContent wrap={wrap} lineNumbers>
-        {lines.map((line, index) => (
-          <CodeBlockLine key={index}>{line}</CodeBlockLine>
-        ))}
-      </CodeBlockContent>
-    </CodeBlock>
+    <div className="dark">
+      <CodeBlock>
+        <CodeBlockHeader>
+          <CodeBlockTitle>
+            <TerminalIcon />
+            command.sh
+          </CodeBlockTitle>
+          <CodeBlockActions>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Wrap lines"
+              aria-pressed={wrap}
+              className="aria-pressed:text-foreground"
+              onClick={() => setWrap(!wrap)}
+            >
+              <WrapTextIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Download"
+              onClick={() => download(text, "command.sh")}
+            >
+              <DownloadIcon />
+            </Button>
+            <CodeBlockCopyButton value={text} />
+          </CodeBlockActions>
+        </CodeBlockHeader>
+        <CodeBlockContent wrap={wrap} lineNumbers>
+          {lines.map((line, index) => (
+            <CodeBlockLine key={index}>{line}</CodeBlockLine>
+          ))}
+        </CodeBlockContent>
+      </CodeBlock>
+    </div>
   )
 }
