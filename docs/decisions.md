@@ -1,9 +1,9 @@
 # Settled decisions (rationale in HANDOFF history when relevant)
 
 > **Status:** the "Architecture rewrite" decisions below are **implemented**
-> — Phase A (A1–A7) landed; the code is now the one-shot `llama-tts` design
-> and matches these decisions. Remaining phases (B: model onboarding,
-> C: frontend) are tracked in `TODO.md`.
+> — the code is now the one-shot `llama-tts` design and matches these
+> decisions. All phases (A: rewrite, B: model onboarding, C: frontend,
+> D: quant variants) are complete.
 
 ## Architecture rewrite (decided 2026-12-12, implemented in Phase A)
 
@@ -42,6 +42,9 @@
   "the other 26 Kokoro voices deliberately not configured."
 - No `speed`, no `raw_prompt`, no streaming in the API.
 - No audio GC — delete via API is the cleanup story.
+- No hardcoded API-side text-length cap — the 504 timeout is the guard; safe
+  length is model-dependent. Revisit only if the UI wants a counter/warning
+  (then: optional per-model config field, not code).
 - Python banned — don't reintroduce. (The bash voice-sample scripts under
   `model-materials/` are the user's reference material for per-model flags; they are fine
   and must not be deleted.)

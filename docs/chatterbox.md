@@ -3,8 +3,8 @@
 - **Quant decided (B5): Q8_0** — model `chatterbox-Q8_0.gguf` (0.56 GB) +
   `mmproj-chatterbox-F16.gguf` (0.60 GB), snapshot `a5c19d4a…`
   (ggml-org/chatterbox-GGUF). BF16 (1.0 GB) is also in the local cache and
-  is now exposed as a separate config entry `chatterbox-bf16-f16` (same F16
-  mmproj; `TODO.md` D4). Practical pick over BF16: half the size / faster
+  is exposed as a separate config entry `chatterbox-bf16-f16` (same F16
+  mmproj). Practical pick over BF16: half the size / faster
   load, consistent
   with choosing a practical quant (LFM3 went Q4_K_M, not BF16). The user's
   `command.sh` runs both quants for A/B comparison — quality verdict is the
