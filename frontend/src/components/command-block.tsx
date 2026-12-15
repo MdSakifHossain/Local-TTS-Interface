@@ -2,7 +2,6 @@
 import { DownloadIcon, TerminalIcon, WrapTextIcon } from "lucide-react"
 import { useState } from "react"
 
-import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import { Button } from "@/components/ui/button"
 import {
   CodeBlock,
@@ -13,6 +12,7 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@/components/ui/code-block"
+import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 
 // Pretty-print the flat command string the backend stores: binary on line 1,
 // one flag+value per line (2-space indent), `\` continuations — like a
@@ -54,12 +54,12 @@ export function CommandBlock({ command }) {
         <CodeBlockHeader>
           <CodeBlockTitle>
             <TerminalIcon />
-            command.sh
+            Terminal
           </CodeBlockTitle>
           <CodeBlockActions>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-lg"
               aria-label="Wrap lines"
               aria-pressed={wrap}
               className="aria-pressed:text-foreground"
@@ -69,13 +69,13 @@ export function CommandBlock({ command }) {
             </Button>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-lg"
               aria-label="Download"
               onClick={() => download(text, "command.sh")}
             >
               <DownloadIcon />
             </Button>
-            <CodeBlockCopyButton value={text} />
+            <CodeBlockCopyButton size="icon-lg" value={text} />
           </CodeBlockActions>
         </CodeBlockHeader>
         <CodeBlockContent wrap={wrap} lineNumbers>
