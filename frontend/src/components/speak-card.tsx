@@ -56,7 +56,7 @@ export function SpeakCard({
   return (
     <form onSubmit={handleSpeak} className="flex flex-col gap-4">
       <Field>
-        <InputGroup>
+        <InputGroup className="ring-2 ring-ring/30">
           <InputGroupTextarea
             id="speak-text"
             value={text}
