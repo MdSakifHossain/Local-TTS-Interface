@@ -17,6 +17,6 @@
   realtime (~0.086 s/word). Don't copy either number to other models.
 - **Practical text cap:** the 120 s `tts.timeoutMs` allows ~40k words by time
   (~10k s of audio) — time is not the binding constraint here; audio size is
-  (48 KB/s → ~460 MB WAV at the timeout ceiling). Fine for real use; if the
-  Phase C UI ever wants a warning, this model is effectively uncapped.
+  (48 KB/s → ~460 MB WAV at the timeout ceiling). Fine for real use; if the UI
+  ever wants a warning, this model is effectively uncapped.
 - One-shot load + synthesis observed ~1.2 s total (381-word run, cache-warm).

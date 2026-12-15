@@ -25,11 +25,11 @@
   chatterbox pipeline doesn't override the base `max_frames()` (512 frames;
   40 ms/frame → 20.48 s). Text longer than that is **silently truncated** —
   verified directly: 307 words → exactly 512 frames / 20.48 s of audio. This
-  is an engine-side cap, not a timeout or config issue. Phase C note: the UI
+  is an engine-side cap, not a timeout or config issue. UI note: the
   counter/warning must account for it (per-model, like Soprano's ~277-word
   cap). `-n` limits output length but cannot raise this.
 - **Output format: 24 kHz mono 16-bit PCM** (same as tiny-voca / LFM3).
-- **Speed (preliminary — deep per-model testing deferred to Phase C):**
+- **Speed (preliminary — deep per-model testing deferred to the post-Phase-D pass):**
   ~15 s fixed load per one-shot spawn + generation at roughly realtime
   (~0.25 s of audio per input word, text-dependent). Runs vary ±2× between
   identical texts (observed 28 s vs 67 s for the same 44-word text) — don't

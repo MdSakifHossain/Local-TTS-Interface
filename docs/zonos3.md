@@ -19,9 +19,9 @@ Default voice + `Gaspard_fr_M_1` → 201 + valid WAV. Error paths: 404 unknown
 model, 400 empty text / bad JSON / unknown voice. `/status` showed
 `{busy:true, queue:1}` mid-generation. `bun test`: 73 pass.
 
-## Open question (Phase C)
+## Open question
 
 Long text (1440 words) → 201, but only **33.5 s** of audio — far below the
 ~450 s expected at the observed ~3 words/s speech rate, so long input is
 likely **silently truncated** like chatterbox (512-frame cap). Not yet pinned
-down; verify during Phase C full per-model testing.
+down; verify in the post-Phase-D testing pass (`TODO.md`).
