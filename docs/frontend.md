@@ -30,17 +30,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the library and clear the latest record) buttons; delete asks for
   confirmation first (`ConfirmDialog`). The always-visible command preview
   (`command` prop from `App.tsx`) renders above the player card.
-- Status dot (`status-dot.tsx`): pinging live indicator for generation states —
-  there is no "model alive" state anymore (one-shot generations,
-  `docs/decisions.md` #3). API: `status` (`"generating"` = green + ping,
-  `"idle"` = amber static), optional `animate` (default `true`; disabled under
-  `motion-reduce`), `className` passthrough for positioning. Colors live in one
-  `STATUS_STYLES` map inside the component — never pass colors from call sites,
-  extend the map instead. Ping only while generating; idle is deliberately
-  static. `speak-card.tsx` renders it inline in the card title, driven by the
-  selected model's `/status` payload (`busy` → generating, else idle).
-- Speak card (`speak-card.tsx`): the whole speak flow in one card — the text
-  textarea and the model picker live in a single shadcn **`InputGroup`**
+- Speak composer (`speak-card.tsx`): the whole speak flow — **no card chrome**
+  (no `Card`/header/title; the card wrapper was removed as bulky), just the
+  form. The text textarea and the model picker live in a single shadcn
+  **`InputGroup`**
   (`ui/input-group.tsx`): `InputGroupTextarea` + a `block-end` addon holding
   the char count, the model **`NativeSelect`** (registry item
   `@shadcn/native-select`, `size="sm"`), the voice **`NativeSelect`** (hidden

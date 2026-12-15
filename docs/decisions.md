@@ -73,9 +73,9 @@ Retired by the rewrite above; kept here so the history is clear:
    30 — then capped + `…`); UI shows it as the audio player title, falling back
    to "Speech" for old records.
 4. CORS `*` on every response incl. OPTIONS preflight.
-5. Liveness indicator = `StatusDot` (`components/status-dot.tsx`):
-   status-derived colors only, no color props at call sites, `motion-reduce`
-   respected, `aria-label`/`title` included. Details in `docs/frontend.md`.
-   Adapted in C1 to the one-shot world: statuses are `generating` (green +
-   Tailwind `animate-ping`) / `idle` (amber static), rendered in the Speak card
-   from the selected model's `/status` — model cards are plain selectors now.
+5. ~~Liveness indicator = `StatusDot` (`components/status-dot.tsx`).~~
+   **Superseded:** the component and its speak-card usage were removed when the
+   speak card lost its chrome; busy/queue state is conveyed by the submit
+   button label ("Synthesizing…" / "Queued…") and the queue
+   `FieldDescription`. The selected model's `/status` payload is still polled
+   (see `docs/frontend.md`).
