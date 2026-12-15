@@ -52,7 +52,7 @@ import { useState } from "react"
 // Spinner shown while a new utterance is being synthesized.
 function AudioPlayerLoading() {
   return (
-    <Empty className="border py-12">
+    <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Spinner />
@@ -98,7 +98,7 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
     <aside className="flex h-full w-full items-center justify-center">
       {loading && <AudioPlayerLoading />}
       {!loading && !record && (
-        <Empty className="h-full w-full border-2 py-12">
+        <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Music />
