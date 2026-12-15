@@ -98,7 +98,7 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
     <aside className="flex h-full w-full items-center justify-center">
       {loading && <AudioPlayerLoading />}
       {!loading && !record && (
-        <Empty className="w-full max-w-2xl border-2 py-12">
+        <Empty className="h-full w-full border-2 py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Music />
