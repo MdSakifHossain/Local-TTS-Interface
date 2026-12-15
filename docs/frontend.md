@@ -39,12 +39,14 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   extend the map instead. Ping only while generating; idle is deliberately
   static. `speak-card.tsx` renders it inline in the card title, driven by the
   selected model's `/status` payload (`busy` → generating, else idle).
-- Model picker (`model-card.tsx` + `App.tsx`): model cards are **selectors** —
-  click or Enter/Space picks the model the Speak panel uses; the selected card
-  gets `ring-2 ring-primary` + `aria-pressed`. No start/stop buttons, no state
-  badge, no per-card dot (there is no process state). `App.tsx` defaults to the
-  first model and polls `getModelStatus(selected.id)` every 2 s for the
-  busy/queue indicator; a payload belonging to another model is ignored.
+- Model picker (`App.tsx` + `ui/native-select.tsx`): a single shadcn
+  **`NativeSelect`** (registry item `@shadcn/native-select`, installed into
+  `src/components/ui/`, wrapped in `Field` + `FieldLabel`) picks the model the
+  Speak panel uses — one compact control instead of a card per model. No
+  start/stop buttons, no state badge (there is no process state). `App.tsx`
+  defaults to the first model and polls `getModelStatus(selected.id)` every
+  2 s for the busy/queue indicator; a payload belonging to another model is
+  ignored.
 - Speak card (`speak-card.tsx`): the single generate action. Button label is
   "Generate" / "Synthesizing…" / "Queued…"; while the request sits behind
   another model's generation it shows "N generations ahead in the queue"

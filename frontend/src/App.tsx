@@ -2,10 +2,11 @@
 import { AudioPanel } from "@/components/audio-panel"
 import { buildPreviewCommand } from "@/components/command-block"
 import { LibrarySheet } from "@/components/library-sheet"
-import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { getHealth, getModelStatus, listAudio, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
 
@@ -135,16 +136,20 @@ export function App() {
       )}
 
       {models.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {models.map((model) => (
-            <ModelCard
-              key={model.id}
-              model={model}
-              selected={model.id === selected?.id}
-              onSelect={() => setSelectedId(model.id)}
-            />
-          ))}
-        </div>
+        <Field className="w-fit">
+          <FieldLabel htmlFor="model-select">Model</FieldLabel>
+          <NativeSelect
+            id="model-select"
+            value={selected?.id ?? ""}
+            onChange={(event) => setSelectedId(event.target.value)}
+          >
+            {models.map((model) => (
+              <NativeSelectOption key={model.id} value={model.id}>
+                {model.displayName ?? model.id}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
       )}
 
       {selected && (
