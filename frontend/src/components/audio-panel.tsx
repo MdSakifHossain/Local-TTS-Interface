@@ -17,17 +17,17 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import {
   VolumeControlMute,
@@ -95,11 +95,10 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
   }
 
   return (
-    <aside className="flex flex-col gap-6">
-      <h2 className="text-lg font-semibold">Output</h2>
+    <aside className="flex h-full w-full items-center justify-center">
       {loading && <AudioPlayerLoading />}
       {!loading && !record && (
-        <Empty className="border py-12">
+        <Empty className="w-full max-w-2xl border-2 py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Music />
@@ -112,7 +111,7 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
         </Empty>
       )}
       {!loading && record && (
-        <Card size="sm" className="max-w-2xl">
+        <Card size="sm" className="w-full max-w-xl">
           <CardContent>
             <AudioPlayer
               className="w-full flex-col items-stretch"
