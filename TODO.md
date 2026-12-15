@@ -21,24 +21,29 @@ fixtures — so the backend adjusts automatically once an entry is added.
 
 Each step: add ONE entry to `backend/config/models.json` by copying the
 existing entry for that model (same snapshot dir) and swapping the quant
-files — keep `voices` / `defaultVoice` / `args` / `lang` from it. Suggested
-displayName: `<Model> (<quant>)`, e.g. `Soprano-1.1-80M (Q8_0)`. Then run
+files — keep `voices` / `defaultVoice` / `args` / `lang` from it. Naming
+convention (user-set, applies to every entry): id = `<model>-<model_quant>-<mmproj_quant>`
+(quants as in the filenames, lowercased), displayName = `<Model>
+(<model_quant>, <mmproj_quant>)` — e.g. `soprano-q8_0-f16` /
+`Soprano-1.1-80M (Q8_0, F16)`. Both soprano entries already follow it. Then run
 `bun test` (dummy fixtures) and **one small live curl smoke test** (single
 speak → 201 + valid WAV). No deep per-model testing per step — a full testing
 pass over all variants happens after D5 (deliberately deferred).
 
-- [x] **D1 — Soprano Q8_0.** Entry `soprano-q8`: copy the `soprano` entry,
-      model `Soprano-1.1-80M-Q8_0.gguf`, mmproj unchanged
-      (`mmproj-Soprano-1.1-80M-F16.gguf`), keep `args: ["--temp", "0"]`.
-- [ ] **D2 — LFM3 BF16.** Entry `lfm3-bf16`: model `LFM3-Audio-2B-BF16.gguf`
+- [x] **D1 — Soprano Q8_0.** Entry `soprano-q8_0-f16` added (copied the
+      `soprano` entry, model `Soprano-1.1-80M-Q8_0.gguf`, mmproj unchanged
+      (`mmproj-Soprano-1.1-80M-F16.gguf`), kept `args: ["--temp", "0"]`);
+      F32 entry renamed to `soprano-f32-f16` per the naming convention.
+      Live smoke test passed.
+- [ ] **D2 — LFM3 BF16.** Entry `lfm3-bf16-bf16`: model `LFM3-Audio-2B-BF16.gguf`
       + `mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches the quant here),
       voices `male`/`female`, default `male`.
-- [ ] **D3 — LFM3 Q8_0.** Entry `lfm3-q8`: model `LFM3-Audio-2B-Q8_0.gguf`
+- [ ] **D3 — LFM3 Q8_0.** Entry `lfm3-q8_0-q8_0`: model `LFM3-Audio-2B-Q8_0.gguf`
       + `mmproj-LFM3-Audio-2B-Q8_0.gguf`, same voices.
-- [ ] **D4 — chatterbox BF16.** Entry `chatterbox-bf16`: model
+- [ ] **D4 — chatterbox BF16.** Entry `chatterbox-bf16-f16`: model
       `chatterbox-BF16.gguf` + the **same** `mmproj-chatterbox-F16.gguf` as
       the Q8_0 entry, keep `lang: "en"`.
-- [ ] **D5 — ZONOS3-Mini BF16.** Entry `zonos3-bf16`: model
+- [ ] **D5 — ZONOS3-Mini BF16.** Entry `zonos3-bf16-f32`: model
       `ZONOS3-Mini-BF16.gguf` + the **same** `mmproj-ZONOS3-Mini-F32.gguf` as
       the Q8_0 entry, copy the 27-voice list + default voice.
 

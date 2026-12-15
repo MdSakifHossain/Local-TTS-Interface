@@ -88,15 +88,15 @@
       "args": []
     },
     {
-      "id": "soprano",
-      "displayName": "Soprano-1.1-80M",
+      "id": "soprano-f32-f16",
+      "displayName": "Soprano-1.1-80M (F32, F16)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/Soprano-1.1-80M-F32.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/mmproj-Soprano-1.1-80M-F16.gguf",
       "args": ["--temp", "0"]
     },
     {
-      "id": "soprano-q8",
-      "displayName": "Soprano-1.1-80M (Q8_0)",
+      "id": "soprano-q8_0-f16",
+      "displayName": "Soprano-1.1-80M (Q8_0, F16)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/Soprano-1.1-80M-Q8_0.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/mmproj-Soprano-1.1-80M-F16.gguf",
       "args": ["--temp", "0"]
