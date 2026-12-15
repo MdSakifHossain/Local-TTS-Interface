@@ -19,7 +19,7 @@ First run creates `config/models.json` from `config/models.example.json`.
 ```json
 {
   "server": { "host": "127.0.0.1", "port": 3100 },
-  "llamaTtsPath": "~/Projects/Applications/llama.cpp/build/bin/llama-tts",
+  "llamaTtsPath": "~/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs", "audioDir": "audio",
   "tts": { "timeoutMs": 120000, "titleMaxChars": 30 },
   "process": { "shutdownGraceMs": 5000 },

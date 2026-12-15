@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ---------- Paths ----------
-LLAMA_TTS="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+LLAMA_TTS="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_NAME="ZONOS3-Mini"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2"
 MMPROJ_FILE="$MODEL_DIR/mmproj-$MODEL_NAME-F32.gguf"

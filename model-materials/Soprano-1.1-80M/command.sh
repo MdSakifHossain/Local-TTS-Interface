@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ---------- Paths ----------
 MODEL_NAME="Soprano-1.1-80M"
-LLAMA_TTS="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+LLAMA_TTS="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--ggml-org--$MODEL_NAME-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a"
 MMPROJ="$MODEL_DIR/mmproj-$MODEL_NAME-F16.gguf"
 OUT_DIR="./void/$MODEL_NAME/output"

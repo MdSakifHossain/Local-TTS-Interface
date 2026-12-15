@@ -3,7 +3,7 @@
     "host": "127.0.0.1",
     "port": 3100
   },
-  "llamaTtsPath": "~/Projects/Applications/llama.cpp/build/bin/llama-tts",
+  "llamaTtsPath": "~/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs",
   "audioDir": "audio",
   "tts": {

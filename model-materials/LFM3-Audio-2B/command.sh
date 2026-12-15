@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ---------- Paths ----------
-LLAMA_TTS="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+LLAMA_TTS="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_NAME="LFM3-Audio-2B"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--LiquidAI--$MODEL_NAME-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830"
 OUT_DIR="./void/$MODEL_NAME/output"

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ---------- Paths ----------
-LLAMA_TTS="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+LLAMA_TTS="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_NAME="Kokoro-82M"
 QUANT="F32"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666"

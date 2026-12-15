@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ---------- Paths ----------
 MODEL_NAME="tiny-voca"
-LLAMA_TTS="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+LLAMA_TTS="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--ggml-org--$MODEL_NAME-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969"
 MODEL_FILE="$MODEL_DIR/$MODEL_NAME-F32.gguf"
 MMPROJ="$MODEL_DIR/mmproj-$MODEL_NAME-F32.gguf"

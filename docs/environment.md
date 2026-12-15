@@ -1,8 +1,8 @@
 # Environment facts (machine-specific — verify if relevant)
 
-- llama.cpp build dir: `/home/sakif/Projects/Applications/llama.cpp/build/bin/`
+- llama.cpp build dir: `~/Applications/llama.cpp/build/bin/`
   (1.1.0-dev, build 12976). **CPU-only — never add `-ngl`.** Contains both:
-    - `llama-tts` — `/home/sakif/Projects/Applications/llama.cpp/build/bin/llama-tts`
+    - `llama-tts` — `~/Applications/llama.cpp/build/bin/llama-tts`
       — the one-shot TTS engine the backend uses (the only engine it spawns).
     - `llama-server` — present but **unused**: Phase A removed all
       llama-server machinery from the backend (`docs/decisions.md` #1).

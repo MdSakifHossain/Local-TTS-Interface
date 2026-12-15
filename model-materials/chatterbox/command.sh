@@ -2,7 +2,7 @@
 
 # Hardcoded configuration
 MODEL_NAME="chatterbox"
-TTS_BIN="$HOME/Projects/Applications/llama.cpp/build/bin/llama-tts"
+TTS_BIN="$HOME/Applications/llama.cpp/build/bin/llama-tts"
 MODEL_DIR="$HOME/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81"
 MM_PROJ="$MODEL_DIR/mmproj-chatterbox-F16.gguf"
 OUTPUT_DIR="./void/${MODEL_NAME}/output"
