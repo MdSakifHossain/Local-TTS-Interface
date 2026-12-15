@@ -168,41 +168,45 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
                 </p>
               )}
 
-              <div className="mt-6 grid grid-cols-3 gap-2">
-                {command && (
-                  <Popover>
-                    <PopoverTrigger
-                      render={<Button variant="outline" size="lg" />}
-                    >
-                      <Terminal data-icon="inline-start" />
-                      Command
-                    </PopoverTrigger>
-                    <PopoverContent
-                      side="top"
-                      align="end"
-                      className="w-[36rem] max-w-[calc(100vw-2rem)]"
-                    >
-                      <CommandBlock command={command} />
-                    </PopoverContent>
-                  </Popover>
-                )}
-                <Button
-                  variant="outline"
-                  size="lg"
-                  render={<a href={record.url} download={record.filename} />}
-                >
-                  <Download data-icon="inline-start" />
-                  Download
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="lg"
-                  disabled={deleting}
-                  onClick={() => setConfirmOpen(true)}
-                >
-                  <Trash2 data-icon="inline-start" />
-                  {deleting ? "Deleting…" : "Delete"}
-                </Button>
+              <div className="mt-6 flex justify-between gap-2">
+                <div className="grid w-full grid-cols-2 gap-2">
+                  {command && (
+                    <Popover>
+                      <PopoverTrigger
+                        render={<Button variant="outline" size="lg" />}
+                      >
+                        <Terminal data-icon="inline-start" />
+                        Command
+                      </PopoverTrigger>
+                      <PopoverContent
+                        side="top"
+                        align="end"
+                        className="w-[36rem] max-w-[calc(100vw-2rem)]"
+                      >
+                        <CommandBlock command={command} />
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    render={<a href={record.url} download={record.filename} />}
+                  >
+                    <Download data-icon="inline-start" />
+                    Download
+                  </Button>
+                </div>
+                <div className="flex justify-end">
+                  <Button
+                    variant="destructive"
+                    size="icon-lg"
+                    disabled={deleting}
+                    onClick={() => setConfirmOpen(true)}
+                  >
+                    <Trash2 data-icon="inline-start" />
+                    {/* {deleting ? "Deleting…" : "Delete"} */}
+                  </Button>
+                </div>
               </div>
             </AudioPlayer>
           </CardContent>
