@@ -20,7 +20,6 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { VoicePicker } from "@/components/voice-picker"
 import { speakModel } from "@/lib/api"
 import { AudioLines } from "lucide-react"
 import { useState } from "react"
@@ -92,6 +91,24 @@ export function SpeakCard({ models, model, onModelChange, status, text, onTextCh
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
+                {/* Models without a declared voice speak with their single
+                    built-in voice (llama-tts ignores --tts-voice) — nothing
+                    to pick, so hide the select. */}
+                {(model.voices?.length ?? 0) > 0 && (
+                  <NativeSelect
+                    id="voice-select"
+                    size="sm"
+                    value={voice}
+                    onChange={(event) => onVoiceChange(event.target.value)}
+                    aria-label="Voice"
+                  >
+                    {model.voices.map((v) => (
+                      <NativeSelectOption key={v} value={v}>
+                        {v}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                )}
                 <InputGroupButton
                   type="submit"
                   variant="default"
@@ -110,8 +127,6 @@ export function SpeakCard({ models, model, onModelChange, status, text, onTextCh
               </FieldDescription>
             )}
           </Field>
-
-          <VoicePicker model={model} voice={voice} onVoiceChange={onVoiceChange} />
 
           {error && (
             <Alert variant="destructive">
