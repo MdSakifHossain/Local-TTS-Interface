@@ -107,7 +107,7 @@ export function App() {
     <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-1 pt-4 pb-3">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src="/vite.svg" alt="" className="floating size-12" />
+          <img src="/vite.svg" alt="" className="size-12" />
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
