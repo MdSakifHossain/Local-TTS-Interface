@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { CommandBlock } from "@/components/command-block"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import {
   AudioPlayer,
@@ -15,14 +16,6 @@ import {
 } from "@/components/ui/audio-player"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockTitle,
-} from "@/components/ui/code-block"
 import {
   Empty,
   EmptyDescription,
@@ -49,22 +42,6 @@ import {
   VolumeX,
 } from "lucide-react"
 import { useState } from "react"
-
-// Pretty-print the flat command string the backend stores: binary on line 1,
-// one flag+value per line (2-space indent), `\` continuations — like a
-// readable shell trace. shortcut: a spoken-text token starting with "-"
-// gets its own line; display-only, never executed.
-function formatCommand(command) {
-  const lines = []
-  for (const token of command.trim().split(/\s+/)) {
-    if (token.startsWith("-") && lines.length > 0) lines.push(`  ${token}`)
-    else if (lines.length === 0) lines.push(token)
-    else lines[lines.length - 1] += ` ${token}`
-  }
-  return lines
-    .map((line, i) => (i < lines.length - 1 ? `${line} \\` : line))
-    .join("\n")
-}
 
 // Spinner shown while a new utterance is being synthesized.
 function AudioPlayerLoading() {
@@ -209,19 +186,7 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
           </CardContent>
         </Card>
       )}
-      {!loading && record?.command && (
-        <CodeBlock>
-          <CodeBlockHeader>
-            <CodeBlockTitle>Command</CodeBlockTitle>
-            <CodeBlockActions>
-              <CodeBlockCopyButton value={record.command} />
-            </CodeBlockActions>
-          </CodeBlockHeader>
-          <CodeBlockContent wrap>
-            {formatCommand(record.command)}
-          </CodeBlockContent>
-        </CodeBlock>
-      )}
+      {!loading && record?.command && <CommandBlock command={record.command} />}
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

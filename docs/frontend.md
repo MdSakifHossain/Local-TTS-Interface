@@ -49,6 +49,12 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   another model's generation it shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the backend
   queues it.
+- Command block (`command-block.tsx`): read-only view of the llama-tts
+  command that produced a record, styled like the shadcn code-block demo —
+  `command.sh` title + wrap-toggle/download/copy actions, numbered lines,
+  no syntax highlighting. Owns `formatCommand` (pretty-print) and the
+  download helper; `audio-panel.tsx` just renders `<CommandBlock
+  command={record.command} />`.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/
