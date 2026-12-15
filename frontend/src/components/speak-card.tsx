@@ -18,8 +18,7 @@ import { useState } from "react"
 
 // `status` is the selected model's `/status` payload ({ busy, queue }) —
 // the backend's view of the one-shot generation queue.
-export function SpeakCard({ model, status, onGenerated, onSpeakingChange }) {
-  const [text, setText] = useState("")
+export function SpeakCard({ model, status, text, onTextChange, onGenerated, onSpeakingChange }) {
   const [voice, setVoice] = useState(
     model.defaultVoice ?? model.voices?.[0] ?? ""
   )
@@ -73,7 +72,7 @@ export function SpeakCard({ model, status, onGenerated, onSpeakingChange }) {
               <Textarea
                 id="speak-text"
                 value={text}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => onTextChange(event.target.value)}
                 placeholder="Type something to speak…"
                 className="min-h-32"
               />

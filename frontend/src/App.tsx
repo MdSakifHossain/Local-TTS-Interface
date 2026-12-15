@@ -21,6 +21,8 @@ export function App() {
   const [audioItems, setAudioItems] = useState([])
   const [latestRecord, setLatestRecord] = useState(null)
   const [generating, setGenerating] = useState(false)
+  // Draft text per model id, so switching models doesn't wipe what was typed.
+  const [texts, setTexts] = useState({})
 
   const refreshAudio = useCallback(async () => {
     try {
@@ -126,6 +128,10 @@ export function App() {
           <SpeakCard
             key={selected.id}
             model={selected}
+            text={texts[selected.id] ?? ""}
+            onTextChange={(t) =>
+              setTexts((prev) => ({ ...prev, [selected.id]: t }))
+            }
             // Ignore a status payload that belongs to a previously selected model.
             status={status?.model === selected.id ? status : null}
             onGenerated={(record) => {
