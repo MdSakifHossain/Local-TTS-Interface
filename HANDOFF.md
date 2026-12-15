@@ -16,31 +16,29 @@ Rules:
 
 ## Current state
 
-**Phase D in progress.** D1 (Soprano Q8_0) done: entry `soprano-q8_0-f16`
-added (same snapshot dir as the F32 entry, model `Soprano-1.1-80M-Q8_0.gguf`,
-mmproj unchanged, `args: ["--temp", "0"]`); `bun test` green; live smoke test
-passed (speak → 201 + valid 16-bit mono 32 kHz WAV, record deleted
-afterwards). Note: Soprano has no voices in config (no `--voice` flag in its
-`command.sh`), so the entry has none either — that's correct, not an
-omission.
+**Phase D in progress.** D1 (Soprano Q8_0) and D2 (LFM3 BF16) done: entries
+`soprano-q8_0-f16` and `lfm3-bf16-bf16` added; `bun test` green; live smoke
+tests passed (speak → 201 + valid 16-bit mono WAV, records deleted
+afterwards). LFM3 BF16 uses `mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches
+the quant, unlike the Q4_K_M entry's Q4_0 mmproj).
 
 **Naming convention set by user (applies to every config entry — ALL entries
 now follow it):** id = `<model>-<model_quant>-<mmproj_quant>` (quants as in
 filenames, lowercased), displayName = `<Model> (<model_quant>,
 <mmproj_quant>)`. Full registry: `kokoro-f32-f16`, `tiny-voca-f32-f32`,
-`soprano-f32-f16`, `soprano-q8_0-f16`, `lfm3-q4_k_m-q4_0`,
-`chatterbox-q8_0-f16`, `zonos3-q8_0-f32`. D2–D5 ids in `TODO.md` follow the
+`soprano-f32-f16`, `soprano-q8_0-f16`, `lfm3-q4_k_m-q4_0`, `lfm3-bf16-bf16`,
+`chatterbox-q8_0-f16`, `zonos3-q8_0-f32`. D3–D5 ids in `TODO.md` follow the
 same scheme.
 
-D2–D5 remain, one per session (full specs in `TODO.md` Phase D). After D5:
+D3–D5 remain, one per session (full specs in `TODO.md` Phase D). After D5:
 full testing pass over every model/quant variant (user-scheduled).
 
 ## Next step
 
-**D2 — add the LFM3 BF16 entry** (id `lfm3-bf16-bf16`, displayName
-`LFM3-Audio-2B (BF16, BF16)` — see naming convention above) to
+**D3 — add the LFM3 Q8_0 entry** (id `lfm3-q8_0-q8_0`, displayName
+`LFM3-Audio-2B (Q8_0, Q8_0)` — see naming convention above) to
 `backend/config/models.json`: copy the existing `lfm3-q4_k_m-q4_0` entry
-(same snapshot dir), swap model to `LFM3-Audio-2B-BF16.gguf` **and** mmproj to
-`mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches the quant here, unlike the
-Q4_K_M entry's Q4_0 mmproj); keep voices `male`/`female`, default `male`.
-Then `bun test` + one small live curl smoke test.
+(same snapshot dir), swap model to `LFM3-Audio-2B-Q8_0.gguf` **and** mmproj to
+`mmproj-LFM3-Audio-2B-Q8_0.gguf` (mmproj matches the quant here); keep voices
+`male`/`female`, default `male`. Both files verified present in the snapshot
+dir. Then `bun test` + one small live curl smoke test.

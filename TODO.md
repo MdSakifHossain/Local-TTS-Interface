@@ -35,9 +35,11 @@ pass over all variants happens after D5 (deliberately deferred).
       (`mmproj-Soprano-1.1-80M-F16.gguf`), kept `args: ["--temp", "0"]`);
       F32 entry renamed to `soprano-f32-f16` per the naming convention.
       Live smoke test passed.
-- [ ] **D2 — LFM3 BF16.** Entry `lfm3-bf16-bf16`: model `LFM3-Audio-2B-BF16.gguf`
-      + `mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches the quant here),
-      voices `male`/`female`, default `male`.
+- [x] **D2 — LFM3 BF16.** Entry `lfm3-bf16-bf16` added (copied the
+      `lfm3-q4_k_m-q4_0` entry, model `LFM3-Audio-2B-BF16.gguf` +
+      `mmproj-LFM3-Audio-2B-BF16.gguf` — mmproj matches the quant, voices
+      `male`/`female`, default `male`). Live smoke test passed (speak → 201,
+      valid 16-bit mono 24 kHz WAV; record deleted afterwards).
 - [ ] **D3 — LFM3 Q8_0.** Entry `lfm3-q8_0-q8_0`: model `LFM3-Audio-2B-Q8_0.gguf`
       + `mmproj-LFM3-Audio-2B-Q8_0.gguf`, same voices.
 - [ ] **D4 — chatterbox BF16.** Entry `chatterbox-bf16-f16`: model
