@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription } from "@/components/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
@@ -56,14 +56,13 @@ export function SpeakCard({
   return (
     <form onSubmit={handleSpeak} className="flex flex-col gap-4">
       <Field>
-        <FieldLabel htmlFor="speak-text">Text</FieldLabel>
         <InputGroup>
           <InputGroupTextarea
             id="speak-text"
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
             placeholder="Type something to speak…"
-            className="min-h-32"
+            className="max-h-32 min-h-auto"
           />
           <InputGroupAddon align="block-end">
             <InputGroupText className="tabular-nums">
