@@ -91,6 +91,7 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
   return (
     <aside className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Output</h2>
+      {command && <CommandBlock command={command} />}
       {loading && <AudioPlayerLoading />}
       {!loading && !record && (
         <Empty className="border py-12">
@@ -186,7 +187,6 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
           </CardContent>
         </Card>
       )}
-      {command && <CommandBlock command={command} />}
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

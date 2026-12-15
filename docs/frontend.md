@@ -29,7 +29,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
   the library and clear the latest record) buttons; delete asks for
   confirmation first (`ConfirmDialog`). The always-visible command preview
-  (`command` prop from `App.tsx`) renders below the player card.
+  (`command` prop from `App.tsx`) renders above the player card.
 - Status dot (`status-dot.tsx`): pinging live indicator for generation states —
   there is no "model alive" state anymore (one-shot generations,
   `docs/decisions.md` #3). API: `status` (`"generating"` = green + ping,
@@ -53,8 +53,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `onVoiceChange` props) so the command preview can use it; App resets it to
   the model default whenever the selection changes.
 - Command block (`command-block.tsx`): **always visible** live preview of the
-  llama-tts command for the current selection, rendered inside the audio
-  panel's aside (below the player card). `App.tsx` builds it on every
+  llama-tts command for the current selection, rendered at the top of the
+  audio panel's aside, above the player card. `App.tsx` builds it on every
   keystroke/voice change via `buildPreviewCommand` (mirrors the backend's
   `buildLlamaTtsArgs`; output path shown as `<output.wav>`) and passes it as
   the `command` prop, using `modelPath`/`mmprojPath`/`lang`/`args` from the
