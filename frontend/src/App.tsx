@@ -6,6 +6,7 @@ import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { getHealth, getModelStatus, listAudio, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
+import { Badge } from "./components/ui/badge"
 
 // How often the selected model's busy/queue status is refreshed.
 const STATUS_POLL_MS = 2000
@@ -112,9 +113,7 @@ export function App() {
         <div className="flex items-center gap-2">
           <LibrarySheet items={audioItems} onItemsChange={refreshAudio} />
           {health ? (
-            <Badge variant="secondary">
-              API v{health.version}
-            </Badge>
+            <Badge variant="secondary">API v{health.version}</Badge>
           ) : (
             <Badge variant="outline">
               {backendError ? "offline" : "connecting…"}
