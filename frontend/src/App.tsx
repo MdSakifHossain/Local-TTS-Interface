@@ -115,7 +115,7 @@ export function App() {
           <LibrarySheet items={audioItems} onItemsChange={refreshAudio} />
           {health ? (
             <Badge variant="secondary">
-              API v{health.version} · up {Math.round(health.uptimeSeconds)}s
+              API v{health.version}
             </Badge>
           ) : (
             <Badge variant="outline">
