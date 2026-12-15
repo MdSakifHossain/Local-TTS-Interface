@@ -24,12 +24,16 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
-- Audio panel (`audio-panel.tsx`): the output player has a 2-column grid
-  with Download (anchor `download={record.filename}`) and Delete
+- Audio panel (`audio-panel.tsx`): the output player has a 3-column grid
+  with the **Command** popover button (shadcn `Popover`, added via
+  `bunx --bun shadcn@latest add popover`; opens the `CommandBlock` for the
+  current `command` prop, widened popover, `side="top" align="end"`),
+  Download (anchor `download={record.filename}`), and Delete
   (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
   the library and clear the latest record) buttons; delete asks for
-  confirmation first (`ConfirmDialog`). The always-visible command preview
-  (`command` prop from `App.tsx`) renders above the player card.
+  confirmation first (`ConfirmDialog`). The command preview
+  (`command` prop from `App.tsx`) lives inside that popover, not above
+  the player card.
 - Speak composer (`speak-card.tsx`): the whole speak flow — **no card chrome**
   (no `Card`/header/title; the card wrapper was removed as bulky), just the
   form. The text textarea and the model picker live in a single shadcn
@@ -52,9 +56,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the bottom of the viewport, chat-composer style:** the page is `h-svh`, the
   output area (`AudioPanel`) is the only scrollable `main` (`flex-1 min-h-0
   overflow-y-auto`), and the composer stays visible below it at all times.
-- Command block (`command-block.tsx`): **always visible** live preview of the
-  llama-tts command for the current selection, rendered at the top of the
-  audio panel's aside, above the player card. `App.tsx` builds it on every
+- Command block (`command-block.tsx`): live preview of the
+  llama-tts command for the current selection, shown inside the **Command**
+  popover button in the audio panel's output-player button row (only when a
+  `command` prop exists). `App.tsx` builds it on every
   keystroke/voice change via `buildPreviewCommand` (mirrors the backend's
   `buildLlamaTtsArgs`; output path shown as `<output.wav>`) and passes it as
   the `command` prop, using `modelPath`/`mmprojPath`/`lang`/`args` from the

@@ -17,6 +17,11 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -37,6 +42,7 @@ import {
   Play,
   SkipBack,
   SkipForward,
+  Terminal,
   Trash2,
   Volume1,
   VolumeX,
@@ -91,7 +97,6 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
   return (
     <aside className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Output</h2>
-      {command && <CommandBlock command={command} />}
       {loading && <AudioPlayerLoading />}
       {!loading && !record && (
         <Empty className="border py-12">
@@ -107,7 +112,7 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
         </Empty>
       )}
       {!loading && record && (
-        <Card size="sm">
+        <Card size="sm" className="max-w-2xl">
           <CardContent>
             <AudioPlayer
               className="w-full flex-col items-stretch"
@@ -164,7 +169,24 @@ export function AudioPanel({ record, model, loading, command, onDeleted }) {
                 </p>
               )}
 
-              <div className="mt-6 grid grid-cols-2 gap-2">
+              <div className="mt-6 grid grid-cols-3 gap-2">
+                {command && (
+                  <Popover>
+                    <PopoverTrigger
+                      render={<Button variant="outline" size="lg" />}
+                    >
+                      <Terminal data-icon="inline-start" />
+                      Command
+                    </PopoverTrigger>
+                    <PopoverContent
+                      side="top"
+                      align="end"
+                      className="w-[36rem] max-w-[calc(100vw-2rem)]"
+                    >
+                      <CommandBlock command={command} />
+                    </PopoverContent>
+                  </Popover>
+                )}
                 <Button
                   variant="outline"
                   size="lg"
