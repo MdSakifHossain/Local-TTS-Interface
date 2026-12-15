@@ -2,6 +2,7 @@
 import { DownloadIcon, TerminalIcon, WrapTextIcon } from "lucide-react"
 import { useState } from "react"
 
+import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import { Button } from "@/components/ui/button"
 import {
   CodeBlock,
@@ -9,6 +10,7 @@ import {
   CodeBlockContent,
   CodeBlockCopyButton,
   CodeBlockHeader,
+  CodeBlockLine,
   CodeBlockTitle,
 } from "@/components/ui/code-block"
 
@@ -39,10 +41,11 @@ function download(value, filename) {
 
 // Read-only view of the llama-tts command that produced an audio record,
 // styled like the shadcn code-block demo: title + wrap/download/copy
-// actions, numbered lines, no syntax highlighting.
+// actions, numbered, syntax-highlighted lines (bash).
 export function CommandBlock({ command }) {
   const [wrap, setWrap] = useState(false)
-  const lines = formatCommand(command)
+  const text = formatCommand(command)
+  const lines = useHighlightedCode(text, "bash")
 
   return (
     <CodeBlock>
@@ -66,15 +69,17 @@ export function CommandBlock({ command }) {
             variant="ghost"
             size="icon-xs"
             aria-label="Download"
-            onClick={() => download(lines, "command.sh")}
+            onClick={() => download(text, "command.sh")}
           >
             <DownloadIcon />
           </Button>
-          <CodeBlockCopyButton value={lines} />
+          <CodeBlockCopyButton value={text} />
         </CodeBlockActions>
       </CodeBlockHeader>
       <CodeBlockContent wrap={wrap} lineNumbers>
-        {lines}
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index}>{line}</CodeBlockLine>
+        ))}
       </CodeBlockContent>
     </CodeBlock>
   )

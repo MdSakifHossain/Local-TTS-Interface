@@ -51,8 +51,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   queues it.
 - Command block (`command-block.tsx`): read-only view of the llama-tts
   command that produced a record, styled like the shadcn code-block demo —
-  `command.sh` title + wrap-toggle/download/copy actions, numbered lines,
-  no syntax highlighting. Owns `formatCommand` (pretty-print) and the
+  `command.sh` title + wrap-toggle/download/copy actions, numbered,
+  bash-highlighted lines (`useHighlightedCode`). Owns `formatCommand`
+  (pretty-print) and the
   download helper; `audio-panel.tsx` just renders `<CommandBlock
   command={record.command} />`.
 - Audio library playback: one shared `useAudioPlayer` controller in
