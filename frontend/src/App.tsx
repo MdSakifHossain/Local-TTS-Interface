@@ -104,7 +104,7 @@ export function App() {
   }, [selectedModelId])
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-7xl flex-col gap-6 p-6">
+    <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 p-6">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/vite.svg" alt="" className="floating size-12" />
@@ -131,27 +131,10 @@ export function App() {
         </Alert>
       )}
 
-      {selected && (
-        <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
-          <SpeakCard
-            key={selected.id}
-            models={models}
-            model={selected}
-            onModelChange={setSelectedId}
-            text={text}
-            onTextChange={setText}
-            voice={voice}
-            onVoiceChange={setVoice}
-            // Ignore a status payload that belongs to a previously selected model.
-            status={status?.model === selected.id ? status : null}
-            onGenerated={(record) => {
-              refreshAudio()
-              setLatestRecord(record)
-              new Audio("/sfx/completion.wav").play().catch(() => {})
-            }}
-            onSpeakingChange={setGenerating}
-          />
-
+      {/* Scrollable output area; the speak composer stays pinned below it,
+          chat-style. */}
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {selected && (
           <AudioPanel
             record={latestRecord}
             loading={generating}
@@ -161,7 +144,28 @@ export function App() {
               setLatestRecord((r) => (r?.id === id ? null : r))
             }}
           />
-        </div>
+        )}
+      </main>
+
+      {selected && (
+        <SpeakCard
+          key={selected.id}
+          models={models}
+          model={selected}
+          onModelChange={setSelectedId}
+          text={text}
+          onTextChange={setText}
+          voice={voice}
+          onVoiceChange={setVoice}
+          // Ignore a status payload that belongs to a previously selected model.
+          status={status?.model === selected.id ? status : null}
+          onGenerated={(record) => {
+            refreshAudio()
+            setLatestRecord(record)
+            new Audio("/sfx/completion.wav").play().catch(() => {})
+          }}
+          onSpeakingChange={setGenerating}
+        />
       )}
     </div>
   )

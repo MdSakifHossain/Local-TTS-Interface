@@ -1,17 +1,8 @@
 // @ts-nocheck
 import { StatusDot } from "@/components/status-dot"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
@@ -26,7 +17,18 @@ import { useState } from "react"
 
 // `status` is the selected model's `/status` payload ({ busy, queue }) —
 // the backend's view of the one-shot generation queue.
-export function SpeakCard({ models, model, onModelChange, status, text, onTextChange, voice, onVoiceChange, onGenerated, onSpeakingChange }) {
+export function SpeakCard({
+  models,
+  model,
+  onModelChange,
+  status,
+  text,
+  onTextChange,
+  voice,
+  onVoiceChange,
+  onGenerated,
+  onSpeakingChange,
+}) {
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
 
@@ -116,7 +118,11 @@ export function SpeakCard({ models, model, onModelChange, status, text, onTextCh
                   disabled={speaking || !text.trim()}
                 >
                   <AudioLines data-icon="inline-start" />
-                  {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Generate"}
+                  {speaking
+                    ? queued
+                      ? "Queued…"
+                      : "Synthesizing…"
+                    : "Generate"}
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>

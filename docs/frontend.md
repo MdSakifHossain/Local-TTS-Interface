@@ -55,7 +55,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`status.queue - 1`). No 409 handling — speaking works any time, the
   backend queues it. The selected voice is **controlled by `App.tsx`**
   (`voice` / `onVoiceChange` props) so the command preview can use it; App
-  resets it to the model default whenever the selection changes.
+  resets it to the model default whenever the selection changes. **Pinned to
+  the bottom of the viewport, chat-composer style:** the page is `h-svh`, the
+  output area (`AudioPanel`) is the only scrollable `main` (`flex-1 min-h-0
+  overflow-y-auto`), and the composer stays visible below it at all times.
 - Command block (`command-block.tsx`): **always visible** live preview of the
   llama-tts command for the current selection, rendered at the top of the
   audio panel's aside, above the player card. `App.tsx` builds it on every
