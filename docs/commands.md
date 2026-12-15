@@ -9,6 +9,6 @@ cd backend && bun run start          # API on 127.0.0.1:3100
 
 pkill -f "bun src/inde[x].js"        # stop backend
 
-curl -X POST http://127.0.0.1:3100/api/models/kokoro/speak \
+curl -X POST http://127.0.0.1:3100/api/models/kokoro-f32-f16/speak \
      -H 'content-type: application/json' -d '{"text":"Hello","voice":"af_heart"}'
 ```

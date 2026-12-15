@@ -24,13 +24,13 @@ afterwards). Note: Soprano has no voices in config (no `--voice` flag in its
 `command.sh`), so the entry has none either — that's correct, not an
 omission.
 
-**Naming convention set by user (applies to every config entry):**
-id = `<model>-<model_quant>-<mmproj_quant>` (quants as in filenames,
-lowercased), displayName = `<Model> (<model_quant>, <mmproj_quant>)`. Both
-soprano entries follow it (`soprano-f32-f16`, `soprano-q8_0-f16`); D2–D5 ids
-in `TODO.md` updated accordingly. The five pre-existing single-quant entries
-(kokoro, tiny-voca, lfm3, chatterbox, zonos3) still use their old short ids —
-renaming them is an open question, not done.
+**Naming convention set by user (applies to every config entry — ALL entries
+now follow it):** id = `<model>-<model_quant>-<mmproj_quant>` (quants as in
+filenames, lowercased), displayName = `<Model> (<model_quant>,
+<mmproj_quant>)`. Full registry: `kokoro-f32-f16`, `tiny-voca-f32-f32`,
+`soprano-f32-f16`, `soprano-q8_0-f16`, `lfm3-q4_k_m-q4_0`,
+`chatterbox-q8_0-f16`, `zonos3-q8_0-f32`. D2–D5 ids in `TODO.md` follow the
+same scheme.
 
 D2–D5 remain, one per session (full specs in `TODO.md` Phase D). After D5:
 full testing pass over every model/quant variant (user-scheduled).
@@ -39,8 +39,8 @@ full testing pass over every model/quant variant (user-scheduled).
 
 **D2 — add the LFM3 BF16 entry** (id `lfm3-bf16-bf16`, displayName
 `LFM3-Audio-2B (BF16, BF16)` — see naming convention above) to
-`backend/config/models.json`: copy the existing `lfm3` entry (same snapshot
-dir), swap model to `LFM3-Audio-2B-BF16.gguf` **and** mmproj to
+`backend/config/models.json`: copy the existing `lfm3-q4_k_m-q4_0` entry
+(same snapshot dir), swap model to `LFM3-Audio-2B-BF16.gguf` **and** mmproj to
 `mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches the quant here, unlike the
 Q4_K_M entry's Q4_0 mmproj); keep voices `male`/`female`, default `male`.
 Then `bun test` + one small live curl smoke test.

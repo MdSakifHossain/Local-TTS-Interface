@@ -15,8 +15,8 @@
   },
   "models": [
     {
-      "id": "kokoro",
-      "displayName": "Kokoro-82M",
+      "id": "kokoro-f32-f16",
+      "displayName": "Kokoro-82M (F32, F16)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666/Kokoro-82M-F32.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666/mmproj-Kokoro-82M-F16.gguf",
       "defaultVoice": "af_heart",
@@ -79,8 +79,8 @@
       "args": []
     },
     {
-      "id": "tiny-voca",
-      "displayName": "tiny-voca",
+      "id": "tiny-voca-f32-f32",
+      "displayName": "tiny-voca (F32, F32)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--tiny-voca-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969/tiny-voca-F32.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--tiny-voca-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969/mmproj-tiny-voca-F32.gguf",
       "defaultVoice": "M2",
@@ -102,8 +102,8 @@
       "args": ["--temp", "0"]
     },
     {
-      "id": "lfm3",
-      "displayName": "LFM3-Audio-2B",
+      "id": "lfm3-q4_k_m-q4_0",
+      "displayName": "LFM3-Audio-2B (Q4_K_M, Q4_0)",
       "modelPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/LFM3-Audio-2B-Q4_K_M.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/mmproj-LFM3-Audio-2B-Q4_0.gguf",
       "defaultVoice": "male",
@@ -111,16 +111,16 @@
       "args": []
     },
     {
-      "id": "chatterbox",
-      "displayName": "chatterbox",
+      "id": "chatterbox-q8_0-f16",
+      "displayName": "chatterbox (Q8_0, F16)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-Q8_0.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
       "lang": "en",
       "args": []
     },
     {
-      "id": "zonos3",
-      "displayName": "ZONOS3-Mini",
+      "id": "zonos3-q8_0-f32",
+      "displayName": "ZONOS3-Mini (Q8_0, F32)",
       "modelPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
       "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
       "defaultVoice": "Savannah_en-American_F_1",

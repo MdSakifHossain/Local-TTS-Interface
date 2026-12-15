@@ -1,6 +1,6 @@
 # ZONOS3-Mini
 
-Onboarded in B6. Config: `backend/config/models.json` (id `zonos3`).
+Onboarded in B6. Config: `backend/config/models.json` (id `zonos3-q8_0-f32`).
 
 ## Config
 
