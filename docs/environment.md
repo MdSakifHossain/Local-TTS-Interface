@@ -15,14 +15,14 @@
   unlike Kokoro's F16). F32 is the only quant in the cache.
 - Soprano weights (B3): `~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/`
   → `Soprano-1.1-80M-F32.gguf` + `mmproj-Soprano-1.1-80M-F16.gguf` (Q8_0 model
-  quant also in the cache; F32 is what `models.json` uses).
+  quant also in the cache; both are wired into `models.json`).
 - LFM3-Audio-2B weights (B4): `~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/`
   → `LFM3-Audio-2B-Q4_K_M.gguf` (1.1 GB) + `mmproj-LFM3-Audio-2B-Q4_0.gguf`
   (0.2 GB) — note the Q4_K_M model pairs with the **Q4_0** mmproj. BF16 and
-  Q8_0 quants also in the cache (unused).
+  Q8_0 quants also in the cache (used by `lfm3-bf16-bf16` / `lfm3-q8_0-q8_0`).
 - chatterbox weights (B5): `~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/`
   → `chatterbox-Q8_0.gguf` (0.56 GB) + `mmproj-chatterbox-F16.gguf` (0.60 GB).
-  BF16 quant (1.0 GB) also in the cache (unused).
+  BF16 quant (1.0 GB) also in the cache (used by `chatterbox-bf16-f16`).
 - **Never touch ports 9931 / 46789** (user's own llama-router / Qwen server).
   Backend 3100. Models use **no ports** anymore (Phase A) — the old Kokoro
   9940 reservation is retired.

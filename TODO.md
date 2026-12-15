@@ -46,9 +46,11 @@ pass over all variants happens after D5 (deliberately deferred).
       `male`). Live smoke test passed (speak → 201, valid 16-bit mono
       24 kHz WAV; record deleted afterwards). Pulled into the D2 session
       at the user's request — all 3 LFM3 quants now wired in.
-- [ ] **D4 — chatterbox BF16.** Entry `chatterbox-bf16-f16`: model
-      `chatterbox-BF16.gguf` + the **same** `mmproj-chatterbox-F16.gguf` as
-      the Q8_0 entry, keep `lang: "en"`.
+- [x] **D4 — chatterbox BF16.** Entry `chatterbox-bf16-f16` added (copied
+      the `chatterbox-q8_0-f16` entry, model `chatterbox-BF16.gguf`, mmproj
+      unchanged (`mmproj-chatterbox-F16.gguf`), kept `lang: "en"`). Live
+      smoke test passed (speak → 201, valid 16-bit mono 24 kHz WAV; record
+      deleted afterwards).
 - [ ] **D5 — ZONOS3-Mini BF16.** Entry `zonos3-bf16-f32`: model
       `ZONOS3-Mini-BF16.gguf` + the **same** `mmproj-ZONOS3-Mini-F32.gguf` as
       the Q8_0 entry, copy the 27-voice list + default voice.

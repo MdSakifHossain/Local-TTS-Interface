@@ -57,15 +57,14 @@ model ids in backend/frontend code, so new entries work without code changes.
   or config issue); ~8× realtime, ~32 ms/word — see `docs/soprano.md`.
 - **LFM3 quant decided (B4):** Q4_K_M — model `LFM3-Audio-2B-Q4_K_M.gguf`
   paired with `mmproj-LFM3-Audio-2B-Q4_0.gguf` (the naming exception above:
-  Q4_K_M uses the Q4_0 mmproj). BF16 / Q8_0 also in the local cache;
-  scheduled as separate config entries `lfm3-bf16-bf16` / `lfm3-q8_0-q8_0` (`TODO.md`
+  Q4_K_M uses the Q4_0 mmproj). BF16 / Q8_0 also in the local cache; both
+  now exposed as `lfm3-bf16-bf16` / `lfm3-q8_0-q8_0` (`TODO.md`
   D2/D3 — each paired with its matching-quant mmproj). No special flags; 24 kHz output; ~0.03 s/word
   marginal, no hard cap found up to 625 words — see `docs/lfm3.md`.
 - **chatterbox quant decided (B5):** Q8_0 — model `chatterbox-Q8_0.gguf`
   (0.56 GB) + fixed `mmproj-chatterbox-F16.gguf` (0.60 GB), snapshot
-  `a5c19d4a…`. BF16 (1.0 GB) also in the local cache; scheduled as
-  separate config entry `chatterbox-bf16-f16` with the same F16 mmproj (`TODO.md`
-  D4). Only model passing `--tts-lang en` (config `lang`); fixed
+  `a5c19d4a…`. BF16 (1.0 GB) also in the local cache; now exposed as
+  `chatterbox-bf16-f16` with the same F16 mmproj (`TODO.md` D4). Only model passing `--tts-lang en` (config `lang`); fixed
   `default` voice (no flag — llama-tts auto-picks it). **Hard audio cap
   512 frames ≈ 20.5 s** (llama.cpp base `max_frames()`; longer text silently
   truncated — verified at 307 words). Unknown voice → llama-tts exit 1 → 502

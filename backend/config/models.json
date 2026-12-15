@@ -137,6 +137,14 @@
             "args": []
         },
         {
+            "id": "chatterbox-bf16-f16",
+            "displayName": "chatterbox (BF16, F16)",
+            "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-BF16.gguf",
+            "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
+            "lang": "en",
+            "args": []
+        },
+        {
             "id": "zonos3-q8_0-f32",
             "displayName": "ZONOS3-Mini (Q8_0, F32)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
