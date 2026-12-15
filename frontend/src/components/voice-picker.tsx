@@ -4,6 +4,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 export function VoicePicker({ model, voice, onVoiceChange }) {
   const voices = model.voices ?? []
+  // No declared voices: the model speaks with its single built-in voice and
+  // llama-tts ignores --tts-voice for it — nothing to pick.
+  if (voices.length === 0) return null
 
   return (
     <Field>
