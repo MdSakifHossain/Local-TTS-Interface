@@ -60,8 +60,8 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/health` | `{status, version, uptimeSeconds}` |
-| GET | `/api/models` | registry + voices |
+| GET | `/api/health` | `{status, version, uptimeSeconds, llamaTtsPath}` |
+| GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
 | POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 bad input; 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
@@ -83,8 +83,9 @@ least `tts.titleMaxChars` chars (config, default 30) are collected, then
 capped at that length with `…` when cut —
 shown as the audio player title in the UI. Older records without it display a
 static fallback. Records also carry `command`: the spawned `llama-tts` argv
-joined for display (same string as the server log line), shown in the UI
-under the audio player; `null` for records saved before this field existed.
+joined (same string as the server log line); kept for diagnostics — the UI
+shows a live preview built client-side instead; `null` for records saved
+before this field existed.
 
 ## Lifecycle
 

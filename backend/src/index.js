@@ -54,7 +54,7 @@ const ttsService = createTtsService({
 });
 
 const server = createServer({
-  routes: createRoutes({ registry, runner, ttsService, audioLibrary }),
+  routes: createRoutes({ registry, runner, ttsService, audioLibrary, config }),
   host: config.server.host,
   port: config.server.port,
   logger: createLogger("http"),

@@ -1,5 +1,4 @@
 // @ts-nocheck
-import { CommandBlock } from "@/components/command-block"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import {
   AudioPlayer,
@@ -186,7 +185,6 @@ export function AudioPanel({ record, model, loading, onDeleted }) {
           </CardContent>
         </Card>
       )}
-      {!loading && record?.command && <CommandBlock command={record.command} />}
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

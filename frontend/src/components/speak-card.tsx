@@ -18,10 +18,7 @@ import { useState } from "react"
 
 // `status` is the selected model's `/status` payload ({ busy, queue }) —
 // the backend's view of the one-shot generation queue.
-export function SpeakCard({ model, status, text, onTextChange, onGenerated, onSpeakingChange }) {
-  const [voice, setVoice] = useState(
-    model.defaultVoice ?? model.voices?.[0] ?? ""
-  )
+export function SpeakCard({ model, status, text, onTextChange, voice, onVoiceChange, onGenerated, onSpeakingChange }) {
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
 
@@ -77,7 +74,7 @@ export function SpeakCard({ model, status, text, onTextChange, onGenerated, onSp
                 className="min-h-32"
               />
             </Field>
-            <VoicePicker model={model} voice={voice} onVoiceChange={setVoice} />
+            <VoicePicker model={model} voice={voice} onVoiceChange={onVoiceChange} />
           </FieldGroup>
 
           {error && (

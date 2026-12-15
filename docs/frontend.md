@@ -48,16 +48,20 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   "Generate" / "Synthesizing…" / "Queued…"; while the request sits behind
   another model's generation it shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the backend
-  queues it.
-- Command block (`command-block.tsx`): read-only view of the llama-tts
-  command that produced a record, styled like the shadcn code-block demo —
-  `command.sh` title + wrap-toggle/download/copy actions, numbered,
-  bash-highlighted lines (`useHighlightedCode`). Always dark: wrapped in a
-  local `.dark` div, and the shiki highlighter uses synthwave-84 for both
-  token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
-  (pretty-print) and the
-  download helper; `audio-panel.tsx` just renders `<CommandBlock
-  command={record.command} />`.
+  queues it. The selected voice is **controlled by `App.tsx`** (`voice` /
+  `onVoiceChange` props) so the command preview can use it; App resets it to
+  the model default whenever the selection changes.
+- Command block (`command-block.tsx`): **always visible** live preview of the
+  llama-tts command for the current selection — `App.tsx` builds it on every
+  keystroke/voice change via `buildPreviewCommand` (mirrors the backend's
+  `buildLlamaTtsArgs`; output path shown as `<output.wav>`), using `modelPath`
+  /`mmprojPath`/`lang`/`args` from the model view and `llamaTtsPath` from
+  `/api/health`. Styled like the shadcn code-block demo — `command.sh` title +
+  wrap-toggle/download/copy actions, numbered, bash-highlighted lines
+  (`useHighlightedCode`). Always dark: wrapped in a local `.dark` div, and the
+  shiki highlighter uses synthwave-84 for both token vars (see
+  `src/lib/highlighter.tsx`). Owns `formatCommand` (pretty-print) and the
+  download helper.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

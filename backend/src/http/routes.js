@@ -37,17 +37,23 @@ async function parseJsonBody(req) {
 }
 
 /** Serializable view of a model. There is no process state anymore —
- * generations are one-shot (docs/decisions.md #1, #3). */
+ * generations are one-shot (docs/decisions.md #1, #3). The spawn-relevant
+ * fields (modelPath, mmprojPath, lang, args) are included so the UI can
+ * preview the exact llama-tts command before generating. */
 function modelView(model) {
   return {
     id: model.id,
     displayName: model.displayName,
     voices: model.voices,
     defaultVoice: model.defaultVoice,
+    modelPath: model.modelPath,
+    mmprojPath: model.mmprojPath ?? null,
+    lang: model.lang ?? null,
+    args: model.args ?? [],
   };
 }
 
-export function createRoutes({ registry, runner, ttsService, audioLibrary }) {
+export function createRoutes({ registry, runner, ttsService, audioLibrary, config }) {
   /** Resolve a :id param to a known model, or 404. */
   function requireModel(id) {
     const model = registry.list().find((m) => m.id === id);
@@ -62,6 +68,7 @@ export function createRoutes({ registry, runner, ttsService, audioLibrary }) {
           status: "ok",
           version: VERSION,
           uptimeSeconds: Math.round(process.uptime()),
+          llamaTtsPath: config?.llamaTtsPath ?? null,
         }),
     },
 

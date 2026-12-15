@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { AudioPanel } from "@/components/audio-panel"
+import { buildPreviewCommand, CommandBlock } from "@/components/command-block"
 import { LibrarySheet } from "@/components/library-sheet"
 import { ModelCard } from "@/components/model-card"
 import { SpeakCard } from "@/components/speak-card"
@@ -23,6 +24,9 @@ export function App() {
   const [generating, setGenerating] = useState(false)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
+  // Selected voice (controlled by App so the command preview can use it);
+  // reset to the model default whenever the selection changes.
+  const [voice, setVoice] = useState("")
 
   const refreshAudio = useCallback(async () => {
     try {
@@ -56,6 +60,26 @@ export function App() {
 
   // The picker drives the speak panel; the first model is selected by default.
   const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
+
+  // Voice follows the model default on selection (mirrors the old
+  // SpeakCard-internal state, which reset per model via its `key`).
+  const selectedModelIdForVoice = selected?.id
+  useEffect(() => {
+    if (!selected) return
+    setVoice(selected.defaultVoice ?? selected.voices?.[0] ?? "")
+  }, [selectedModelIdForVoice])
+
+  // Live preview of the llama-tts command for the current selection —
+  // same argv the backend would spawn, updated on every keystroke.
+  const previewCommand = selected
+    ? buildPreviewCommand({
+        llamaTtsPath: health?.llamaTtsPath,
+        model: selected,
+        text: text.trim(),
+        voice,
+        lang: selected.lang ?? undefined,
+      })
+    : null
 
   // Busy/queue indicator: poll the selected model's status. There is no
   // process state to watch anymore — generations are one-shot and queued
@@ -130,6 +154,8 @@ export function App() {
             model={selected}
             text={text}
             onTextChange={setText}
+            voice={voice}
+            onVoiceChange={setVoice}
             // Ignore a status payload that belongs to a previously selected model.
             status={status?.model === selected.id ? status : null}
             onGenerated={(record) => {
@@ -149,6 +175,10 @@ export function App() {
             }}
           />
         </div>
+      )}
+
+      {previewCommand && (
+        <CommandBlock command={previewCommand} />
       )}
     </div>
   )
