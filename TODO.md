@@ -27,7 +27,7 @@ displayName: `<Model> (<quant>)`, e.g. `Soprano-1.1-80M (Q8_0)`. Then run
 speak → 201 + valid WAV). No deep per-model testing per step — a full testing
 pass over all variants happens after D5 (deliberately deferred).
 
-- [ ] **D1 — Soprano Q8_0.** Entry `soprano-q8`: copy the `soprano` entry,
+- [x] **D1 — Soprano Q8_0.** Entry `soprano-q8`: copy the `soprano` entry,
       model `Soprano-1.1-80M-Q8_0.gguf`, mmproj unchanged
       (`mmproj-Soprano-1.1-80M-F16.gguf`), keep `args: ["--temp", "0"]`.
 - [ ] **D2 — LFM3 BF16.** Entry `lfm3-bf16`: model `LFM3-Audio-2B-BF16.gguf`

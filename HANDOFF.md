@@ -16,33 +16,22 @@ Rules:
 
 ## Current state
 
-**Phases A–C complete** (backend one-shot rewrite, all 6 models onboarded,
-frontend updated) — their checklists were removed from `TODO.md`; history is
-in git + `docs/`. Six models are live in `backend/config/models.json`, each
-with exactly one `modelPath` + one `mmprojPath`.
+**Phase D in progress.** D1 (Soprano Q8_0) done: entry `soprano-q8` added to
+`backend/config/models.json` (same snapshot dir as `soprano`, model
+`Soprano-1.1-80M-Q8_0.gguf`, mmproj unchanged, `args: ["--temp", "0"]`);
+`bun test` green; live smoke test passed (speak → 201 + valid 16-bit mono
+32 kHz WAV, record deleted afterwards). Note: Soprano has no voices in config
+(no `--voice` flag in its `command.sh`), so the entry has none either — that's
+correct, not an omission.
 
-**Quant audit done this session:** the local HF cache holds extra quants that
-the backend never exposed — Soprano Q8_0, LFM3 BF16 + Q8_0, chatterbox BF16,
-ZONOS3-Mini BF16 (confirmed against `model-materials/*/command.sh` and
-`~/.cache/huggingface/hub/`). Kokoro-82M and tiny-voca are single-quant — no
-work needed there. All required mmproj files are already in the cache.
-
-**Verified config-only (user's assumption confirmed):** no hardcoded model ids
-anywhere in `backend/src` or `frontend/src` (comments only); `config.js`
-accepts any number of entries with unique ids; the frontend renders
-`/api/models` dynamically; backend tests use fixtures, not the real
-`models.json`. Adding entries to `backend/config/models.json` is the whole
-job — models list, `/speak`, `/status`, and the frontend cards adjust
-automatically.
-
-Scheduled as **`TODO.md` Phase D (D1–D5)**: one new entry per session, each
-with a single small live curl smoke test (one speak → 201 + valid WAV). Full
-per-model testing of all variants is deliberately deferred until after D5.
+D2–D5 remain, one per session (full specs in `TODO.md` Phase D). After D5:
+full testing pass over every model/quant variant (user-scheduled).
 
 ## Next step
 
-**D1 — add the Soprano Q8_0 entry** (id `soprano-q8`) to
-`backend/config/models.json`: copy the existing `soprano` entry (same
-snapshot dir), swap the model file to `Soprano-1.1-80M-Q8_0.gguf`, keep the
-mmproj (`mmproj-Soprano-1.1-80M-F16.gguf`) and `args: ["--temp", "0"]`; then
-one small live smoke test. Full spec in `TODO.md` Phase D.
+**D2 — add the LFM3 BF16 entry** (id `lfm3-bf16`) to
+`backend/config/models.json`: copy the existing `lfm3` entry (same snapshot
+dir), swap model to `LFM3-Audio-2B-BF16.gguf` **and** mmproj to
+`mmproj-LFM3-Audio-2B-BF16.gguf` (mmproj matches the quant here, unlike the
+Q4_K_M entry's Q4_0 mmproj); keep voices `male`/`female`, default `male`.
+Then `bun test` + one small live curl smoke test.
