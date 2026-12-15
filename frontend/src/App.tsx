@@ -4,9 +4,6 @@ import { buildPreviewCommand } from "@/components/command-block"
 import { LibrarySheet } from "@/components/library-sheet"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { getHealth, getModelStatus, listAudio, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
 
@@ -135,28 +132,13 @@ export function App() {
         </Alert>
       )}
 
-      {models.length > 0 && (
-        <Field className="w-fit">
-          <FieldLabel htmlFor="model-select">Model</FieldLabel>
-          <NativeSelect
-            id="model-select"
-            value={selected?.id ?? ""}
-            onChange={(event) => setSelectedId(event.target.value)}
-          >
-            {models.map((model) => (
-              <NativeSelectOption key={model.id} value={model.id}>
-                {model.displayName ?? model.id}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
-      )}
-
       {selected && (
         <div className="grid flex-1 items-start gap-6 md:grid-cols-2">
           <SpeakCard
             key={selected.id}
+            models={models}
             model={selected}
+            onModelChange={setSelectedId}
             text={text}
             onTextChange={setText}
             voice={voice}

@@ -39,21 +39,22 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   extend the map instead. Ping only while generating; idle is deliberately
   static. `speak-card.tsx` renders it inline in the card title, driven by the
   selected model's `/status` payload (`busy` → generating, else idle).
-- Model picker (`App.tsx` + `ui/native-select.tsx`): a single shadcn
-  **`NativeSelect`** (registry item `@shadcn/native-select`, installed into
-  `src/components/ui/`, wrapped in `Field` + `FieldLabel`) picks the model the
-  Speak panel uses — one compact control instead of a card per model. No
-  start/stop buttons, no state badge (there is no process state). `App.tsx`
-  defaults to the first model and polls `getModelStatus(selected.id)` every
-  2 s for the busy/queue indicator; a payload belonging to another model is
-  ignored.
-- Speak card (`speak-card.tsx`): the single generate action. Button label is
-  "Generate" / "Synthesizing…" / "Queued…"; while the request sits behind
-  another model's generation it shows "N generations ahead in the queue"
-  (`status.queue - 1`). No 409 handling — speaking works any time, the backend
-  queues it. The selected voice is **controlled by `App.tsx`** (`voice` /
-  `onVoiceChange` props) so the command preview can use it; App resets it to
-  the model default whenever the selection changes.
+- Speak card (`speak-card.tsx`): the whole speak flow in one card — the text
+  textarea and the model picker live in a single shadcn **`InputGroup`**
+  (`ui/input-group.tsx`): `InputGroupTextarea` + a `block-end` addon holding
+  the char count, the model **`NativeSelect`** (registry item
+  `@shadcn/native-select`, `size="sm"`), and the submit `InputGroupButton`
+  (label "Generate" / "Synthesizing…" / "Queued…"). No separate model card
+  grid or picker row — one compact control instead. No start/stop buttons, no
+  state badge (there is no process state). `App.tsx` defaults to the first
+  model and polls `getModelStatus(selected.id)` every 2 s for the busy/queue
+  indicator; a payload belonging to another model is ignored. While the
+  request sits behind another model's generation a `FieldDescription` under
+  the InputGroup shows "N generations ahead in the queue"
+  (`status.queue - 1`). No 409 handling — speaking works any time, the
+  backend queues it. The selected voice is **controlled by `App.tsx`**
+  (`voice` / `onVoiceChange` props) so the command preview can use it; App
+  resets it to the model default whenever the selection changes.
 - Command block (`command-block.tsx`): **always visible** live preview of the
   llama-tts command for the current selection, rendered at the top of the
   audio panel's aside, above the player card. `App.tsx` builds it on every
