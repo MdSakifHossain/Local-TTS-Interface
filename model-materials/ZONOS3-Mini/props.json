@@ -49,7 +49,7 @@
     "total_slots": 4,
     "model_alias": "ggml-org/ZONOS3-Mini-GGUF",
     "model_ftype": "Q8_0",
-    "model_path": "/home/sakif/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
+    "model_path": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
     "modalities": { "vision": false, "video": false, "audio": true },
     "media_marker": "<__media_FVJSDJuPb5oKhU9SsHhCYopkJfV1iXQk__>",
     "endpoint_slots": true,
