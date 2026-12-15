@@ -16,14 +16,14 @@ Rules:
 
 ## Current state
 
-**Phase D in progress.** D1 (Soprano Q8_0), D2 (LFM3 BF16), D3 (LFM3 Q8_0 —
-pulled into the D2 session at the user's request) and D4 (chatterbox BF16)
-done: entries `soprano-q8_0-f16`, `lfm3-bf16-bf16`, `lfm3-q8_0-q8_0`,
-`chatterbox-bf16-f16` added; `bun test` green; live smoke tests passed
-(speak → 201 + valid 16-bit mono WAV, records deleted afterwards). All 3
-LFM3 quants are wired in (BF16/Q8_0 use mmproj matching their quant, unlike
-the Q4_K_M entry's Q4_0 mmproj). chatterbox BF16 keeps the same F16 mmproj
-as the Q8_0 entry.
+**Phase D complete.** D1–D5 done: entries `soprano-q8_0-f16`,
+`lfm3-bf16-bf16`, `lfm3-q8_0-q8_0`, `chatterbox-bf16-f16`,
+`zonos3-bf16-f32` added; `bun test` green; live smoke tests passed for every
+entry (speak → 201 + valid 16-bit mono WAV, records deleted afterwards).
+All 3 LFM3 quants are wired in (BF16/Q8_0 use mmproj matching their quant,
+unlike the Q4_K_M entry's Q4_0 mmproj). chatterbox BF16 keeps the same F16
+mmproj as the Q8_0 entry. zonos3 BF16 keeps the same F32 mmproj as the Q8_0
+entry.
 
 **Naming convention set by user (applies to every config entry — ALL entries
 now follow it):** id = `<model>-<model_quant>-<mmproj_quant>` (quants as in
@@ -33,15 +33,12 @@ filenames, lowercased), displayName = `<Model> (<model_quant>,
 `chatterbox-q8_0-f16`, `chatterbox-bf16-f16`, `zonos3-q8_0-f32`. The D5 id
 in `TODO.md` follows the same scheme.
 
-D5 remains (full spec in `TODO.md` Phase D). After D5: full testing pass
-over every model/quant variant (user-scheduled).
+After D5 (now done): full testing pass over every model/quant variant
+(user-scheduled — not before; then any other work).
 
 ## Next step
 
-**D5 — add the ZONOS3-Mini BF16 entry** (id `zonos3-bf16-f32`,
-displayName `ZONOS3-Mini (BF16, F32)` — see naming convention above) to
-`backend/config/models.json`: copy the existing `zonos3-q8_0-f32` entry
-(same snapshot dir), swap model to `ZONOS3-Mini-BF16.gguf`, keep the
-**same** `mmproj-ZONOS3-Mini-F32.gguf`, copy the 27-voice list + default
-voice (`Savannah_en-American_F_1`). Verify the model file is present in the
-cache first. Then `bun test` + one small live curl smoke test.
+None from the agent — wait for the user to schedule the full testing pass
+(see `TODO.md`). Note: the running backend picks up `models.json` changes
+only on restart/reload; the dev stack (`bun run dev`) was left running with
+the new entry loaded.

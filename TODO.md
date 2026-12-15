@@ -51,9 +51,11 @@ pass over all variants happens after D5 (deliberately deferred).
       unchanged (`mmproj-chatterbox-F16.gguf`), kept `lang: "en"`). Live
       smoke test passed (speak → 201, valid 16-bit mono 24 kHz WAV; record
       deleted afterwards).
-- [ ] **D5 — ZONOS3-Mini BF16.** Entry `zonos3-bf16-f32`: model
-      `ZONOS3-Mini-BF16.gguf` + the **same** `mmproj-ZONOS3-Mini-F32.gguf` as
-      the Q8_0 entry, copy the 27-voice list + default voice.
+- [x] **D5 — ZONOS3-Mini BF16.** Entry `zonos3-bf16-f32` added (copied the
+      `zonos3-q8_0-f32` entry, model `ZONOS3-Mini-BF16.gguf`, mmproj unchanged
+      (`mmproj-ZONOS3-Mini-F32.gguf`), kept the 27-voice list + default
+      `Savannah_en-American_F_1`). Live smoke test passed (speak → 201, valid
+      16-bit mono 44.1 kHz WAV; record deleted afterwards).
 
 After D5: full testing pass over every model/quant variant (user-scheduled —
 not before; then any other work).
