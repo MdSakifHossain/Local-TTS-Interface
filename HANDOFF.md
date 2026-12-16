@@ -14,14 +14,9 @@ Rules:
 
 ---
 
-**Current state (2026-12-13 session):** planning only — no code changed. The
-plan to evolve the UI into a chat interface is fully specced in `TODO.md`
-("Planned: evolve the UI into a chat interface") as a flat list of 14 small
-steps. All open questions were answered by the user this session:
-backend-persisted `text` on audio records, shadcn chat primitives installed
-via CLI, flat/alternating layout (option A), no per-bubble actions except a
-three-dot "Show command" menu → dialog with `CommandBlock` showing the stored
-`record.command` string (live preview removed), "Clear all" renamed to "Clear
-chat", no per-message download/delete.
+**Current state (2026-12-13 session):** Step 1 done — `library.js` `save()`
+now accepts and stores a `text` field on each record (defaults to `null`).
+All 95 tests pass. No callers pass `text` yet (that's step 2).
 
-**Next step:** TODO.md step 1 (backend: `library.js` `save()` accepts `text`).
+**Next step:** TODO.md step 2 (thread `text` through the speak path:
+`routes.js` → `tts/service.js` → library save).
