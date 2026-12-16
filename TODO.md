@@ -1,81 +1,72 @@
 # TODO.md
 
-> **One session per step.** When a step is done, tick its `[x]` and update
-> `HANDOFF.md` (current state + next step). Locked decisions live in
-> `docs/decisions.md` — do not re-litigate them. Per-model specs (model file,
-> mmproj, voice count, flags) are in `docs/model-backlog.md`; the exact proven
-> commands are in `model-materials/<model>/command.sh`.
+> **One session per step.** Steps are deliberately small — a step should fit
+> in a short session. When a step is done, tick its `[x]`, update
+> `HANDOFF.md`, and commit. Locked decisions live in `docs/decisions.md` — do
+> not re-litigate them. Per-model specs are in `docs/model-backlog.md`; proven
+> commands in `model-materials/<model>/command.sh`.
+>
+> **How to run:** the user says e.g. "start step 7" (or "continue" = next
+> unticked step). The agent reads `AGENTS.md`, `HANDOFF.md`, and this file,
+> then does exactly that step.
 
 ## Planned: evolve the UI into a chat interface
 
-**Goal:** the app becomes a long chat thread — you send text (with model/voice
-selected in the composer), the generated audio appears as the reply. The thread
-*is* the history; the library sheet goes away. Flat/alternating layout
-(option A): user bubble `align="end"`, audio reply bubble `align="start"`,
-stacked in order. No special actions on bubbles except a three-dot menu on
-replies with **Show command**. "Clear all" becomes **Clear chat**.
+**Goal:** the app becomes a long chat thread — you send text (model/voice
+selected in the composer), the generated audio appears as the reply. The
+thread *is* the history; the library sheet goes away. Flat/alternating layout:
+user bubble `align="end"`, audio reply bubble `align="start"`, oldest at top.
+No special actions on bubbles except a three-dot menu on replies with **Show
+command**. "Clear all" becomes **Clear chat**.
 
-**Settled this session (not yet in docs/decisions.md):**
+**Settled (not yet in docs/decisions.md):**
 
 - Persistence stays in the backend. The audio record gains a `text` field —
-  each record is a self-contained turn (your text + its audio reply). No new
-  message entity, no frontend-only storage. Old records without `text` render
-  as audio-only (backward compatible, no migration).
-- Chat primitives (`message`, `bubble`, `message-scroller`) are installed via
-  `bunx --bun shadcn@latest add` from `frontend/` — registry files are never
-  hand-edited (docs/frontend.md rule).
-- The command is a **stored string** (`record.command`, already saved by the
-  backend). The live keystroke-updated preview goes away. Per reply: three-dot
-  menu → "Show command" → `CommandBlock` rendered inside a dialog.
-- No per-bubble download/delete. Individual audio removal disappears; only
-  **Clear chat** remains (ConfirmDialog, calls `DELETE /api/audio`).
-- Backend queue/one-shot spawn/status polling are untouched.
+  each record is a self-contained turn. No new message entity, no
+  frontend-only storage. Old records without `text` render as audio-only.
+- Chat primitives installed via `bunx --bun shadcn@latest add` from
+  `frontend/`; registry files never hand-edited (docs/frontend.md rule).
+- The command is a **stored string** (`record.command`). The live
+  keystroke-updated preview goes away. Per reply: three-dot menu → "Show
+  command" → `CommandBlock` inside a dialog.
+- No per-bubble download/delete. Only **Clear chat** remains (ConfirmDialog,
+  `DELETE /api/audio`).
+- Backend queue/one-shot spawn/status polling untouched. API still lists
+  newest-first; the thread reverses for display.
 
-### Step 1 — backend: store `text` on audio records
+### Steps
 
-- [ ] `backend/src/audio/library.js`: `save()` accepts `text`, stores it on
-      the record (between `voice` and `title` is fine).
-- [ ] `backend/src/http/routes.js`: pass `text` from the speak body into
-      `ttsService.speak` → library save (thread it through
-      `backend/src/tts/service.js` if it constructs the save call).
-- [ ] Tests: `audio-library.test.js`, `routes.test.js`, `e2e.test.js` cover
-      the new field; `bun test` passes.
-- [ ] `backend/README.md`: document `text` on the record + speak endpoint.
-
-### Step 2 — frontend: install chat primitives
-
-- [ ] From `frontend/`: `bunx --bun shadcn@latest add message bubble
-      message-scroller` (pulls whatever they depend on, e.g. the scroller
-      hooks). Read the added files; fix any hardcoded import paths per the
-      shadcn skill workflow. Follow `rules/chat.md`: every row wrapped in
-      `MessageScrollerItem`, `MessageScrollerButton` inside the scroller, no
-      hand-rolled scroll/stick-to-bottom logic.
-
-### Step 3 — frontend: chat thread UI
-
-- [ ] New thread component: `GET /api/audio` (now oldest→newest for display —
-      backend lists newest-first; reverse for the thread) rendered as
-      alternating `Message` rows. User row = text + model/voice/time meta;
-      reply row = compact audio player inside a `Bubble`.
-- [ ] One shared `useAudioPlayer` controller (pattern from the old
-      `library-sheet.tsx`) so only one clip plays at a time.
-- [ ] Pending state: while generating, a "Synthesizing…" placeholder reply
-      bubble at the bottom (no streaming — reply pops in on completion).
-- [ ] Remove `AudioPanel` latest-record card and `LibrarySheet`; keep
-      `speak-card.tsx` composer (drop command-preview props/wiring from
-      `App.tsx`).
-- [ ] Per-reply three-dot menu (DropdownMenu) → "Show command" → dialog with
-      `CommandBlock` showing `record.command`.
-- [ ] "Clear chat" button (header) → `ConfirmDialog` → `clearAudio()` →
-      refresh thread.
-- [ ] Keep: busy/queue polling + indicator, readiness `alert()` flows,
-      backend-unreachable Alert.
-
-### Step 4 — docs, smoke test, commit
-
-- [ ] Live curl smoke test (happy + error paths) for speak-with-text and
-      clear.
-- [ ] Update `docs/frontend.md` (thread replaces panel/sheet, command dialog,
-      clear chat), `docs/decisions.md` (chat-history decision, option A
-      layout, stored-command-string decision), `HANDOFF.md`, `TODO.md`.
-- [ ] `bun test` passes; commit.
+- [ ] **Step 1** — Backend: `library.js` `save()` accepts `text` and stores
+  it on the record. (`backend/src/audio/library.js`)
+- [ ] **Step 2** — Backend: thread `text` through the speak path —
+  `routes.js` → `tts/service.js` → library save.
+- [ ] **Step 3** — Backend: tests for the `text` field
+  (`audio-library.test.js`, `routes.test.js`, `e2e.test.js`); `bun test`
+  passes.
+- [ ] **Step 4** — Backend: document `text` on the record + speak endpoint in
+  `backend/README.md`.
+- [ ] **Step 5** — Frontend: install chat primitives from `frontend/`:
+  `bunx --bun shadcn@latest add message bubble message-scroller`.
+- [ ] **Step 6** — Frontend: review the added registry files, fix any
+  hardcoded import paths (shadcn skill workflow).
+- [ ] **Step 7** — Frontend: chat thread component — fetch `GET /api/audio`,
+  reverse to oldest-first, render alternating `Message` rows (user text +
+  model/voice/time meta; reply row still placeholder). Follow
+  `rules/chat.md`: `MessageScrollerItem` per row, `MessageScrollerButton`.
+- [ ] **Step 8** — Frontend: reply bubble holds a compact audio player; one
+  shared `useAudioPlayer` controller (pattern from old `library-sheet.tsx`)
+  so only one clip plays at a time.
+- [ ] **Step 9** — Frontend: pending "Synthesizing…" placeholder reply bubble
+  while generating (no streaming — reply pops in on completion).
+- [ ] **Step 10** — Frontend: wire the thread into `App.tsx`; remove
+  `AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
+  busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.
+- [ ] **Step 11** — Frontend: three-dot menu (DropdownMenu) on each reply →
+  "Show command" → dialog rendering `CommandBlock` with `record.command`.
+- [ ] **Step 12** — Frontend: "Clear chat" button (header) → `ConfirmDialog`
+  → `clearAudio()` → refresh thread.
+- [ ] **Step 13** — Smoke test: live curl for speak-with-text and clear
+  (happy + error paths).
+- [ ] **Step 14** — Docs: update `docs/frontend.md` and `docs/decisions.md`
+  (chat-history decision, option A layout, stored-command-string decision);
+  update `HANDOFF.md`/`TODO.md`; commit.
