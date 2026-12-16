@@ -62,6 +62,8 @@ describe("end-to-end: speak -> serve audio (one-shot llama-tts)", () => {
     expect(speakRes.status).toBe(201);
     const record = await speakRes.json();
     expect(record.title).toBe("hello from the test");
+    expect(record.text).toBe("hello from the test");
+    expect(audioLibrary.get(record.id).text).toBe("hello from the test");
 
     const fileRes = await fetch(`${base}${record.url}`);
     expect(fileRes.status).toBe(200);

@@ -14,11 +14,11 @@ Rules:
 
 ---
 
-**Current state (2026-12-13 session):** Step 2 done — `tts/service.js`
-`speak()` now passes `text` through to `audioLibrary.save()`, so every new
-record carries the spoken text (`text` field, defaults `null` for old
-records). `routes.js` already forwarded `text` to the service; no changes
-needed there. All 95 tests pass. Live smoke test deferred to step 13.
+**Current state (2026-12-17 session):** Step 3 done — `text` field covered by
+tests: `audio-library.test.js` (optional text, default null, survives
+restart), `routes.test.js` (speak response + stored record + listing carry
+`text`; fake service now passes it through), `e2e.test.js` (real pipeline
+record carries `text`). 96 tests pass.
 
-**Next step:** TODO.md step 3 (tests for the `text` field:
-`audio-library.test.js`, `routes.test.js`, `e2e.test.js`).
+**Next step:** TODO.md step 4 (document `text` on the record + speak endpoint
+in `backend/README.md`).

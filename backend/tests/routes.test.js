@@ -34,7 +34,11 @@ function startServer({ current = null, pending = 0, config = null, modelList = m
 
   const fakeTtsService = ttsService ?? {
     speak: async (model, opts) => {
-      return audioLibrary.save({ modelId: model.id, bytes: new TextEncoder().encode("RIFFtest") });
+      return audioLibrary.save({
+        modelId: model.id,
+        bytes: new TextEncoder().encode("RIFFtest"),
+        text: opts.text ?? null,
+      });
     },
   };
 
@@ -115,7 +119,7 @@ describe("HTTP API: model status (one-shot queue)", () => {
 
 describe("HTTP API: speak and audio", () => {
   test("POST /api/models/:id/speak stores audio and returns 201 with url", async () => {
-    const { base } = startServer();
+    const { base, audioLibrary } = startServer();
     const res = await fetch(`${base}/api/models/kokoro/speak`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -125,6 +129,12 @@ describe("HTTP API: speak and audio", () => {
     const record = await res.json();
     expect(record.modelId).toBe("kokoro");
     expect(record.url).toMatch(/^\/api\/audio\//);
+    expect(record.text).toBe("hello world");
+
+    // The text lands on the stored record and shows up in listings.
+    expect(audioLibrary.get(record.id).text).toBe("hello world");
+    const list = await (await fetch(`${base}/api/audio`)).json();
+    expect(list.audio.find((r) => r.id === record.id).text).toBe("hello world");
 
     // The stored file is retrievable.
     const fileRes = await fetch(`${base}${record.url}`);

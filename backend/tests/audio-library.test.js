@@ -34,6 +34,18 @@ describe("audio library", () => {
     expect(withoutTitle.title).toBeNull();
   });
 
+  test("save stores an optional text field", () => {
+    const lib = createAudioLibrary({ dir: tempDir() });
+    const withText = lib.save({
+      modelId: "m",
+      bytes: new Uint8Array([1]),
+      text: "hello world",
+    });
+    const withoutText = lib.save({ modelId: "m", bytes: new Uint8Array([2]) });
+    expect(withText.text).toBe("hello world");
+    expect(withoutText.text).toBeNull();
+  });
+
   test("list returns records newest first", async () => {
     const lib = createAudioLibrary({ dir: tempDir() });
     const a = lib.save({ modelId: "m", bytes: new Uint8Array([1]) });
@@ -62,10 +74,11 @@ describe("audio library", () => {
   test("records survive a restart (index.json persisted)", () => {
     const dir = tempDir();
     const first = createAudioLibrary({ dir });
-    const record = first.save({ modelId: "m", bytes: new Uint8Array([7]) });
+    const record = first.save({ modelId: "m", bytes: new Uint8Array([7]), text: "persisted text" });
 
     const second = createAudioLibrary({ dir });
     expect(second.get(record.id).id).toBe(record.id);
+    expect(second.get(record.id).text).toBe("persisted text");
     expect(second.list()).toHaveLength(1);
   });
 
