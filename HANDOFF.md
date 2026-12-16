@@ -14,11 +14,10 @@ Rules:
 
 ---
 
-**Current state (2026-12-17 session):** Step 3 done — `text` field covered by
-tests: `audio-library.test.js` (optional text, default null, survives
-restart), `routes.test.js` (speak response + stored record + listing carry
-`text`; fake service now passes it through), `e2e.test.js` (real pipeline
-record carries `text`). 96 tests pass.
+**Current state:** Step 4 done — `backend/README.md` documents the `text`
+field on audio records (speak endpoint row + record description paragraph).
+Also fixed stale test counts (88 → 96, matching step 3's new tests).
 
-**Next step:** TODO.md step 4 (document `text` on the record + speak endpoint
-in `backend/README.md`).
+**Next step:** TODO.md step 5 (install shadcn chat primitives in `frontend/`:
+`bunx --bun shadcn@latest add message bubble message-scroller`). Use the
+shadcn skill; never hand-edit registry files.

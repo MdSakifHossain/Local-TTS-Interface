@@ -43,7 +43,7 @@ command**. "Clear all" becomes **Clear chat**.
 - [x] **Step 3** — Backend: tests for the `text` field
   (`audio-library.test.js`, `routes.test.js`, `e2e.test.js`); `bun test`
   passes.
-- [ ] **Step 4** — Backend: document `text` on the record + speak endpoint in
+- [x] **Step 4** — Backend: document `text` on the record + speak endpoint in
   `backend/README.md`.
 - [ ] **Step 5** — Frontend: install chat primitives from `frontend/`:
   `bunx --bun shadcn@latest add message bubble message-scroller`.

@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 88 tests; no real model needed
+bun test             # 96 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -70,7 +70,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
-| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
+| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
 | GET | `/api/audio` | library, newest first |
 | GET | `/api/audio/:id` | stream the WAV |
 | DELETE | `/api/audio/:id` | remove record + file |
@@ -100,10 +100,13 @@ non-empty lines of the spoken text joined (trimmed, space-separated) until at
 least `tts.titleMaxChars` chars (config, default 30) are collected, then
 capped at that length with `…` when cut —
 shown as the audio player title in the UI. Older records without it display a
-static fallback. Records also carry `command`: the spawned `llama-tts` argv
-joined (same string as the server log line); kept for diagnostics — the UI
-shows a live preview built client-side instead; `null` for records saved
-before this field existed.
+static fallback. Records also carry `text`: the full spoken text as sent to
+`speak`, so each record is a self-contained turn for the chat interface (the
+thread renders the stored text as the user bubble); `null` for records saved
+before this field existed. Records also carry `command`: the spawned
+`llama-tts` argv joined (same string as the server log line); kept for
+diagnostics — the UI shows a live preview built client-side instead; `null`
+for records saved before this field existed.
 
 ## Lifecycle
 
@@ -122,7 +125,7 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 88 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 96 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,
