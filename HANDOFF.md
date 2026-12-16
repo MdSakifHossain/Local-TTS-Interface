@@ -16,18 +16,26 @@ Rules:
 
 ## Current state
 
-Readiness-checks **Steps 1 + 2 (backend) are done** — Step 1: availability
-module + per-model `available`/`missing`/`downloadCommand` in `/api/models`,
-`llamaTts: {path, exists}` in `/api/health`, startup warning. Step 2:
-`speak` pre-flight — `createTtsService` now takes an optional `config`; when
-present, `speak` checks the binary + model files before spawning and throws a
-descriptive **503** (missing paths + `downloadCommand` + config-path hint)
-instead of an opaque 502. Voice validation still runs first (400). No-config
-callers skip the pre-flight (tests rely on this). 95 tests pass; live curl
-smoke verified both the 503 and the happy path. Next step:
-**Step 3 — frontend `alert()`** (see `TODO.md`; decisions in
-`docs/decisions.md` "Readiness checks" — don't re-litigate).
+Readiness-checks **Steps 1–3 are done.** Step 1 (backend): availability module
++ per-model `available`/`missing`/`downloadCommand` in `/api/models`,
+`llamaTts: {path, exists}` in `/api/health`, startup warning. Step 2 (backend):
+`speak` pre-flight — `createTtsService` takes an optional `config`; when present
+it checks the binary + model files before spawning and throws a descriptive
+**503** (missing paths + `downloadCommand` + config-path hint) instead of an
+opaque 502; voice validation still runs first (400); no-config callers skip the
+pre-flight. Step 3 (frontend): native `alert()`-only readiness feedback — two
+helpers in `App.tsx` (`alertMissingBinary`, `alertMissingModel`); model-missing
+alert fires on selection when `available === false`; on a speak **503**
+`SpeakCard` calls the new `onUnavailable(err)` prop and `App.handleUnavailable`
+re-fetches health + models then shows the matching alert (binary → model → raw
+`err.message` fallback). Non-503 errors keep the inline `Alert`; the
+backend-unreachable `Alert` is untouched. `docs/frontend.md` updated. Frontend
+`bun run build` and backend `bun test` (95) pass; live curl confirmed the API
+shapes the alerts consume.
 
-One tiny unknown, confirm with the user at Step 3 (don't block earlier steps):
-the exact page URL the binary-missing `alert()` should point to (default guess:
-llama.cpp build docs).
+**One open item for the user (non-blocking):** the binary-missing alert points
+at `https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md` (default
+guess for "the llama.cpp build page"). If that's not the intended URL, swap
+`LLAMA_CPP_BUILD_URL` in `frontend/src/App.tsx`.
+
+Nothing else scheduled — `TODO.md` has no pending steps.

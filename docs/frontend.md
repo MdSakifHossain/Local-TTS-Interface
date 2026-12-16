@@ -3,6 +3,20 @@
 Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 `main.tsx`, `components/theme-provider.tsx`, future project files):
 
+- **Readiness feedback is the browser's native `alert()` — no toast system**
+  (settled in `docs/decisions.md` "Readiness checks" #1–#3). Two alerts live
+  in `App.tsx`: `alertMissingBinary()` (points at the llama.cpp build docs,
+  `LLAMA_CPP_BUILD_URL`) and `alertMissingModel(model)` (names the model, lists
+  each missing `model`/`mmproj` path from `model.missing`, shows the
+  copy/pasteable `model.downloadCommand` when present, and hints to check the
+  paths in `backend/config/models.json`). The model-missing alert fires when a
+  model is **selected** and its `available` is `false` (from `/api/models`).
+  On a speak **503**, `SpeakCard` calls the `onUnavailable(err)` prop instead of
+  showing its inline error `Alert`; `App.handleUnavailable` re-fetches health +
+  models, then shows the binary-missing alert if `llamaTts.exists` is `false`,
+  else the model-missing alert for the selected model, else falls back to the
+  raw backend `err.message`. Non-503 speak errors keep the inline `Alert`. The
+  backend-unreachable `Alert` in `App.tsx` is unrelated and unchanged.
 - `.ts/.tsx` extensions but **pure JS/JSX code — no TS syntax** (no
   `interface`, `type`, annotations, generics, `as`), starting with
   `// @ts-nocheck` on line 1.

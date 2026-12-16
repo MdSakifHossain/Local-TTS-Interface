@@ -11,6 +11,31 @@ import { Badge } from "./components/ui/badge"
 // How often the selected model's busy/queue status is refreshed.
 const STATUS_POLL_MS = 2000
 
+// Where the user can build the llama-tts binary. Readiness feedback is the
+// browser's native alert() and nothing fancier (docs/decisions.md
+// "Readiness checks" #1–#3).
+const LLAMA_CPP_BUILD_URL =
+  "https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
+
+function alertMissingBinary() {
+  window.alert(
+    `llama-tts binary not found.\n\nBuild llama.cpp so the binary exists at the configured path:\n${LLAMA_CPP_BUILD_URL}`
+  )
+}
+
+function alertMissingModel(model) {
+  const name = model.displayName ?? model.id
+  const paths = (model.missing ?? [])
+    .map((m) => `  ${m.kind} file: ${m.path}`)
+    .join("\n")
+  let message = `Model "${name}" is not available — not found at the configured path:\n${paths}\n\n`
+  if (model.downloadCommand) {
+    message += `Download it with:\n  ${model.downloadCommand}\n\n`
+  }
+  message += "If the files live elsewhere, check the model paths in backend/config/models.json."
+  window.alert(message)
+}
+
 export function App() {
   const [health, setHealth] = useState(null)
   const [models, setModels] = useState([])
@@ -60,6 +85,14 @@ export function App() {
   // The picker drives the speak panel; the first model is selected by default.
   const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
 
+  // Model-missing alert fires when a model is selected (availability comes
+  // from /api/models, re-checked server-side on every request).
+  const selectedModelIdForAvailability = selected?.id
+  useEffect(() => {
+    if (selected && selected.available === false) alertMissingModel(selected)
+    // Once per selection change; `selected` is read fresh from the render.
+  }, [selectedModelIdForAvailability])
+
   // Voice follows the model default on selection (mirrors the old
   // SpeakCard-internal state, which reset per model via its `key`).
   const selectedModelIdForVoice = selected?.id
@@ -102,6 +135,32 @@ export function App() {
       clearInterval(timer)
     }
   }, [selectedModelId])
+
+  // Speak failed with a readiness 503: re-check availability with fresh
+  // data and show the matching native alert (docs/decisions.md "Readiness
+  // checks" #1–#3). Falls back to the backend's descriptive message.
+  const handleUnavailable = useCallback(
+    async (err) => {
+      try {
+        const [h, m] = await Promise.all([getHealth(), listModels()])
+        setHealth(h)
+        setModels(m)
+        if (h?.llamaTts && h.llamaTts.exists === false) {
+          alertMissingBinary()
+          return
+        }
+        const model = m.find((x) => x.id === selected?.id) ?? selected
+        if (model && model.available === false) {
+          alertMissingModel(model)
+          return
+        }
+      } catch {
+        // Fresh check failed — fall through to the raw backend message.
+      }
+      window.alert(err.message)
+    },
+    [selected]
+  )
 
   return (
     <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-1 pt-4 pb-3">
@@ -163,6 +222,7 @@ export function App() {
             new Audio("/sfx/completion.wav").play().catch(() => {})
           }}
           onSpeakingChange={setGenerating}
+          onUnavailable={handleUnavailable}
         />
       )}
     </div>

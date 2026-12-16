@@ -9,16 +9,18 @@
 Nothing scheduled. Phases A–D (backend rewrite, model onboarding, frontend,
 quant variants) are complete; history lives in git and `docs/`.
 
-## Readiness checks — "is everything actually installed?" (Steps 1–2 done)
+## Readiness checks — "is everything actually installed?" (Steps 1–3 done)
 
 Goal: when the `llama-tts` binary or a model file is missing, the app tells
 the user via the browser's `alert()` what's wrong and how to fix it. Decisions
 are settled in `docs/decisions.md` ("Readiness checks") — don't re-litigate.
 
-**Remaining tiny unknown (confirm at Step 3, don't block on it):** the exact
-page URL the binary-missing alert should point to (default guess: the llama.cpp
-build docs). Also note the download command's quant must match the configured
-model file's quant — the app does not verify that.
+**Open item (needs user confirmation, non-blocking):** the binary-missing
+alert points at `https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md`
+(the default guess for "the llama.cpp build page"). Confirm that's the intended
+URL, or swap `LLAMA_CPP_BUILD_URL` in `frontend/src/App.tsx`. Also note the
+download command's quant must match the configured model file's quant — the
+app does not verify that.
 
 ### Steps (atomic — one per session)
 
@@ -36,9 +38,13 @@ model file's quant — the app does not verify that.
   config-path hint) before spawning. Voice validation still runs first
   (400). Wired in `index.js`; no-config callers skip the pre-flight.
   Tests + live curl smoke (503 + happy path).
-- [ ] **Step 3 — frontend: `alert()` only, no toast system.** Model missing
-  (detected at selection time and on speak error): alert saying the model is
-  not found at the config path + copy/pasteable download command + "check the
-  models.json path if needed" hint. Binary missing: alert pointing to the
-  llama.cpp build page. Backend-unreachable alert already exists in `App.tsx`
-  — leave it. Update `docs/frontend.md`.
+- [x] **Step 3 — frontend: `alert()` only, no toast system.** Done: two alert
+  helpers in `App.tsx` — `alertMissingBinary()` (→ llama.cpp build docs) and
+  `alertMissingModel(model)` (model name + each missing path from `model.missing`
+  + copy/pasteable `downloadCommand` + "check backend/config/models.json" hint).
+  Model-missing alert fires on **selection** when `available === false`; on a
+  speak **503**, `SpeakCard` routes to the new `onUnavailable(err)` prop and
+  `App.handleUnavailable` re-fetches health + models then shows the matching
+  alert (binary → model → raw `err.message` fallback). Non-503 errors keep the
+  inline `Alert`; backend-unreachable `Alert` untouched. `docs/frontend.md`
+  updated. Frontend `bun run build` + `bun test` (95) pass.

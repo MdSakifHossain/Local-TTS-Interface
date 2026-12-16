@@ -26,6 +26,7 @@ export function SpeakCard({
   onVoiceChange,
   onGenerated,
   onSpeakingChange,
+  onUnavailable,
 }) {
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
@@ -46,7 +47,14 @@ export function SpeakCard({
       const result = await speakModel(model.id, { text: text.trim(), voice })
       onGenerated?.(result)
     } catch (err) {
-      setError({ message: err.message, status: err.status })
+      if (err.status === 503) {
+        // Readiness failure (missing binary/model files): App shows the
+        // native alert() — no inline alert for missing pieces
+        // (docs/decisions.md "Readiness checks" #1).
+        onUnavailable?.(err)
+      } else {
+        setError({ message: err.message, status: err.status })
+      }
     } finally {
       setSpeaking(false)
       onSpeakingChange?.(false)
