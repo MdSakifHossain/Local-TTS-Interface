@@ -67,6 +67,7 @@ export function SpeakCard({
         <InputGroup className="ring-2 ring-ring/30">
           <InputGroupTextarea
             id="speak-text"
+            autoFocus
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
             placeholder="Type something to speak…"
