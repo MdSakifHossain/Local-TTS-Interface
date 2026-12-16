@@ -32,6 +32,31 @@
    known model); Tier 2 = chatterbox, ZONOS3-Mini. Backend first; frontend is a
    later phase (Phase C).
 
+## Readiness checks — missing binary/model files (decided 2026-12-16, NOT yet implemented)
+
+User-confirmed scope; implementation steps live in `TODO.md` ("Readiness
+checks"). Settled points:
+
+1. **No toast/notification system.** User-facing feedback for missing pieces
+   is the browser's native `alert()` and nothing fancier.
+2. **Missing `llama-tts` binary** → an `alert()` that points the user to the
+   llama.cpp build page and nothing else. No build-command generation.
+3. **Missing model file** → an `alert()` saying the model is not found at the
+   path from the config, that the model is unavailable, plus a copy/pasteable
+   download command in the standard `llama serve -hf <repo>:<QUANT>` form
+   (e.g. `llama serve -hf ggml-org/chatterbox-GGUF:Q8_0`), and a hint to
+   check the model path in the config if needed. The command comes from an
+   optional per-model config field — it cannot be derived from `modelPath`
+   (local cache path with an embedded snapshot hash). The field's quant must
+   match the configured model file's quant; the app does not verify that.
+4. **Availability is re-checked on every request** (plain fs stats, no
+   caching, no startup snapshot) so downloads landing mid-session are picked
+   up. "Missing" = not exists or 0 bytes (HF cache stubs). No hashing, no
+   exec of the binary.
+5. `speak` pre-flights the binary + model files and returns a descriptive
+   error (not an opaque 502) before spawning; the audio library and model
+   listing keep working when things are missing.
+
 ## Scope (user-confirmed 2026-12-12 — don't revisit without asking)
 
 - **English-only, and that is final.** English is the priority; no other
