@@ -70,7 +70,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
-| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 bad input; 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
+| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
 | GET | `/api/audio` | library, newest first |
 | GET | `/api/audio/:id` | stream the WAV |
 | DELETE | `/api/audio/:id` | remove record + file |
@@ -88,9 +88,12 @@ landing mid-session are picked up immediately. "Missing" = not exists or
 binary; each model in `/api/models` carries `available` (all its files
 present), `missing` (`[{kind: "model"|"mmproj", path}]`), and
 `downloadCommand`. Startup logs a warning for anything missing but never
-refuses to serve.
+refuses to serve. `speak` additionally pre-flights the binary and the
+requested model's files before spawning: when something is missing it fails
+with a descriptive 503 (missing paths + the model's `downloadCommand` when
+configured + a hint to check the config paths) instead of an opaque 502.
 
-Errors are JSON: 400/404/502/504 for expected failures; unexpected errors
+Errors are JSON: 400/404/502/503/504 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
 `index.json` sidecar (survives restarts). Each record carries a `title`:
 non-empty lines of the spoken text joined (trimmed, space-separated) until at

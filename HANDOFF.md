@@ -16,12 +16,16 @@ Rules:
 
 ## Current state
 
-Readiness-checks **Step 1 (backend: detect + report) is done** — availability
-module (`backend/src/models/availability.js`), per-model `available` /
-`missing` / `downloadCommand` in `/api/models`, `llamaTts: {path, exists}` in
-`/api/health`, startup warning log, optional `downloadCommand` config field
-(filled for all 11 models in `models.json`). 88 tests pass. Next step:
-**Step 2 — backend: speak pre-flight** (see `TODO.md`; decisions in
+Readiness-checks **Steps 1 + 2 (backend) are done** — Step 1: availability
+module + per-model `available`/`missing`/`downloadCommand` in `/api/models`,
+`llamaTts: {path, exists}` in `/api/health`, startup warning. Step 2:
+`speak` pre-flight — `createTtsService` now takes an optional `config`; when
+present, `speak` checks the binary + model files before spawning and throws a
+descriptive **503** (missing paths + `downloadCommand` + config-path hint)
+instead of an opaque 502. Voice validation still runs first (400). No-config
+callers skip the pre-flight (tests rely on this). 95 tests pass; live curl
+smoke verified both the 503 and the happy path. Next step:
+**Step 3 — frontend `alert()`** (see `TODO.md`; decisions in
 `docs/decisions.md` "Readiness checks" — don't re-litigate).
 
 One tiny unknown, confirm with the user at Step 3 (don't block earlier steps):

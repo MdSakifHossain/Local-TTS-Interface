@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { createRoutes } from "../src/http/routes.js";
 import { createServer } from "../src/http/server.js";
 import { createModelRegistry } from "../src/models/registry.js";
+import { createTtsService } from "../src/tts/service.js";
 import { createLogger } from "../src/logger.js";
 import { createAudioLibrary } from "../src/audio/library.js";
 
@@ -22,7 +23,7 @@ const models = [
 // `current` = model id being generated right now (or null);
 // `pending` = requests in the global FIFO pipeline.
 // `config` / `modelList` = optional overrides for the readiness checks.
-function startServer({ current = null, pending = 0, config = null, modelList = models } = {}) {
+function startServer({ current = null, pending = 0, config = null, modelList = models, ttsService = null } = {}) {
   const registry = createModelRegistry(modelList);
   const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
 
@@ -31,7 +32,7 @@ function startServer({ current = null, pending = 0, config = null, modelList = m
     current: () => current,
   };
 
-  const fakeTtsService = {
+  const fakeTtsService = ttsService ?? {
     speak: async (model, opts) => {
       return audioLibrary.save({ modelId: model.id, bytes: new TextEncoder().encode("RIFFtest") });
     },
@@ -187,6 +188,28 @@ describe("HTTP API: readiness checks (docs/decisions.md)", () => {
     const bare = startServer();
     const bareBody = await (await fetch(`${bare.base}/api/health`)).json();
     expect(bareBody.llamaTts).toBeNull();
+  });
+
+  test("speak pre-flight returns a descriptive 503 when the binary is missing", async () => {
+    // Real ttsService with a runner that would fail loudly if the
+    // pre-flight were skipped; the binary path does not exist.
+    const config = { llamaTtsPath: join(mkdtempSync(join(tmpdir(), "tts-routes-")), "no-binary") };
+    const { base, audioLibrary } = startServer({
+      config,
+      ttsService: createTtsService({
+        runner: { run: async () => { throw new Error("runner must not be called"); } },
+        audioLibrary: null,
+        config,
+      }),
+    });
+    const res = await fetch(`${base}/api/models/kokoro/speak`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "hi" }),
+    });
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body.error).toContain("llama-tts binary not found");
   });
 
   test("model views report availability, missing files, and download command", async () => {

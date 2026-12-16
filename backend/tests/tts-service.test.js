@@ -1,4 +1,7 @@
 import { describe, test, expect } from "bun:test";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { titleFromText, createTtsService } from "../src/tts/service.js";
 import { ApiError } from "../src/errors.js";
 
@@ -143,5 +146,113 @@ describe("createTtsService", () => {
     await service.speak(model, { text: "definitely longer than five" });
     const saved = calls.find((c) => c.saved).saved;
     expect(saved.title).toBe("defin…");
+  });
+});
+
+describe("createTtsService readiness pre-flight (docs/decisions.md #5)", () => {
+  const model = {
+    id: "dummy",
+    modelPath: "/fake.gguf",
+    mmprojPath: null,
+    lang: null,
+    args: [],
+    voices: ["af_heart", "bf_emma"],
+    defaultVoice: "af_heart",
+  };
+
+  /** Writes a real non-empty file into a temp dir; returns its path. */
+  function realFile(name) {
+    const dir = mkdtempSync(join(tmpdir(), "tts-preflight-"));
+    const path = join(dir, name);
+    writeFileSync(path, new Uint8Array(16));
+    return path;
+  }
+
+  function missingPath(name) {
+    return join(mkdtempSync(join(tmpdir(), "tts-preflight-")), name);
+  }
+
+  function makeService(config) {
+    const calls = [];
+    const runner = {
+      run: async (args) => {
+        calls.push(args);
+        return { bytes: new TextEncoder().encode("RIFF"), contentType: "audio/wav" };
+      },
+    };
+    const audioLibrary = { save: (record) => ({ id: "rec-1", ...record }) };
+    const service = createTtsService({ runner, audioLibrary, config });
+    return { service, calls };
+  }
+
+  const readyModel = (overrides = {}) => ({
+    ...model,
+    modelPath: realFile("k.gguf"),
+    ...overrides,
+  });
+
+  test("passes through to the runner when binary and model files exist", async () => {
+    const config = { llamaTtsPath: realFile("llama-tts") };
+    const { service, calls } = makeService(config);
+    await service.speak(readyModel(), { text: "hi" });
+    expect(calls).toHaveLength(1);
+  });
+
+  test("missing binary fails with a descriptive 503 before spawning", async () => {
+    const config = { llamaTtsPath: missingPath("llama-tts") };
+    const { service, calls } = makeService(config);
+    const err = await service.speak(readyModel(), { text: "hi" }).catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(503);
+    expect(err.message).toContain(config.llamaTtsPath);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("missing model file fails with paths + download command + config hint", async () => {
+    const config = { llamaTtsPath: realFile("llama-tts") };
+    const { service, calls } = makeService(config);
+    const missing = missingPath("k.gguf");
+    const err = await service
+      .speak(
+        readyModel({ modelPath: missing, downloadCommand: "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0" }),
+        { text: "hi" }
+      )
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(503);
+    expect(err.message).toContain(missing);
+    expect(err.message).toContain("llama serve -hf ggml-org/chatterbox-GGUF:Q8_0");
+    expect(err.message).toMatch(/check the model paths in the config/);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("missing mmproj file is reported too", async () => {
+    const config = { llamaTtsPath: realFile("llama-tts") };
+    const { service } = makeService(config);
+    const missingMmproj = missingPath("mmproj.gguf");
+    const err = await service
+      .speak(readyModel({ mmprojPath: missingMmproj }), { text: "hi" })
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(503);
+    expect(err.message).toContain("mmproj");
+    expect(err.message).toContain(missingMmproj);
+  });
+
+  test("a 0-byte file counts as missing (HF cache stub)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tts-preflight-"));
+    const stub = join(dir, "stub.gguf");
+    writeFileSync(stub, new Uint8Array(0));
+    const config = { llamaTtsPath: realFile("llama-tts") };
+    const { service } = makeService(config);
+    const err = await service.speak(readyModel({ modelPath: stub }), { text: "hi" }).catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(503);
+  });
+
+  test("without config there is no pre-flight (listing/other callers keep working)", async () => {
+    const { service, calls } = makeService(null);
+    await service.speak(model, { text: "hi" }); // fake paths, no config
+    expect(calls).toHaveLength(1);
   });
 });

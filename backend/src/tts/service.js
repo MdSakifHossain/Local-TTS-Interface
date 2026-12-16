@@ -6,6 +6,7 @@
 // llama-tts, synthesizes, and exits (docs/decisions.md #1, #3).
 
 import { ApiError } from "../errors.js";
+import { checkBinary, checkModel } from "../models/availability.js";
 
 /**
  * Derive a short title from the spoken text: join non-empty lines (trimmed,
@@ -34,8 +35,11 @@ export function titleFromText(text, maxChars = 30) {
  *
  * `runner` is the one-shot llama-tts runner (src/processes/runner.js);
  * it serializes generations globally and returns { bytes, contentType }.
+ * `config` is optional; when given, speak pre-flights the llama-tts binary
+ * and the model's files before spawning and fails with a descriptive 503
+ * instead of an opaque 502 (docs/decisions.md "Readiness checks" #5).
  */
-export function createTtsService({ runner, audioLibrary, titleMaxChars = 30 }) {
+export function createTtsService({ runner, audioLibrary, titleMaxChars = 30, config = null }) {
   return {
     async speak(model, { text, voice, lang } = {}) {
       // Resolve the voice: explicit request value, else the model default.
@@ -52,6 +56,29 @@ export function createTtsService({ runner, audioLibrary, titleMaxChars = 30 }) {
           `Unknown voice '${resolvedVoice}' for model ${model.id}. Available voices: ${model.voices.join(", ")}`,
           400
         );
+      }
+
+      // Readiness pre-flight: check the binary and the model's files before
+      // spawning, so a missing install/file yields a descriptive error
+      // instead of an opaque 502. Re-checked per request — no caching.
+      if (config) {
+        const binary = checkBinary(config);
+        if (!binary.exists) {
+          throw new ApiError(
+            `llama-tts binary not found at ${binary.path}. Install or build llama.cpp so the binary exists at that path.`,
+            503
+          );
+        }
+        const { missing } = checkModel(model);
+        if (missing.length > 0) {
+          const details = missing.map((m) => `${m.kind} file not found at ${m.path}`);
+          let message = `Model '${model.id}' is not ready: ${details.join("; ")}.`;
+          if (model.downloadCommand) {
+            message += ` Download it with: ${model.downloadCommand}`;
+          }
+          message += ` If the files live elsewhere, check the model paths in the config.`;
+          throw new ApiError(message, 503);
+        }
       }
 
       // Language: explicit request value, else the model's configured

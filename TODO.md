@@ -9,7 +9,7 @@
 Nothing scheduled. Phases A–D (backend rewrite, model onboarding, frontend,
 quant variants) are complete; history lives in git and `docs/`.
 
-## Readiness checks — "is everything actually installed?" (Step 1 done)
+## Readiness checks — "is everything actually installed?" (Steps 1–2 done)
 
 Goal: when the `llama-tts` binary or a model file is missing, the app tells
 the user via the browser's `alert()` what's wrong and how to fix it. Decisions
@@ -30,9 +30,12 @@ model file's quant — the app does not verify that.
   + `backend/README.md`). Expose per-model `available`/`missing`/download
   command in `/api/models` + `/api/models/:id`, and `llamaTts: {path, exists}`
   in `/api/health`. Startup warning log (never refuse to serve). Tests.
-- [ ] **Step 2 — backend: speak pre-flight.** Before spawning, check binary +
-  model files; return a descriptive error (missing paths + download command)
-  instead of an opaque 502. Audio library untouched. Tests.
+- [x] **Step 2 — backend: speak pre-flight.** Done: `createTtsService` takes
+  an optional `config`; `speak` pre-flights the binary + model files and
+  throws a descriptive ApiError **503** (missing paths + `downloadCommand` +
+  config-path hint) before spawning. Voice validation still runs first
+  (400). Wired in `index.js`; no-config callers skip the pre-flight.
+  Tests + live curl smoke (503 + happy path).
 - [ ] **Step 3 — frontend: `alert()` only, no toast system.** Model missing
   (detected at selection time and on speak error): alert saying the model is
   not found at the config path + copy/pasteable download command + "check the

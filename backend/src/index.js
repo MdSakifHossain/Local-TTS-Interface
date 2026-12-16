@@ -68,6 +68,7 @@ const ttsService = createTtsService({
   runner,
   audioLibrary,
   titleMaxChars: config.tts.titleMaxChars,
+  config, // enables the speak pre-flight (docs/decisions.md "Readiness checks" #5)
 });
 
 const server = createServer({

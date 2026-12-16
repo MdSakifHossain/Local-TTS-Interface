@@ -32,7 +32,7 @@
    known model); Tier 2 = chatterbox, ZONOS3-Mini. Backend first; frontend is a
    later phase (Phase C).
 
-## Readiness checks — missing binary/model files (decided 2026-12-16; Step 1 implemented — detection + reporting; speak pre-flight + frontend alerts pending)
+## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–2 implemented — detection, reporting, speak pre-flight; frontend alerts pending)
 
 User-confirmed scope; implementation steps live in `TODO.md` ("Readiness
 checks"). Settled points:
