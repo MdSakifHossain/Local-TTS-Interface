@@ -38,7 +38,7 @@ command**. "Clear all" becomes **Clear chat**.
 
 - [x] **Step 1** — Backend: `library.js` `save()` accepts `text` and stores
   it on the record. (`backend/src/audio/library.js`)
-- [ ] **Step 2** — Backend: thread `text` through the speak path —
+- [x] **Step 2** — Backend: thread `text` through the speak path —
   `routes.js` → `tts/service.js` → library save.
 - [ ] **Step 3** — Backend: tests for the `text` field
   (`audio-library.test.js`, `routes.test.js`, `e2e.test.js`); `bun test`

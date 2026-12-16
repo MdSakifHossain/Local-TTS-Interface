@@ -14,9 +14,11 @@ Rules:
 
 ---
 
-**Current state (2026-12-13 session):** Step 1 done — `library.js` `save()`
-now accepts and stores a `text` field on each record (defaults to `null`).
-All 95 tests pass. No callers pass `text` yet (that's step 2).
+**Current state (2026-12-13 session):** Step 2 done — `tts/service.js`
+`speak()` now passes `text` through to `audioLibrary.save()`, so every new
+record carries the spoken text (`text` field, defaults `null` for old
+records). `routes.js` already forwarded `text` to the service; no changes
+needed there. All 95 tests pass. Live smoke test deferred to step 13.
 
-**Next step:** TODO.md step 2 (thread `text` through the speak path:
-`routes.js` → `tts/service.js` → library save).
+**Next step:** TODO.md step 3 (tests for the `text` field:
+`audio-library.test.js`, `routes.test.js`, `e2e.test.js`).

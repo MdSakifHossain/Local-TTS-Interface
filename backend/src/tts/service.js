@@ -98,6 +98,7 @@ export function createTtsService({ runner, audioLibrary, titleMaxChars = 30, con
         contentType,
         voice: resolvedVoice ?? null,
         title: titleFromText(text, titleMaxChars),
+        text,
         command: command ?? null,
       });
     },
