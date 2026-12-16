@@ -8,6 +8,7 @@
 
 import { json, errorResponse, fileResponse, preflightResponse, CORS_HEADERS } from "./responses.js";
 import { ApiError } from "../errors.js";
+import { checkBinary, checkModel } from "../models/availability.js";
 
 const VERSION = "0.3.0";
 
@@ -39,8 +40,11 @@ async function parseJsonBody(req) {
 /** Serializable view of a model. There is no process state anymore —
  * generations are one-shot (docs/decisions.md #1, #3). The spawn-relevant
  * fields (modelPath, mmprojPath, lang, args) are included so the UI can
- * preview the exact llama-tts command before generating. */
+ * preview the exact llama-tts command before generating. Availability
+ * (available/missing/downloadCommand) is re-checked per request — no
+ * caching (docs/decisions.md "Readiness checks" #4). */
 function modelView(model) {
+  const availability = checkModel(model);
   return {
     id: model.id,
     displayName: model.displayName,
@@ -50,6 +54,9 @@ function modelView(model) {
     mmprojPath: model.mmprojPath ?? null,
     lang: model.lang ?? null,
     args: model.args ?? [],
+    available: availability.available,
+    missing: availability.missing,
+    downloadCommand: model.downloadCommand ?? null,
   };
 }
 
@@ -69,6 +76,9 @@ export function createRoutes({ registry, runner, ttsService, audioLibrary, confi
           version: VERSION,
           uptimeSeconds: Math.round(process.uptime()),
           llamaTtsPath: config?.llamaTtsPath ?? null,
+          // Readiness: does the llama-tts binary exist? Re-checked per
+          // request (docs/decisions.md "Readiness checks" #4).
+          llamaTts: config ? checkBinary(config) : null,
         }),
     },
 

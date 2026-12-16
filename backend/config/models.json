@@ -19,6 +19,7 @@
             "displayName": "Kokoro-82M (F32, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666/Kokoro-82M-F32.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Kokoro-82M-GGUF/snapshots/ed4a98eab16351c7d803ff011e88267a5b036666/mmproj-Kokoro-82M-F16.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/Kokoro-82M-GGUF:F32",
             "defaultVoice": "af_heart",
             "voices": [
                 "af_heart",
@@ -83,6 +84,7 @@
             "displayName": "tiny-voca (F32, F32)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--tiny-voca-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969/tiny-voca-F32.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--tiny-voca-GGUF/snapshots/cd50a37f77b8b75923624e1d70f9ea202fe4e969/mmproj-tiny-voca-F32.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/tiny-voca-GGUF:F32",
             "defaultVoice": "M2",
             "voices": ["M2", "F2"],
             "args": []
@@ -92,6 +94,7 @@
             "displayName": "Soprano-1.1-80M (F32, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/Soprano-1.1-80M-F32.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/mmproj-Soprano-1.1-80M-F16.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/Soprano-1.1-80M-GGUF:F32",
             "args": ["--temp", "0"]
         },
         {
@@ -99,6 +102,7 @@
             "displayName": "Soprano-1.1-80M (Q8_0, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/Soprano-1.1-80M-Q8_0.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--Soprano-1.1-80M-GGUF/snapshots/29f9f7b1871033ff9f35aa08cc6c44d2f324809a/mmproj-Soprano-1.1-80M-F16.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/Soprano-1.1-80M-GGUF:Q8_0",
             "args": ["--temp", "0"]
         },
         {
@@ -106,6 +110,7 @@
             "displayName": "LFM3-Audio-2B (Q4_K_M, Q4_0)",
             "modelPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/LFM3-Audio-2B-Q4_K_M.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/mmproj-LFM3-Audio-2B-Q4_0.gguf",
+            "downloadCommand": "llama serve -hf LiquidAI/LFM3-Audio-2B-GGUF:Q4_K_M",
             "defaultVoice": "male",
             "voices": ["male", "female"],
             "args": []
@@ -115,6 +120,7 @@
             "displayName": "LFM3-Audio-2B (BF16, BF16)",
             "modelPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/LFM3-Audio-2B-BF16.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/mmproj-LFM3-Audio-2B-BF16.gguf",
+            "downloadCommand": "llama serve -hf LiquidAI/LFM3-Audio-2B-GGUF:BF16",
             "defaultVoice": "male",
             "voices": ["male", "female"],
             "args": []
@@ -124,6 +130,7 @@
             "displayName": "LFM3-Audio-2B (Q8_0, Q8_0)",
             "modelPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/LFM3-Audio-2B-Q8_0.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--LiquidAI--LFM3-Audio-2B-GGUF/snapshots/16545e15b5d3a32fb419bc7a35a5874eff7ff830/mmproj-LFM3-Audio-2B-Q8_0.gguf",
+            "downloadCommand": "llama serve -hf LiquidAI/LFM3-Audio-2B-GGUF:Q8_0",
             "defaultVoice": "male",
             "voices": ["male", "female"],
             "args": []
@@ -133,6 +140,7 @@
             "displayName": "chatterbox (Q8_0, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-Q8_0.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
             "lang": "en",
             "args": []
         },
@@ -141,6 +149,7 @@
             "displayName": "chatterbox (BF16, F16)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/chatterbox-BF16.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:BF16",
             "lang": "en",
             "args": []
         },
@@ -149,6 +158,7 @@
             "displayName": "ZONOS3-Mini (Q8_0, F32)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-Q8_0.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/ZONOS3-Mini-GGUF:Q8_0",
             "defaultVoice": "Savannah_en-American_F_1",
             "voices": [
                 "Savannah_en-American_F_1",
@@ -186,6 +196,7 @@
             "displayName": "ZONOS3-Mini (BF16, F32)",
             "modelPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/ZONOS3-Mini-BF16.gguf",
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
+            "downloadCommand": "llama serve -hf ggml-org/ZONOS3-Mini-GGUF:BF16",
             "defaultVoice": "Savannah_en-American_F_1",
             "voices": [
                 "Savannah_en-American_F_1",

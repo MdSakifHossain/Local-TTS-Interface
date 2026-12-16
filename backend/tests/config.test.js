@@ -121,6 +121,29 @@ describe("validateConfig", () => {
     ).toThrow(/mmprojPath/);
   });
 
+  test("defaults downloadCommand to null and accepts an override", () => {
+    expect(validateConfig(validConfig()).models[0].downloadCommand).toBeNull();
+
+    const command = "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0";
+    const config = validateConfig({
+      ...validConfig(),
+      models: [{ ...validModel, downloadCommand: command }],
+    });
+    expect(config.models[0].downloadCommand).toBe(command);
+  });
+
+  test("rejects an invalid downloadCommand", () => {
+    expect(() =>
+      validateConfig({ ...validConfig(), models: [{ ...validModel, downloadCommand: "" }] })
+    ).toThrow(/downloadCommand/);
+    expect(() =>
+      validateConfig({ ...validConfig(), models: [{ ...validModel, downloadCommand: 42 }] })
+    ).toThrow(/downloadCommand/);
+    expect(() =>
+      validateConfig({ ...validConfig(), models: [{ ...validModel, downloadCommand: null }] })
+    ).toThrow(/downloadCommand/);
+  });
+
   test("validates tts.timeoutMs as a positive integer", () => {
     expect(validateConfig({ ...validConfig(), tts: { timeoutMs: 5_000 } }).tts.timeoutMs).toBe(5_000);
     expect(() => validateConfig({ ...validConfig(), tts: { timeoutMs: 0 } })).toThrow(ConfigError);

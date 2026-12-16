@@ -19,7 +19,7 @@ function requireString(obj, key, context) {
 }
 
 // Like requireString, but the field may be absent (→ null). Used for the
-// optional per-model fields (mmprojPath, lang).
+// optional per-model fields (mmprojPath, lang, downloadCommand).
 function optionalString(obj, key, context) {
   const value = obj[key];
   if (value === undefined) return null;
@@ -45,7 +45,8 @@ function validatePort(value, context) {
 }
 
 // Expand a leading "~" so users can write ~/models/foo.gguf in config.
-function expandHome(path) {
+// Exported so the availability module expands paths the same way.
+export function expandHome(path) {
   if (path === "~") return homedir();
   if (path.startsWith("~/")) return join(homedir(), path.slice(2));
   return path;
@@ -84,6 +85,13 @@ export function validateConfig(raw) {
     const mmprojRaw = optionalString(model, "mmprojPath", context);
     const lang = optionalString(model, "lang", context);
 
+    // Optional download command for the UI's "model missing" alert
+    // (docs/decisions.md "Readiness checks" #3), e.g.
+    // `llama serve -hf ggml-org/chatterbox-GGUF:Q8_0`. Display-only —
+    // the backend never executes it, and its quant is not verified
+    // against modelPath.
+    const downloadCommand = optionalString(model, "downloadCommand", context);
+
     // args must be an array of strings. A plain string is rejected on
     // purpose: process spawning only ever accepts argv arrays, never
     // shell command strings.
@@ -113,6 +121,7 @@ export function validateConfig(raw) {
       mmprojPath: mmprojRaw ? expandHome(mmprojRaw) : null,
       args: model.args ?? [],
       lang,
+      downloadCommand,
       voices: model.voices ?? [],
       defaultVoice: model.defaultVoice ?? null,
     };

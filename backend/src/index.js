@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { createLogger } from "./logger.js";
 import { loadConfig, DEFAULT_CONFIG_PATH, ConfigError } from "./config.js";
 import { createModelRegistry } from "./models/registry.js";
+import { checkBinary, checkModel } from "./models/availability.js";
 import { createRunner } from "./processes/runner.js";
 import { createAudioLibrary } from "./audio/library.js";
 import { createTtsService } from "./tts/service.js";
@@ -33,6 +34,22 @@ try {
 }
 
 const registry = createModelRegistry(config.models);
+
+// Readiness warning (docs/decisions.md "Readiness checks" #4): report
+// missing binary/model files at startup, but never refuse to serve —
+// availability is re-checked per request, so downloads landing later
+// are picked up without a restart.
+{
+  const binary = checkBinary(config);
+  if (!binary.exists) {
+    logger.warn(`llama-tts binary not found at ${binary.path}`);
+  }
+  for (const model of registry.list()) {
+    for (const m of checkModel(model).missing) {
+      logger.warn(`Model '${model.id}': missing ${m.kind} file at ${m.path}`);
+    }
+  }
+}
 
 const audioLibrary = createAudioLibrary({
   dir: join(import.meta.dir, "..", config.audioDir),

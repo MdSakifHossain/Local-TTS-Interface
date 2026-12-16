@@ -16,10 +16,13 @@ Rules:
 
 ## Current state
 
-Readiness-checks feature is **planned, not implemented**. All user decisions
-are recorded in `docs/decisions.md` ("Readiness checks — missing
-binary/model files"); the atomic step plan (one step per session) is in
-`TODO.md`. Start with **Step 1 — backend: detect + report**.
+Readiness-checks **Step 1 (backend: detect + report) is done** — availability
+module (`backend/src/models/availability.js`), per-model `available` /
+`missing` / `downloadCommand` in `/api/models`, `llamaTts: {path, exists}` in
+`/api/health`, startup warning log, optional `downloadCommand` config field
+(filled for all 11 models in `models.json`). 88 tests pass. Next step:
+**Step 2 — backend: speak pre-flight** (see `TODO.md`; decisions in
+`docs/decisions.md` "Readiness checks" — don't re-litigate).
 
 One tiny unknown, confirm with the user at Step 3 (don't block earlier steps):
 the exact page URL the binary-missing `alert()` should point to (default guess:

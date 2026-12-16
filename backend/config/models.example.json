@@ -19,6 +19,7 @@
       "displayName": "Kokoro (example)",
       "modelPath": "~/models/Kokoro-82M-F32.gguf",
       "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
+      "downloadCommand": "llama serve -hf ggml-org/Kokoro-82M-GGUF:F32",
       "defaultVoice": "af_heart",
       "voices": ["af_heart", "am_michael", "bf_emma"],
       "args": []
@@ -28,6 +29,7 @@
       "displayName": "Chatterbox (example)",
       "modelPath": "~/models/chatterbox-Q8_0.gguf",
       "mmprojPath": "~/models/mmproj-chatterbox-F16.gguf",
+      "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
       "lang": "en"
     }
   ]

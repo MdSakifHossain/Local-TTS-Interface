@@ -9,7 +9,7 @@
 Nothing scheduled. Phases A–D (backend rewrite, model onboarding, frontend,
 quant variants) are complete; history lives in git and `docs/`.
 
-## Readiness checks — "is everything actually installed?" (planned, not started)
+## Readiness checks — "is everything actually installed?" (Step 1 done)
 
 Goal: when the `llama-tts` binary or a model file is missing, the app tells
 the user via the browser's `alert()` what's wrong and how to fix it. Decisions
@@ -22,7 +22,7 @@ model file's quant — the app does not verify that.
 
 ### Steps (atomic — one per session)
 
-- [ ] **Step 1 — backend: detect + report.** New availability module
+- [x] **Step 1 — backend: detect + report.** New availability module
   (fs-stat `llamaTtsPath`, per-model `modelPath`/`mmprojPath`, same `~`
   expansion as `config.js`; missing = not exists or 0 bytes; no caching —
   re-check per request). Optional per-model config field for the download

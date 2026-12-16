@@ -87,4 +87,16 @@ describe("end-to-end: speak -> serve audio (one-shot llama-tts)", () => {
     });
     expect(res.status).toBe(400);
   });
+
+  test("model views report availability even when files are missing", async () => {
+    // The dummy model points at a nonexistent file — availability is
+    // reported per request, and speak still works (readiness is advisory).
+    const body = await (await fetch(`${base}/api/models`)).json();
+    expect(body.models[0]).toMatchObject({
+      id: model.id,
+      available: false,
+      missing: [{ kind: "model", path: "/fake.gguf" }],
+      downloadCommand: null,
+    });
+  });
 });

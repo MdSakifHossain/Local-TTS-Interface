@@ -3,7 +3,7 @@
 // library rooted in a temp dir.
 
 import { describe, test, expect, afterAll } from "bun:test";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRoutes } from "../src/http/routes.js";
@@ -21,8 +21,9 @@ const models = [
 
 // `current` = model id being generated right now (or null);
 // `pending` = requests in the global FIFO pipeline.
-function startServer({ current = null, pending = 0 } = {}) {
-  const registry = createModelRegistry(models);
+// `config` / `modelList` = optional overrides for the readiness checks.
+function startServer({ current = null, pending = 0, config = null, modelList = models } = {}) {
+  const registry = createModelRegistry(modelList);
   const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
 
   const fakeRunner = {
@@ -37,7 +38,13 @@ function startServer({ current = null, pending = 0 } = {}) {
   };
 
   server = createServer({
-    routes: createRoutes({ registry, runner: fakeRunner, ttsService: fakeTtsService, audioLibrary }),
+    routes: createRoutes({
+      registry,
+      runner: fakeRunner,
+      ttsService: fakeTtsService,
+      audioLibrary,
+      config,
+    }),
     host: "127.0.0.1",
     port: 0,
     logger: createLogger("test"),
@@ -150,5 +157,63 @@ describe("HTTP API: speak and audio", () => {
     const del = await fetch(`${base}/api/audio/${record.id}`, { method: "DELETE" });
     expect(del.status).toBe(200);
     expect((await fetch(`${base}/api/audio/${record.id}`)).status).toBe(404);
+  });
+});
+
+describe("HTTP API: readiness checks (docs/decisions.md)", () => {
+  /** Writes a real file of `bytes` size into a temp dir; returns its path. */
+  function modelFile(name, bytes = 16) {
+    const dir = mkdtempSync(join(tmpdir(), "tts-routes-"));
+    const path = join(dir, name);
+    writeFileSync(path, new Uint8Array(bytes));
+    return path;
+  }
+
+  test("health reports the llama-tts binary's existence", async () => {
+    const path = modelFile("llama-tts");
+    const { base } = startServer({ config: { llamaTtsPath: path } });
+    const body = await (await fetch(`${base}/api/health`)).json();
+    expect(body.llamaTts).toEqual({ path, exists: true });
+    expect(body.llamaTtsPath).toBe(path);
+  });
+
+  test("health reports a missing binary, and null without config", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "tts-routes-"));
+    const path = join(dir, "nope");
+    const { base } = startServer({ config: { llamaTtsPath: path } });
+    const body = await (await fetch(`${base}/api/health`)).json();
+    expect(body.llamaTts).toEqual({ path, exists: false });
+
+    const bare = startServer();
+    const bareBody = await (await fetch(`${bare.base}/api/health`)).json();
+    expect(bareBody.llamaTts).toBeNull();
+  });
+
+  test("model views report availability, missing files, and download command", async () => {
+    const path = modelFile("k.gguf");
+    const { base } = startServer({
+      modelList: [
+        {
+          id: "present",
+          displayName: "Present",
+          modelPath: path,
+          downloadCommand: "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
+        },
+        { id: "absent", displayName: "Absent", modelPath: "/gone.gguf" },
+      ],
+    });
+    const body = await (await fetch(`${base}/api/models`)).json();
+    expect(body.models[0]).toMatchObject({
+      id: "present",
+      available: true,
+      missing: [],
+      downloadCommand: "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
+    });
+    expect(body.models[1]).toMatchObject({
+      id: "absent",
+      available: false,
+      missing: [{ kind: "model", path: "/gone.gguf" }],
+      downloadCommand: null,
+    });
   });
 });

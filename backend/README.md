@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 73 tests; no real model needed
+bun test             # 88 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -27,6 +27,7 @@ First run creates `config/models.json` from `config/models.example.json`.
     "id": "example-kokoro", "displayName": "Kokoro (example)",
     "modelPath": "~/models/Kokoro-82M-F32.gguf",
     "mmprojPath": "~/models/mmproj-Kokoro-82M-F16.gguf",
+    "downloadCommand": "llama serve -hf ggml-org/Kokoro-82M-GGUF:F32",
     "defaultVoice": "af_heart", "voices": ["af_heart", "am_michael"],
     "args": []
   }]
@@ -40,6 +41,11 @@ First run creates `config/models.json` from `config/models.example.json`.
   Extra per-model flags ride here (e.g. Soprano's `--temp 0`).
 - `lang` (optional, omit if unset — explicit `null` is rejected): spawned as
   `--tts-lang`; only chatterbox needs `"en"`.
+- `downloadCommand` (optional): copy-pasteable command that fetches the
+  model's files, e.g. `llama serve -hf ggml-org/chatterbox-GGUF:Q8_0`.
+  Display-only — the backend never executes it, and the quant is not
+  verified against `modelPath`. Surfaced in `/api/models` for the UI's
+  "model missing" alert (`docs/decisions.md` "Readiness checks").
 - `voices` (optional): `speak` rejects unknown voices with a helpful 400.
   `defaultVoice` (optional): used when a request omits `voice`.
 - `tts.titleMaxChars` (optional, default 30): target length for the derived
@@ -60,8 +66,8 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/health` | `{status, version, uptimeSeconds, llamaTtsPath}` |
-| GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) |
+| GET | `/api/health` | `{status, version, uptimeSeconds, llamaTtsPath, llamaTts: {path, exists}}` |
+| GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
 | POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record; 400 bad input; 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
@@ -74,6 +80,15 @@ curl -X POST http://127.0.0.1:3100/api/models/example-kokoro/speak \
   -H 'content-type: application/json' -d '{"text":"Hello"}' -o record.json
 curl -o out.wav "http://127.0.0.1:3100$(jq -r .url record.json)"
 ```
+
+**Readiness checks** (`docs/decisions.md`): the binary and model files are
+fs-stat'ed per request — no caching, no startup snapshot — so downloads
+landing mid-session are picked up immediately. "Missing" = not exists or
+0 bytes. `/api/health` reports `llamaTts: {path, exists}` for the global
+binary; each model in `/api/models` carries `available` (all its files
+present), `missing` (`[{kind: "model"|"mmproj", path}]`), and
+`downloadCommand`. Startup logs a warning for anything missing but never
+refuses to serve.
 
 Errors are JSON: 400/404/502/504 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
@@ -104,10 +119,10 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 73 tests / 8 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 88 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
-`http/{server,routes,responses}.js`, `models/{registry,llama-tts}.js`,
+`http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,
 `processes/runner.js`, `tts/service.js`, `audio/library.js`.
 
 ## Known limitations
