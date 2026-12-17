@@ -14,18 +14,16 @@ Rules:
 
 ---
 
-**Current state:** Step 10 done — `ChatThread` is wired into `App.tsx` as the
-only `main` content (`pending` from App's `generating` + a `pendingText`
-snapshot captured at submit time; `refreshKey` = `audioKey` counter bumped in
-`onGenerated`). `AudioPanel`, `LibrarySheet`, and `audio-record-row.tsx`
-deleted; command-preview wiring (`buildPreviewCommand` usage, `previewCommand`
-prop) removed — the helper still lives in `command-block.tsx`, unused until
-step 11 feeds it `record.command`. Busy/queue polling, readiness `alert()`
-flows, and the backend-unreachable Alert are kept. `docs/frontend.md` updated
-to match (removed-component bullets deleted, chat-thread bullet marked wired).
-Not visually verified in a browser — typecheck + `vite build` clean,
-`bun test` 96 pass.
+**Current state:** Step 11 done — replies in `ChatThread` with a stored
+`record.command` get a three-dot `DropdownMenu` (ghost icon button inside the
+reply `BubbleContent`, next to the audio player); "Show command" opens one
+shared `Dialog` (state: `commandRecord` in `ChatThread`) rendering
+`CommandBlock` with `record.command`. Records without a command (older
+entries) render no menu. Installed `dropdown-menu` + `dialog` shadcn
+primitives (Base UI, `render` prop — not `asChild`). `bun test` 96 pass,
+`tsc -b && vite build` clean; the 3 eslint errors in `chat-thread.tsx`
+(@ts-nocheck, unused `playingId`, set-state-in-effect) are pre-existing.
+Not visually verified in a browser.
 
-**Next step:** TODO.md step 11 — three-dot menu (DropdownMenu) on each reply
-→ "Show command" → dialog rendering `CommandBlock` with `record.command`.
-DropdownMenu may need installing via shadcn first (check `src/components/ui/`).
+**Next step:** TODO.md step 12 — "Clear chat" button (header) → `ConfirmDialog`
+→ `clearAudio()` → refresh thread.

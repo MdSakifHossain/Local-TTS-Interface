@@ -61,7 +61,7 @@ command**. "Clear all" becomes **Clear chat**.
 - [x] **Step 10** — Frontend: wire the thread into `App.tsx`; remove
   `AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
   busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.
-- [ ] **Step 11** — Frontend: three-dot menu (DropdownMenu) on each reply →
+- [x] **Step 11** — Frontend: three-dot menu (DropdownMenu) on each reply →
   "Show command" → dialog rendering `CommandBlock` with `record.command`.
 - [ ] **Step 12** — Frontend: "Clear chat" button (header) → `ConfirmDialog`
   → `clearAudio()` → refresh thread.

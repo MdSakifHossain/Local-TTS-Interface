@@ -8,7 +8,8 @@
 // clear chat, ...). While a generation is in flight, `pending` ({ text })
 // renders a placeholder turn at the bottom — the user's text plus a
 // shimmering "Synthesizing…" reply; the real record pops in on completion
-// (no streaming).
+// (no streaming). Each reply with a stored `command` carries a three-dot
+// menu → "Show command" → dialog rendering `CommandBlock`.
 
 import {
   AudioPlayer,
@@ -18,6 +19,21 @@ import {
   AudioPlayerTime,
 } from "@/components/ui/audio-player"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
+import { Button } from "@/components/ui/button"
+import { CommandBlock } from "@/components/command-block"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Empty,
   EmptyDescription,
@@ -44,13 +60,15 @@ import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
 import { prettyVoice } from "@/lib/voices"
-import { Pause, Play } from "lucide-react"
+import { MoreVerticalIcon, Pause, Play, TerminalIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 export function ChatThread({ refreshKey = 0, pending = null }) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [playingId, setPlayingId] = useState(null)
+  // Record whose "Show command" dialog is open (three-dot menu on replies).
+  const [commandRecord, setCommandRecord] = useState(null)
   // Record loaded into the shared player. The hook owns the audio element,
   // so playback survives a row unmounting on re-fetch.
   const [activeId, setActiveId] = useState(null)
@@ -134,6 +152,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
   const turns = [...records].reverse()
 
   return (
+    <>
     <MessageScrollerProvider autoScroll>
       <MessageScroller>
         <MessageScrollerViewport>
@@ -169,7 +188,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                     <Message align="start">
                       <MessageContent>
                         <Bubble align="start" variant="muted">
-                          <BubbleContent>
+                          <BubbleContent className="flex items-center gap-1">
                             <AudioPlayer
                               player={player}
                               className="w-72"
@@ -205,6 +224,33 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                               <AudioPlayerTime type="remaining" />
                               <AudioPlayerRate />
                             </AudioPlayer>
+                            {/* Records without a stored command (older
+                                entries) get no menu — nothing to show. */}
+                            {record.command && (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger
+                                  render={
+                                    <Button
+                                      variant="ghost"
+                                      size="icon-sm"
+                                      aria-label="Reply options"
+                                    />
+                                  }
+                                >
+                                  <MoreVerticalIcon />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuGroup>
+                                    <DropdownMenuItem
+                                      onClick={() => setCommandRecord(record)}
+                                    >
+                                      <TerminalIcon />
+                                      Show command
+                                    </DropdownMenuItem>
+                                  </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            )}
                           </BubbleContent>
                         </Bubble>
                       </MessageContent>
@@ -243,6 +289,22 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
         <MessageScrollerButton />
       </MessageScroller>
     </MessageScrollerProvider>
+    {/* Shared "Show command" dialog — one instance, fed by whichever
+        record's menu item was clicked. */}
+    <Dialog
+      open={commandRecord !== null}
+      onOpenChange={(open) => {
+        if (!open) setCommandRecord(null)
+      }}
+    >
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Command</DialogTitle>
+        </DialogHeader>
+        {commandRecord && <CommandBlock command={commandRecord.command} />}
+      </DialogContent>
+    </Dialog>
+    </>
   )
 }
 
