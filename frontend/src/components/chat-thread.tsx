@@ -8,8 +8,9 @@
 // clear chat, ...). While a generation is in flight, `pending` ({ text })
 // renders a placeholder turn at the bottom — the user's text plus a
 // shimmering "Synthesizing…" reply; the real record pops in on completion
-// (no streaming). Each reply with a stored `command` carries a three-dot
-// menu → "Show command" → dialog rendering `CommandBlock`.
+// (no streaming). Each reply carries a three-dot menu → "Show command"
+// (if a command was stored) → dialog rendering `CommandBlock`, and
+// "Download audio" (always available).
 
 import {
   AudioPlayer,
@@ -60,8 +61,16 @@ import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
 import { prettyVoice } from "@/lib/voices"
-import { MoreVerticalIcon, Pause, Play, TerminalIcon } from "lucide-react"
+import { DownloadIcon, MoreVerticalIcon, Pause, Play, TerminalIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+
+// Downloads a record's audio file with its stored filename.
+function downloadAudio(record) {
+  const link = document.createElement("a")
+  link.href = record.url
+  link.download = record.filename || `${record.id}.wav`
+  link.click()
+}
 
 export function ChatThread({ refreshKey = 0, pending = null }) {
   const [records, setRecords] = useState([])
@@ -224,33 +233,37 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                               <AudioPlayerTime type="remaining" />
                               <AudioPlayerRate />
                             </AudioPlayer>
-                            {/* Records without a stored command (older
-                                entries) get no menu — nothing to show. */}
-                            {record.command && (
-                              <DropdownMenu>
-                                <DropdownMenuTrigger
-                                  render={
-                                    <Button
-                                      variant="ghost"
-                                      size="icon-sm"
-                                      aria-label="Reply options"
-                                    />
-                                  }
-                                >
-                                  <MoreVerticalIcon />
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuGroup>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger
+                                render={
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label="Reply options"
+                                  />
+                                }
+                              >
+                                <MoreVerticalIcon />
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuGroup>
+                                  {record.command && (
                                     <DropdownMenuItem
                                       onClick={() => setCommandRecord(record)}
                                     >
                                       <TerminalIcon />
                                       Show command
                                     </DropdownMenuItem>
-                                  </DropdownMenuGroup>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            )}
+                                  )}
+                                  <DropdownMenuItem
+                                    onClick={() => downloadAudio(record)}
+                                  >
+                                    <DownloadIcon />
+                                    Download audio
+                                  </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </BubbleContent>
                         </Bubble>
                       </MessageContent>

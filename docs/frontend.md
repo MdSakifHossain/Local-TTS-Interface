@@ -92,10 +92,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `activeId` state + ref, `playingId` synced via onPlay/onPause/onEnded/onError,
   `togglePlay` loads another record / toggles the active one, new src
   auto-plays; an effect stops playback when the active record disappears from
-  a re-fetch). Only one clip plays at a time. Each reply with a stored
-  `command` carries a three-dot `DropdownMenu` → "Show command" → one
-  shared `Dialog` rendering `CommandBlock`; records without `command` get no
-  menu (nothing to show).
+  a re-fetch). Only one clip plays at a time. Each reply carries a three-dot
+  `DropdownMenu`: "Show command" (only when `command` is stored) → one
+  shared `Dialog` rendering `CommandBlock`, and "Download audio" (always)
+  which triggers a download of `record.url` as `record.filename`.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button, and the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
