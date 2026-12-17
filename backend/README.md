@@ -73,7 +73,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
 | GET | `/api/audio` | library, newest first |
 | DELETE | `/api/audio` | clear the library — remove every record + file |
-| GET | `/api/audio/:id` | stream the WAV |
+| GET | `/api/audio/:id` | stream the WAV; `?format=mp3` converts on demand (see "MP3 download" below) |
 | DELETE | `/api/audio/:id` | remove record + file |
 
 ```sh
@@ -93,6 +93,15 @@ refuses to serve. `speak` additionally pre-flights the binary and the
 requested model's files before spawning: when something is missing it fails
 with a descriptive 503 (missing paths + the model's `downloadCommand` when
 configured + a hint to check the config paths) instead of an opaque 502.
+
+**MP3 download** (`GET /api/audio/:id?format=mp3`): on-demand conversion via
+the system `ffmpeg` (`-codec:a libmp3lame -q:a 4`, piped to memory) —
+nothing is stored, the library stays WAV-only. ffmpeg is located per request
+by scanning `PATH` (no caching, so installing it mid-session just works);
+missing → 503 with an install hint, conversion failure → 500 with the stderr
+tail. The mp3 response carries `content-type: audio/mpeg` and a
+`content-disposition: attachment` filename (`.wav` → `.mp3`). Requires
+system ffmpeg (`docs/environment.md`).
 
 Errors are JSON: 400/404/502/503/504 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
@@ -127,11 +136,11 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 96 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 99 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,
-`processes/runner.js`, `tts/service.js`, `audio/library.js`.
+`processes/runner.js`, `tts/service.js`, `audio/{library,convert}.js`.
 
 ## Known limitations
 

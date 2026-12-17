@@ -171,6 +171,76 @@ describe("HTTP API: speak and audio", () => {
   });
 });
 
+describe("HTTP API: MP3 download (on-demand ffmpeg conversion)", () => {
+  /** Minimal valid PCM WAV: canonical 44-byte header + silence. */
+  function makeWav(sampleRate = 8000, samples = 1600) {
+    const header = Buffer.alloc(44);
+    header.write("RIFF", 0);
+    header.writeUInt32LE(36 + samples * 2, 4);
+    header.write("WAVE", 8);
+    header.write("fmt ", 12);
+    header.writeUInt32LE(16, 16); // fmt chunk size
+    header.writeUInt16LE(1, 20); // PCM
+    header.writeUInt16LE(1, 22); // mono
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(sampleRate * 2, 28); // byte rate
+    header.writeUInt16LE(2, 32); // block align
+    header.writeUInt16LE(16, 34); // bits per sample
+    header.write("data", 36);
+    header.writeUInt32LE(samples * 2, 40);
+    return Buffer.concat([header, Buffer.alloc(samples * 2)]);
+  }
+
+  test("GET ?format=mp3 converts on demand and returns audio/mpeg bytes", async () => {
+    const { base, audioLibrary } = startServer();
+    const record = audioLibrary.save({ modelId: "kokoro", bytes: makeWav() });
+
+    const res = await fetch(`${base}/api/audio/${record.id}?format=mp3`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("audio/mpeg");
+    expect(res.headers.get("content-disposition")).toBe(
+      `attachment; filename="${record.filename.replace(/\.wav$/, ".mp3")}"`,
+    );
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    // Real libmp3lame output: an ID3v2 tag (ffmpeg ≥ n9 writes one)
+    // or a raw MPEG frame sync word — not an error body.
+    expect(bytes.length).toBeGreaterThan(0);
+    const isId3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33; // "ID3"
+    const isFrameSync = bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
+    expect(isId3 || isFrameSync).toBe(true);
+
+    // Nothing is stored: no new record, and the WAV route still serves WAV.
+    const list = await (await fetch(`${base}/api/audio`)).json();
+    expect(list.audio.map((r) => r.id)).toEqual([record.id]);
+    const wavRes = await fetch(`${base}/api/audio/${record.id}`);
+    expect(wavRes.headers.get("content-type")).toBe("audio/wav");
+  });
+
+  test("unknown id 404s before any conversion", async () => {
+    const { base } = startServer();
+    const res = await fetch(`${base}/api/audio/nope?format=mp3`);
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toMatch(/Unknown audio id/);
+  });
+
+  test("missing ffmpeg returns 503 with the install hint", async () => {
+    const { base, audioLibrary } = startServer();
+    const record = audioLibrary.save({ modelId: "kokoro", bytes: makeWav() });
+
+    const originalPath = process.env.PATH;
+    process.env.PATH = ""; // the scan is per-request
+    try {
+      const res = await fetch(`${base}/api/audio/${record.id}?format=mp3`);
+      expect(res.status).toBe(503);
+      const body = await res.json();
+      expect(body.error).toContain("ffmpeg not found");
+      expect(body.error).toContain("sudo pacman -S ffmpeg");
+    } finally {
+      process.env.PATH = originalPath;
+    }
+  });
+});
+
 describe("HTTP API: readiness checks (docs/decisions.md)", () => {
   /** Writes a real file of `bytes` size into a temp dir; returns its path. */
   function modelFile(name, bytes = 16) {

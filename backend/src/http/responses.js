@@ -22,6 +22,13 @@ export function fileResponse(file, contentType) {
   });
 }
 
+/** In-memory bytes with extra headers (e.g. content-disposition). */
+export function bytesResponse(bytes, contentType, extraHeaders = {}) {
+  return new Response(bytes, {
+    headers: { ...CORS_HEADERS, "content-type": contentType, ...extraHeaders },
+  });
+}
+
 export function preflightResponse() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }

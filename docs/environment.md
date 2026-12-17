@@ -23,6 +23,10 @@
 - chatterbox weights (B5): `~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/`
   → `chatterbox-Q8_0.gguf` (0.56 GB) + `mmproj-chatterbox-F16.gguf` (0.60 GB).
   BF16 quant (1.0 GB) also in the cache (used by `chatterbox-bf16-f16`).
+- **System ffmpeg** (`/usr/bin/ffmpeg`, n9.1, `libmp3lame` present) — required
+  for on-demand MP3 downloads (`GET /api/audio/:id?format=mp3`). The backend
+  scans `PATH` per request; when missing it answers 503 with a
+  `sudo pacman -S ffmpeg` hint.
 - **Never touch ports 9931 / 46789** (user's own llama-router / Qwen server).
   Backend 3100. Models use **no ports** anymore (Phase A) — the old Kokoro
   9940 reservation is retired.

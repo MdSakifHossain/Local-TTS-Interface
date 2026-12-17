@@ -107,12 +107,37 @@ const IDLE_PLAYER = {
   volume: 1,
 }
 
-// Downloads a record's audio file with its stored filename.
-function downloadAudio(record) {
-  const link = document.createElement("a")
-  link.href = record.url
-  link.download = record.filename || `${record.id}.wav`
-  link.click()
+// Downloads a record's audio. WAV: plain link — the file is always there.
+// MP3: converted on demand by the backend; fetched first so a failure
+// never lands as a corrupt .mp3, and the backend's error message goes to
+// a native alert (settled feedback mechanism, docs/decisions.md
+// "Readiness checks" #1). The menu item is never disabled — the alert
+// IS the UX.
+async function downloadAudio(record, format = "wav") {
+  const filename = record.filename || `${record.id}.wav`
+  if (format === "wav") {
+    const link = document.createElement("a")
+    link.href = record.url
+    link.download = filename
+    link.click()
+    return
+  }
+
+  try {
+    const res = await fetch(`${record.url}?format=mp3`)
+    if (!res.ok) {
+      const body = await res.json().catch(() => null)
+      throw new Error((body && body.error) || `MP3 download failed (${res.status})`)
+    }
+    const blob = await res.blob()
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = filename.replace(/\.wav$/, ".mp3")
+    link.click()
+    URL.revokeObjectURL(link.href)
+  } catch (err) {
+    window.alert(err.message)
+  }
 }
 
 export function ChatThread({
@@ -394,7 +419,9 @@ export function ChatThread({
                                     <DownloadIcon />
                                     Download (.wav)
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => downloadAudio(record, "mp3")}
+                                  >
                                     <DownloadIcon />
                                     Download (.mp3)
                                   </DropdownMenuItem>

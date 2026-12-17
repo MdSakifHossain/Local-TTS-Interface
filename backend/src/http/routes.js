@@ -6,9 +6,10 @@
 // Every path also gets an OPTIONS handler (CORS preflight) and every
 // response carries CORS headers, so any browser UI can call this API.
 
-import { json, errorResponse, fileResponse, preflightResponse, CORS_HEADERS } from "./responses.js";
+import { json, errorResponse, fileResponse, bytesResponse, preflightResponse, CORS_HEADERS } from "./responses.js";
 import { ApiError } from "../errors.js";
 import { checkBinary, checkModel } from "../models/availability.js";
+import { toMp3 } from "../audio/convert.js";
 
 const VERSION = "0.3.0";
 
@@ -137,8 +138,17 @@ export function createRoutes({ registry, runner, ttsService, audioLibrary, confi
     },
 
     "/api/audio/:id": {
-      GET: wrap((req) => {
+      GET: wrap(async (req) => {
         const record = audioLibrary.get(req.params.id);
+        // ?format=mp3 converts on demand (nothing stored); no param →
+        // WAV exactly as before.
+        if (new URL(req.url).searchParams.get("format") === "mp3") {
+          const bytes = await toMp3(audioLibrary.pathOf(record));
+          const filename = record.filename.replace(/\.wav$/, ".mp3");
+          return bytesResponse(bytes, "audio/mpeg", {
+            "content-disposition": `attachment; filename="${filename}"`,
+          });
+        }
         return fileResponse(Bun.file(audioLibrary.pathOf(record)), record.contentType);
       }),
       DELETE: wrap((req) => {

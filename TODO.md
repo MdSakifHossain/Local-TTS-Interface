@@ -12,16 +12,6 @@
 
 ## Steps
 
-- [ ] **MP3 download via on-demand ffmpeg conversion** — fully designed and
-  machine-verified in `HANDOFF.md` ("Current state" section). One session is
-  expected to finish it; if a session is interrupted, resume at the first
-  unticked subtask (the code state tells the story). Subtasks are in
-  dependency order — each leaves a working tree:
-  - [ ] Backend: `backend/src/audio/convert.js` (`findFfmpeg` + `toMp3`)
-    and the `?format=mp3` branch on `GET /api/audio/:id` in `routes.js`
-  - [ ] Tests: `routes.test.js` — mp3 happy path (hand-crafted valid WAV),
-    unknown-id 404, empty-`PATH` 503 with the pacman hint
-  - [ ] Frontend: wire the dead "Download (.mp3)" menu item in
-    `chat-thread.tsx` — fetch-first, alert-on-failure, blob download
-  - [ ] Docs: `backend/README.md` endpoint row, ffmpeg line in
-    `docs/environment.md`, clear `HANDOFF.md`, commit
+- [x] **MP3 download via on-demand ffmpeg conversion** — done: on-demand
+  conversion (`backend/src/audio/convert.js`), `?format=mp3` on
+  `GET /api/audio/:id`, tests, frontend menu item, docs.
