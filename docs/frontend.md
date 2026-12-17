@@ -102,7 +102,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   in a plain `group relative flex w-fit` wrapper that only provides the
   hover group + positioning context for the three-dot menu. The reply row
   also carries a `MessageFooter` with the model meta
-  (`ModelId capitalized · prettyVoice`).
+  (`ModelId` with each dash-separated segment capitalized — model name and
+  the model/mmproj quant suffixes — `· prettyVoice`).
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
   empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
   controller inside `ChatThread` (same pattern as the old library sheet —

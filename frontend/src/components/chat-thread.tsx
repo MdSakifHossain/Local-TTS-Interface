@@ -188,9 +188,14 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
               {turns.map((record) => {
                 const time = formatTime(record.createdAt)
                 const meta = [
-                  // Capitalize only the model name; voice is already pretty.
+                  // Capitalize each dash-separated segment: model name plus
+                  // the model/mmproj quant suffixes (f32, q8_0, ...) are all
+                  // lowercase in the id. Voice is already pretty.
                   record.modelId &&
-                    record.modelId.charAt(0).toUpperCase() + record.modelId.slice(1),
+                    record.modelId
+                      .split("-")
+                      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                      .join("-"),
                   record.voice ? prettyVoice(record.voice) : null,
                 ]
                   .filter(Boolean)
