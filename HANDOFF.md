@@ -14,10 +14,14 @@ Rules:
 
 ---
 
-**Current state:** Step 4 done — `backend/README.md` documents the `text`
-field on audio records (speak endpoint row + record description paragraph).
-Also fixed stale test counts (88 → 96, matching step 3's new tests).
+**Current state:** Step 5 done — chat primitives installed via
+`bunx --bun shadcn@latest add message bubble message-scroller` in `frontend/`
+(creates `src/components/ui/{message,bubble,message-scroller}.tsx`; adds
+dependency `@shadcn/react`; `button.tsx` skipped as identical). Imports are
+consistent with existing registry files (`cn` from the `cn` package, which
+`src/lib/utils.ts` re-exports). tsc clean, `bun test` 96 pass.
 
-**Next step:** TODO.md step 5 (install shadcn chat primitives in `frontend/`:
-`bunx --bun shadcn@latest add message bubble message-scroller`). Use the
-shadcn skill; never hand-edit registry files.
+**Next step:** TODO.md step 6 — review the added registry files, fix any
+hardcoded import paths (shadcn skill workflow). Note: the three new files
+already use the project's `cn` import style; the review should still read them
+in full (composition, missing sub-components, icon library).

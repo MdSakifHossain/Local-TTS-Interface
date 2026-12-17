@@ -45,7 +45,7 @@ command**. "Clear all" becomes **Clear chat**.
   passes.
 - [x] **Step 4** — Backend: document `text` on the record + speak endpoint in
   `backend/README.md`.
-- [ ] **Step 5** — Frontend: install chat primitives from `frontend/`:
+- [x] **Step 5** — Frontend: install chat primitives from `frontend/`:
   `bunx --bun shadcn@latest add message bubble message-scroller`.
 - [ ] **Step 6** — Frontend: review the added registry files, fix any
   hardcoded import paths (shadcn skill workflow).
