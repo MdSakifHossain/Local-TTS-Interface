@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { speakModel } from "@/lib/api"
-import { AudioLines } from "lucide-react"
+import { SendHorizonal } from "lucide-react"
 import { useState } from "react"
 
 // `status` is the selected model's `/status` payload ({ busy, queue }) —
@@ -128,11 +128,11 @@ export function SpeakCard({
             <InputGroupButton
               type="submit"
               variant="default"
-              size="sm"
+              size="default"
               disabled={speaking || !text.trim()}
             >
-              <AudioLines data-icon="inline-start" />
-              {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Generate"}
+              {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Send"}
+              <SendHorizonal data-icon="inline-start" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

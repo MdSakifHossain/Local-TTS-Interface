@@ -45,6 +45,7 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
 import {
@@ -162,7 +163,11 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyTitle>No messages yet</EmptyTitle>
+          <EmptyMedia variant="icon">
+            {/* <FolderIcon /> */}
+            <img src="/vite.svg" alt="Welcome" />
+          </EmptyMedia>
+          <EmptyTitle>Welcome to the chat</EmptyTitle>
           <EmptyDescription>
             Type something in the composer and the generated audio will show up
             here as a reply.
