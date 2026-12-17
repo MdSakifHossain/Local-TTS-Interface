@@ -72,6 +72,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
 | POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
 | GET | `/api/audio` | library, newest first |
+| DELETE | `/api/audio` | clear the library — remove every record + file |
 | GET | `/api/audio/:id` | stream the WAV |
 | DELETE | `/api/audio/:id` | remove record + file |
 
@@ -104,9 +105,10 @@ static fallback. Records also carry `text`: the full spoken text as sent to
 `speak`, so each record is a self-contained turn for the chat interface (the
 thread renders the stored text as the user bubble); `null` for records saved
 before this field existed. Records also carry `command`: the spawned
-`llama-tts` argv joined (same string as the server log line); kept for
-diagnostics — the UI shows a live preview built client-side instead; `null`
-for records saved before this field existed.
+`llama-tts` argv joined (same string as the server log line); the UI shows
+it read-only via the reply's three-dot menu → "Show command"
+(`docs/decisions.md` "Chat interface"); `null` for records saved before
+this field existed.
 
 ## Lifecycle
 

@@ -61,17 +61,16 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   chat thread (`ChatThread`, with its own `MessageScroller` viewport) fills
   the `main` (`flex-1 min-h-0 overflow-hidden`), and the composer stays
   visible below it at all times.
-- Command block (`command-block.tsx`): renders a llama-tts command string
-  (`command` prop) styled like the shadcn code-block demo — `command.sh`
-  title + wrap-toggle/download/copy actions, numbered, bash-highlighted
-  lines (`useHighlightedCode`). Always dark: wrapped in a local `.dark`
-  div, and the shiki highlighter uses synthwave-84 for both token vars (see
-  `src/lib/highlighter.tsx`). Owns `formatCommand` (pretty-print), the
-  download helper, and `buildPreviewCommand` (mirrors the backend's
-  `buildLlamaTtsArgs`; output path shown as `<output.wav>`) — the live
-  keystroke preview was removed with the old audio panel in step 10; the
-  stored per-record `record.command` will feed it via the reply menu in
-  step 11.
+- Command block (`command-block.tsx`): read-only view of the stored
+  `record.command` string, styled like the shadcn code-block demo —
+  "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
+  numbered, bash-highlighted lines (`useHighlightedCode`). Always dark:
+  wrapped in a local `.dark` div, and the shiki highlighter uses
+  synthwave-84 for both token vars (see `src/lib/highlighter.tsx`). Owns
+  `formatCommand` (pretty-print: one flag per line, `\` continuations).
+  Fed by the reply's three-dot menu → "Show command" — the live keystroke
+  preview and its `buildPreviewCommand` helper are gone; the command is a
+  stored string (`docs/decisions.md` "Chat interface").
 - Chat thread (`chat-thread.tsx`, wired into `App.tsx` in step 10):
   `ChatThread({ refreshKey, pending })` fetches
   `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
@@ -93,7 +92,17 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `activeId` state + ref, `playingId` synced via onPlay/onPause/onEnded/onError,
   `togglePlay` loads another record / toggles the active one, new src
   auto-plays; an effect stops playback when the active record disappears from
-  a re-fetch). Only one clip plays at a time.
+  a re-fetch). Only one clip plays at a time. Each reply with a stored
+  `command` carries a three-dot `DropdownMenu` → "Show command" → one
+  shared `Dialog` rendering `CommandBlock`; records without `command` get no
+  menu (nothing to show).
+- App shell (`App.tsx`): header = logo/title, a ghost trash-icon
+  **Clear chat** button, and the API-version badge (`offline` /
+  `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
+  (destructive defaults — its first real usage) → `clearAudio()`; on success
+  the dialog closes and `audioKey` bumps so the thread re-fetches empty, on
+  failure `alert(err.message)`. When a generation finishes (`onGenerated`)
+  `App` bumps `audioKey` and plays the `/sfx/completion.wav` chime.
 - Pending generation (step 9): `ChatThread` takes a `pending` prop
   (`null` or `{ text }`). While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a

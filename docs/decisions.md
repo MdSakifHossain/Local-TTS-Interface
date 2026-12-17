@@ -57,6 +57,33 @@ checks"). Settled points:
    error (not an opaque 502) before spawning; the audio library and model
    listing keep working when things are missing.
 
+## Chat interface (decided 2026-12-17; implemented — chat-evolution steps 1–13)
+
+The UI is a long chat thread: you send text (model/voice selected in the
+composer), the generated audio appears as the reply. The thread *is* the
+history — the old library sheet and audio panel are gone. Settled points:
+
+1. **Persistence stays in the backend.** The audio record gains a `text`
+   field — each record is a self-contained turn. No new message entity, no
+   frontend-only storage. Old records without `text` render as audio-only
+   (no user row).
+2. **Layout (option A — flat/alternating):** user bubble `align="end"`,
+   audio-reply bubble `align="start"`, oldest at the top. No special actions
+   on bubbles except a three-dot menu on replies with **Show command**.
+   "Clear all" becomes **Clear chat**.
+3. **The command is a stored string** (`record.command` — the spawned
+   `llama-tts` argv, same string as the server log line). The live
+   keystroke-updated preview is gone. Per reply: three-dot menu →
+   "Show command" → `CommandBlock` inside a dialog.
+4. **No per-bubble download/delete.** Only **Clear chat** remains
+   (`ConfirmDialog` → `DELETE /api/audio`).
+5. **Backend untouched by the UI change:** queue/one-shot spawn/status
+   polling as-is (`#2`, `#3` above); the API still lists newest-first, the
+   thread reverses for display.
+6. Chat primitives (`message`, `bubble`, `message-scroller`) installed via
+   `bunx --bun shadcn@latest add` from `frontend/` — registry files never
+   hand-edited (`docs/frontend.md` rule).
+
 ## Scope (user-confirmed 2026-12-12 — don't revisit without asking)
 
 - **English-only, and that is final.** English is the priority; no other
