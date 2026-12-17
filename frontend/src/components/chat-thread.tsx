@@ -342,6 +342,10 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                                     <DownloadIcon />
                                     Download (.wav)
                                   </DropdownMenuItem>
+                                  <DropdownMenuItem>
+                                    <DownloadIcon />
+                                    Download (.mp3)
+                                  </DropdownMenuItem>
                                 </DropdownMenuGroup>
                               </DropdownMenuContent>
                             </DropdownMenu>
