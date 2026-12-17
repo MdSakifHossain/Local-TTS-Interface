@@ -15,7 +15,9 @@
 // was stored) → dialog rendering `CommandBlock`, and "Download audio"
 // (always available). User rows carry the same three-dot menu → "Copy
 // message" (clipboard) and "Edit prompt" (puts the text back into the
-// composer via `onEditPrompt`, caret at the end).
+// composer via `onEditPrompt`, caret at the end). Reports its record count
+// upward via `onCountChange` so App can hide the header's "Clear chat"
+// button when there is nothing to delete.
 
 import { CommandBlock } from "@/components/command-block"
 import {
@@ -113,7 +115,12 @@ function downloadAudio(record) {
   link.click()
 }
 
-export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
+export function ChatThread({
+  refreshKey = 0,
+  pending = null,
+  onEditPrompt,
+  onCountChange,
+}) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [playingId, setPlayingId] = useState(null)
@@ -156,6 +163,12 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
       setPlayingId(null)
     }
   }, [records, activeId, player])
+
+  // Report the record count upward (App hides the "Clear chat" button when
+  // there is nothing to delete).
+  useEffect(() => {
+    onCountChange?.(records.length)
+  }, [records, onCountChange])
 
   useEffect(() => {
     let cancelled = false

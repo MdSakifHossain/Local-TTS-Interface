@@ -54,6 +54,9 @@ export function App() {
   // "Clear chat" confirmation flow: dialog open + async action in flight.
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
+  // Record count reported by ChatThread — the trash button (and its
+  // Ctrl+Shift+D shortcut) only show/work when there is something to delete.
+  const [recordCount, setRecordCount] = useState(0)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
   // Selected voice (controlled by App); reset to the model default whenever
@@ -119,16 +122,17 @@ export function App() {
 
   // Ctrl+Shift+D opens the "Clear chat" confirmation — same as clicking the
   // trash button in the header (the dialog still requires confirming).
+  // Gated on recordCount like the button itself: nothing to delete → no-op.
   useEffect(() => {
     function onKeyDown(e) {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault()
-        setClearOpen(true)
+        if (recordCount > 0) setClearOpen(true)
       }
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
+  }, [recordCount])
 
   // Speak failed with a readiness 503: re-check availability with fresh
   // data and show the matching native alert (docs/decisions.md "Readiness
@@ -192,14 +196,16 @@ export function App() {
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Clear chat"
-            onClick={() => setClearOpen(true)}
-          >
-            <Trash2Icon />
-          </Button>
+          {recordCount > 0 && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear chat"
+              onClick={() => setClearOpen(true)}
+            >
+              <Trash2Icon />
+            </Button>
+          )}
           {health ? (
             <Badge variant="secondary">API v{health.version}</Badge>
           ) : (
@@ -224,6 +230,7 @@ export function App() {
           refreshKey={audioKey}
           pending={generating && pendingText != null ? { text: pendingText } : null}
           onEditPrompt={handleEditPrompt}
+          onCountChange={setRecordCount}
         />
       </main>
 

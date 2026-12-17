@@ -75,7 +75,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
 - Chat thread (`chat-thread.tsx`, wired into `App.tsx` in step 10):
-  `ChatThread({ refreshKey, pending, onEditPrompt })` fetches
+  `ChatThread({ refreshKey, pending, onEditPrompt, onCountChange })` fetches
   `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
   `refreshKey` changes (new record, clear chat). The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
@@ -123,7 +123,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
   window-level keydown listener in `App.tsx` opens the same confirmation
-  dialog), and the API-version badge (`offline` /
+  dialog; both are gated on `recordCount > 0`, reported by `ChatThread` via
+  its `onCountChange` prop, so the button hides when the chat is empty), and
+  the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
   (destructive defaults — its first real usage) → `clearAudio()`; on success
   the dialog closes and `audioKey` bumps so the thread re-fetches empty, on
