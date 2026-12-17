@@ -79,11 +79,15 @@ export function SpeakCard({
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
             onKeyDown={(event) => {
-              // Shift+Enter submits (generates); plain Enter stays a newline
-              // so multi-line text works.
-              if (event.key === "Enter" && event.shiftKey) {
+              // Ctrl+Enter submits (generates); Shift+Enter does nothing
+              // (swallowed, no newline); plain Enter stays a newline so
+              // multi-line text works.
+              if (event.key !== "Enter") return
+              if (event.ctrlKey || event.metaKey) {
                 event.preventDefault()
                 event.currentTarget.form?.requestSubmit()
+              } else if (event.shiftKey) {
+                event.preventDefault()
               }
             }}
             placeholder="Type something to speak…"
