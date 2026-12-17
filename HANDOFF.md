@@ -14,14 +14,25 @@ Rules:
 
 ---
 
-**Current state:** Step 5 done — chat primitives installed via
-`bunx --bun shadcn@latest add message bubble message-scroller` in `frontend/`
-(creates `src/components/ui/{message,bubble,message-scroller}.tsx`; adds
-dependency `@shadcn/react`; `button.tsx` skipped as identical). Imports are
-consistent with existing registry files (`cn` from the `cn` package, which
-`src/lib/utils.ts` re-exports). tsc clean, `bun test` 96 pass.
+**Current state:** Step 6 done — reviewed `src/components/ui/{message,bubble,message-scroller}.tsx`
+against the shadcn skill rules; **no fixes needed**:
 
-**Next step:** TODO.md step 6 — review the added registry files, fix any
-hardcoded import paths (shadcn skill workflow). Note: the three new files
-already use the project's `cn` import style; the review should still read them
-in full (composition, missing sub-components, icon library).
+- Imports OK: `cn` from `"cn"` (matches every existing registry file here;
+  `src/lib/utils.ts` re-exports it), `@/components/ui/button` alias OK,
+  `ArrowDownIcon` from `lucide-react` matches `iconLibrary: lucide`.
+- `@shadcn/react/message-scroller` verified at runtime: exports
+  `MessageScroller.{Provider,Root,Viewport,Content,Item,Button}` + the three
+  hooks; `Button` has the `icon-sm` size variant the scroller button defaults to.
+- CSS utilities all resolve: `scroll-fade-b`/`shimmer` come from
+  `shadcn/tailwind.css` (already imported in `index.css`); `scrollbar-thin` /
+  `scrollbar-gutter-stable` / `scrollbar-thumb-*` are native Tailwind 4.3
+  utilities. No `index.css` changes needed.
+- Composition matches `rules/chat.md` (base-ui `render` pattern, not `asChild`;
+  semantic color tokens throughout).
+
+tsc clean, `bun test` 96 pass.
+
+**Next step:** TODO.md step 7 — chat thread component: fetch `GET /api/audio`,
+reverse to oldest-first, render alternating `Message` rows (user text +
+model/voice/time meta; reply row still placeholder). Follow `rules/chat.md`:
+`MessageScrollerItem` per row, `MessageScrollerButton`.

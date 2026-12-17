@@ -47,7 +47,7 @@ command**. "Clear all" becomes **Clear chat**.
   `backend/README.md`.
 - [x] **Step 5** — Frontend: install chat primitives from `frontend/`:
   `bunx --bun shadcn@latest add message bubble message-scroller`.
-- [ ] **Step 6** — Frontend: review the added registry files, fix any
+- [x] **Step 6** — Frontend: review the added registry files, fix any
   hardcoded import paths (shadcn skill workflow).
 - [ ] **Step 7** — Frontend: chat thread component — fetch `GET /api/audio`,
   reverse to oldest-first, render alternating `Message` rows (user text +
