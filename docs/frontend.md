@@ -121,7 +121,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `group` wrapper; it is `opacity-0` until the player is hovered
   (`group-hover:opacity-100`) or the button is keyboard-focused.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
-  **Clear chat** button, and the API-version badge (`offline` /
+  **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
+  window-level keydown listener in `App.tsx` opens the same confirmation
+  dialog), and the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
   (destructive defaults — its first real usage) → `clearAudio()`; on success
   the dialog closes and `audioKey` bumps so the thread re-fetches empty, on

@@ -117,6 +117,19 @@ export function App() {
     }
   }, [selectedModelId])
 
+  // Ctrl+Shift+D opens the "Clear chat" confirmation — same as clicking the
+  // trash button in the header (the dialog still requires confirming).
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "d") {
+        e.preventDefault()
+        setClearOpen(true)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   // Speak failed with a readiness 503: re-check availability with fresh
   // data and show the matching native alert (docs/decisions.md "Readiness
   // checks" #1–#3). Falls back to the backend's descriptive message.
