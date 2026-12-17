@@ -244,13 +244,13 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                               render={
                                 <Button
                                   variant="ghost"
-                                  size="icon-sm"
+                                  size="icon-lg"
                                   aria-label="Reply options"
                                   className="absolute left-full top-1/2 ml-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                                 />
                               }
                             >
-                              <MoreVerticalIcon />
+                              <MoreVerticalIcon className="size-5" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="start">
                               <DropdownMenuGroup>
