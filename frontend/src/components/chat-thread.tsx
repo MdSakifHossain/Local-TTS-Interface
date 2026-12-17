@@ -220,7 +220,9 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                   record.modelId &&
                     record.modelId
                       .split("-")
-                      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                      .map(
+                        (part) => part.charAt(0).toUpperCase() + part.slice(1)
+                      )
                       .join("-"),
                   record.voice ? prettyVoice(record.voice) : null,
                 ]
@@ -245,7 +247,11 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                           </MessageAvatar>
                           <MessageContent>
                             <Bubble align="end">
-                              <BubbleContent>{record.text}</BubbleContent>
+                              {/* whitespace-pre-line: keep the user's newlines
+                                (HTML collapses \n to a space by default). */}
+                              <BubbleContent className="whitespace-pre-line">
+                                {record.text}
+                              </BubbleContent>
                               {/* Three-dot menu floats just left of the
                                 bubble, revealed on hover/focus — same
                                 pattern as the reply-side menu. */}
@@ -340,7 +346,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                                 }
                               </AudioPlayerPlay>
                               <AudioPlayerSeek />
-                              <AudioPlayerTime type="remaining" />
+                              <AudioPlayerTime type="current" />
                               <AudioPlayerRate />
                             </AudioPlayer>
                             {/* Three-dot menu floats just past the player's
@@ -405,7 +411,9 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                       </MessageAvatar>
                       <MessageContent>
                         <Bubble align="end">
-                          <BubbleContent>{pending.text}</BubbleContent>
+                          <BubbleContent className="whitespace-pre-line">
+                            {pending.text}
+                          </BubbleContent>
                         </Bubble>
                       </MessageContent>
                     </Message>

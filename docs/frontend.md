@@ -86,8 +86,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`Avatar` + `AvatarImage` + `AvatarFallback`: user rows use
   `public/user.svg` with fallback "You", reply rows use `public/vite.svg`
   with fallback "AI"): user `Message align="end"`
-  (`Bubble` with the record's `text` + `MessageFooter` showing just
-  `formatTime(createdAt)`; records without `text` — older
+  (`Bubble` with the record's `text` — `BubbleContent` carries
+  `whitespace-pre-line` so the user's newlines survive, HTML's default
+  `white-space: normal` collapses `\n` to a space — + `MessageFooter` showing
+  just `formatTime(createdAt)`; records without `text` — older
   entries — render audio-only, no user row). The user's bubble carries the
   same three-dot menu as the replies (trigger inside the `Bubble`, which is
   already `relative group/bubble`; floats just left of the bubble,
