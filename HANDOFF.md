@@ -14,25 +14,23 @@ Rules:
 
 ---
 
-**Current state:** Step 6 done — reviewed `src/components/ui/{message,bubble,message-scroller}.tsx`
-against the shadcn skill rules; **no fixes needed**:
+**Current state:** Step 7 done — created `frontend/src/components/chat-thread.tsx`
+(`ChatThread({ refreshKey })`, documented in `docs/frontend.md`). Fetches
+`GET /api/audio` itself, re-fetches on `refreshKey` change, reverses
+newest-first → oldest-first. Per record: `MessageScrollerItem`
+(`messageId`, `scrollAnchor`) wrapping a `MessageGroup` with a user
+`Message align="end"` (Bubble text + footer meta `modelId · voice · time`;
+records without `text` skip the user row — audio-only) and a placeholder
+reply `Message align="start"` (muted Bubble). `MessageScrollerProvider
+autoScroll` + `MessageScrollerButton`. Loading → centered `Spinner`, empty →
+`Empty`. Follows `rules/chat.md`. **Not wired into `App.tsx` yet — that's
+step 10.** `messageId`/`scrollAnchor` props verified against
+`@shadcn/react` type defs. tsc clean, `vite build` OK, `bun test` 96 pass.
 
-- Imports OK: `cn` from `"cn"` (matches every existing registry file here;
-  `src/lib/utils.ts` re-exports it), `@/components/ui/button` alias OK,
-  `ArrowDownIcon` from `lucide-react` matches `iconLibrary: lucide`.
-- `@shadcn/react/message-scroller` verified at runtime: exports
-  `MessageScroller.{Provider,Root,Viewport,Content,Item,Button}` + the three
-  hooks; `Button` has the `icon-sm` size variant the scroller button defaults to.
-- CSS utilities all resolve: `scroll-fade-b`/`shimmer` come from
-  `shadcn/tailwind.css` (already imported in `index.css`); `scrollbar-thin` /
-  `scrollbar-gutter-stable` / `scrollbar-thumb-*` are native Tailwind 4.3
-  utilities. No `index.css` changes needed.
-- Composition matches `rules/chat.md` (base-ui `render` pattern, not `asChild`;
-  semantic color tokens throughout).
-
-tsc clean, `bun test` 96 pass.
-
-**Next step:** TODO.md step 7 — chat thread component: fetch `GET /api/audio`,
-reverse to oldest-first, render alternating `Message` rows (user text +
-model/voice/time meta; reply row still placeholder). Follow `rules/chat.md`:
-`MessageScrollerItem` per row, `MessageScrollerButton`.
+**Next step:** TODO.md step 8 — reply bubble holds a compact audio player;
+one shared `useAudioPlayer` controller (pattern from old `library-sheet.tsx`:
+hook owns the audio element, `playingId` synced via onPlay/onPause/onEnded/
+onError, active record tracked in a ref + state) so only one clip plays at a
+time. Put the controller in `ChatThread` and replace the placeholder Bubble
+content with the compact `AudioPlayer` from `audio-record-row.tsx`
+(play/seek/remaining-time/rate pill; inactive rows load via `onTogglePlay`).

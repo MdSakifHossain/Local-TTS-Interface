@@ -83,6 +83,22 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   wrapped in a local `.dark` div, and the shiki highlighter uses synthwave-84
   for both token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
   (pretty-print) and the download helper.
+- Chat thread (`chat-thread.tsx`, added in step 7 — **not yet wired into
+  `App.tsx`**, that's step 10): `ChatThread({ refreshKey })` fetches
+  `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
+  `refreshKey` changes (new record, clear chat). The API's newest-first list
+  is reversed so the oldest turn sits at the top. One turn per record:
+  `MessageScrollerProvider autoScroll` → `MessageScroller` →
+  `MessageScrollerViewport` → `MessageScrollerContent` → per-record
+  `MessageScrollerItem` (`messageId`, `scrollAnchor` — the user's row is the
+  anchor) wrapping a `MessageGroup` of two rows: user `Message align="end"`
+  (`Bubble` with the record's `text` + `MessageFooter` meta
+  `modelId · prettyVoice · formatTime`; records without `text` — older
+  entries — render audio-only, no user row) and a placeholder reply
+  `Message align="start"` (muted `Bubble`, "Audio placeholder" — step 8
+  replaces its content with the shared-player `AudioPlayer`).
+  `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
+  empty = `Empty`.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

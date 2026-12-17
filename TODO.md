@@ -49,7 +49,7 @@ command**. "Clear all" becomes **Clear chat**.
   `bunx --bun shadcn@latest add message bubble message-scroller`.
 - [x] **Step 6** — Frontend: review the added registry files, fix any
   hardcoded import paths (shadcn skill workflow).
-- [ ] **Step 7** — Frontend: chat thread component — fetch `GET /api/audio`,
+- [x] **Step 7** — Frontend: chat thread component — fetch `GET /api/audio`,
   reverse to oldest-first, render alternating `Message` rows (user text +
   model/voice/time meta; reply row still placeholder). Follow
   `rules/chat.md`: `MessageScrollerItem` per row, `MessageScrollerButton`.
