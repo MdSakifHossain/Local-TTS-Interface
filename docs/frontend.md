@@ -88,7 +88,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   entries — render audio-only, no user row) and a reply
   `Message align="start"` (muted `Bubble` holding the compact shared-player
   `AudioPlayer`: play/seek/remaining-time/rate pill, `shortcuts={false}` —
-  the shared controller would make per-row shortcuts fight).
+  the shared controller would make per-row shortcuts fight; the player
+  carries a 1px `border-border` + `rounded-lg` + small padding so it reads
+  as a distinct chip against the muted bubble).
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
   empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
   controller inside `ChatThread` (same pattern as the old library sheet —

@@ -211,7 +211,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                             <BubbleContent className="flex items-center">
                               <AudioPlayer
                                 player={player}
-                                className="w-72"
+                                className="w-72 rounded-lg border border-border p-1.5"
                                 // Shared controller: keyboard shortcuts on one
                                 // row would fight the others.
                                 shortcuts={false}
