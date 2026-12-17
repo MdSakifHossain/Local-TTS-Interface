@@ -79,6 +79,32 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
+// Rows that aren't the active record render this frozen controller, so
+// their playhead, time and play icon stay still instead of tracking the
+// shared player (the shared controller is intentional — one clip at a
+// time — but only the playing row should reflect it).
+const IDLE_PLAYER = {
+  buffered: 0,
+  currentTime: 0,
+  duration: 0,
+  element: null,
+  error: null,
+  loop: false,
+  muted: false,
+  pause: () => {},
+  playbackRate: 1,
+  playing: false,
+  seek: () => {},
+  setLoop: () => {},
+  setMuted: () => {},
+  setPlaybackRate: () => {},
+  setVolume: () => {},
+  status: "idle",
+  time: { subscribe: () => () => {} },
+  toggle: async () => {},
+  volume: 1,
+}
+
 // Downloads a record's audio file with its stored filename.
 function downloadAudio(record) {
   const link = document.createElement("a")
@@ -278,7 +304,9 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                               three-dot menu. */}
                           <div className="group relative flex w-fit items-center">
                             <AudioPlayer
-                              player={player}
+                              player={
+                                activeId === record.id ? player : IDLE_PLAYER
+                              }
                               // Pill with an opaque card background, border,
                               // and shadow so it reads as sitting on top of
                               // the page background instead of blending in.
