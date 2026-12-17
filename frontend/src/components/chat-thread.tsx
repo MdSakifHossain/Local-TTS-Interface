@@ -164,7 +164,6 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            {/* <FolderIcon /> */}
             <img src="/vite.svg" alt="Welcome" />
           </EmptyMedia>
           <EmptyTitle>Welcome to the chat</EmptyTitle>
