@@ -13,6 +13,7 @@
 // was stored) → dialog rendering `CommandBlock`, and "Download audio"
 // (always available).
 
+import { CommandBlock } from "@/components/command-block"
 import {
   AudioPlayer,
   AudioPlayerPlay,
@@ -22,7 +23,6 @@ import {
 } from "@/components/ui/audio-player"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
-import { CommandBlock } from "@/components/command-block"
 import {
   Dialog,
   DialogContent,
@@ -62,7 +62,13 @@ import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
 import { prettyVoice } from "@/lib/voices"
-import { DownloadIcon, MoreVerticalIcon, Pause, Play, TerminalIcon } from "lucide-react"
+import {
+  DownloadIcon,
+  MoreVerticalIcon,
+  Pause,
+  Play,
+  TerminalIcon,
+} from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 // Downloads a record's audio file with its stored filename.
@@ -163,166 +169,176 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
 
   return (
     <>
-    <MessageScrollerProvider autoScroll>
-      <MessageScroller>
-        <MessageScrollerViewport>
-          <MessageScrollerContent className="px-4 py-6">
-            {turns.map((record) => {
-              const meta = [
-                record.modelId,
-                record.voice ? prettyVoice(record.voice) : null,
-                formatTime(record.createdAt),
-              ]
-                .filter(Boolean)
-                .join(" · ")
-              return (
-                <MessageScrollerItem
-                  key={record.id}
-                  messageId={record.id}
-                  scrollAnchor
-                >
-                  <MessageGroup>
-                    {/* Records without text (older entries) are audio-only:
+      <MessageScrollerProvider autoScroll>
+        <MessageScroller>
+          <MessageScrollerViewport>
+            <MessageScrollerContent className="px-4 py-6">
+              {turns.map((record) => {
+                const meta = [
+                  record.modelId,
+                  record.voice ? prettyVoice(record.voice) : null,
+                  formatTime(record.createdAt),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+                return (
+                  <MessageScrollerItem
+                    key={record.id}
+                    messageId={record.id}
+                    scrollAnchor
+                  >
+                    <MessageGroup>
+                      {/* Records without text (older entries) are audio-only:
                         no user row, just the reply. */}
-                    {record.text && (
-                      <Message align="end">
+                      {record.text && (
+                        <Message align="end">
+                          <MessageContent>
+                            <MessageHeader>You</MessageHeader>
+                            <Bubble align="end">
+                              <BubbleContent>{record.text}</BubbleContent>
+                            </Bubble>
+                            <MessageFooter>{meta}</MessageFooter>
+                          </MessageContent>
+                        </Message>
+                      )}
+                      <Message align="start">
                         <MessageContent>
-                          <MessageHeader>You</MessageHeader>
-                          <Bubble align="end">
-                            <BubbleContent>{record.text}</BubbleContent>
-                          </Bubble>
-                          <MessageFooter>{meta}</MessageFooter>
-                        </MessageContent>
-                      </Message>
-                    )}
-                    <Message align="start">
-                      <MessageContent>
-                        <Bubble align="start" variant="muted" className="group">
-                          <BubbleContent className="flex items-center">
-                            <AudioPlayer
-                              player={player}
-                              className="w-72"
-                              // Shared controller: keyboard shortcuts on one
-                              // row would fight the others.
-                              shortcuts={false}
-                            >
-                              <AudioPlayerPlay
-                                className="size-8"
-                                // Not this record's turn: the shared player
-                                // has no src, so the built-in toggle would be
-                                // a no-op (and the button disabled). Load and
-                                // play this record through the parent instead.
-                                // Props must be spread conditionally:
-                                // mergeProps lets explicit `undefined` values
-                                // override the internal ones.
-                                {...(activeId === record.id
-                                  ? {}
-                                  : {
-                                      disabled: false,
-                                      onClick: () => togglePlay(record),
-                                    })}
+                          <Bubble
+                            align="start"
+                            variant="muted"
+                            className="group"
+                          >
+                            <BubbleContent className="flex items-center">
+                              <AudioPlayer
+                                player={player}
+                                className="w-72"
+                                // Shared controller: keyboard shortcuts on one
+                                // row would fight the others.
+                                shortcuts={false}
                               >
-                                {({ playing }) =>
-                                  playing ? (
-                                    <Pause data-icon="inline-start" size={16} />
-                                  ) : (
-                                    <Play data-icon="inline-start" size={16} />
-                                  )
-                                }
-                              </AudioPlayerPlay>
-                              <AudioPlayerSeek />
-                              <AudioPlayerTime type="remaining" />
-                              <AudioPlayerRate />
-                            </AudioPlayer>
-                          </BubbleContent>
-                          {/* Three-dot menu lives outside the bubble content
+                                <AudioPlayerPlay
+                                  className="size-8"
+                                  // Not this record's turn: the shared player
+                                  // has no src, so the built-in toggle would be
+                                  // a no-op (and the button disabled). Load and
+                                  // play this record through the parent instead.
+                                  // Props must be spread conditionally:
+                                  // mergeProps lets explicit `undefined` values
+                                  // override the internal ones.
+                                  {...(activeId === record.id
+                                    ? {}
+                                    : {
+                                        disabled: false,
+                                        onClick: () => togglePlay(record),
+                                      })}
+                                >
+                                  {({ playing }) =>
+                                    playing ? (
+                                      <Pause
+                                        data-icon="inline-start"
+                                        size={16}
+                                      />
+                                    ) : (
+                                      <Play
+                                        data-icon="inline-start"
+                                        size={16}
+                                      />
+                                    )
+                                  }
+                                </AudioPlayerPlay>
+                                <AudioPlayerSeek />
+                                <AudioPlayerTime type="remaining" />
+                                <AudioPlayerRate />
+                              </AudioPlayer>
+                            </BubbleContent>
+                            {/* Three-dot menu lives outside the bubble content
                               (which reserves no space for it) and floats just
                               past the bubble's right edge, revealed on hover
                               over the reply block or keyboard focus. */}
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              render={
-                                <Button
-                                  variant="ghost"
-                                  size="icon-lg"
-                                  aria-label="Reply options"
-                                  className="absolute left-full top-1/2 ml-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                                />
-                              }
-                            >
-                              <MoreVerticalIcon className="size-5" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start">
-                              <DropdownMenuGroup>
-                                {record.command && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger
+                                render={
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-lg"
+                                    aria-label="Reply options"
+                                    className="absolute top-1/2 left-full ml-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                                  />
+                                }
+                              >
+                                <MoreVerticalIcon className="size-4" />
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                <DropdownMenuGroup>
+                                  {record.command && (
+                                    <DropdownMenuItem
+                                      onClick={() => setCommandRecord(record)}
+                                    >
+                                      <TerminalIcon />
+                                      Show command
+                                    </DropdownMenuItem>
+                                  )}
                                   <DropdownMenuItem
-                                    onClick={() => setCommandRecord(record)}
+                                    onClick={() => downloadAudio(record)}
                                   >
-                                    <TerminalIcon />
-                                    Show command
+                                    <DownloadIcon />
+                                    Download audio
                                   </DropdownMenuItem>
-                                )}
-                                <DropdownMenuItem
-                                  onClick={() => downloadAudio(record)}
-                                >
-                                  <DownloadIcon />
-                                  Download audio
-                                </DropdownMenuItem>
-                              </DropdownMenuGroup>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                </DropdownMenuGroup>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </Bubble>
+                        </MessageContent>
+                      </Message>
+                    </MessageGroup>
+                  </MessageScrollerItem>
+                )
+              })}
+              {/* Placeholder turn while generating: the user's text is shown
+                immediately, the reply is a shimmering stub until the record
+                arrives via `refreshKey`. */}
+              {pending && (
+                <MessageScrollerItem messageId="pending" scrollAnchor>
+                  <MessageGroup>
+                    <Message align="end">
+                      <MessageContent>
+                        <Bubble align="end">
+                          <BubbleContent>{pending.text}</BubbleContent>
+                        </Bubble>
+                      </MessageContent>
+                    </Message>
+                    <Message align="start">
+                      <MessageContent>
+                        <Bubble align="start" variant="muted">
+                          <BubbleContent>
+                            <span className="shimmer">Synthesizing…</span>
+                          </BubbleContent>
                         </Bubble>
                       </MessageContent>
                     </Message>
                   </MessageGroup>
                 </MessageScrollerItem>
-              )
-            })}
-            {/* Placeholder turn while generating: the user's text is shown
-                immediately, the reply is a shimmering stub until the record
-                arrives via `refreshKey`. */}
-            {pending && (
-              <MessageScrollerItem messageId="pending" scrollAnchor>
-                <MessageGroup>
-                  <Message align="end">
-                    <MessageContent>
-                      <Bubble align="end">
-                        <BubbleContent>{pending.text}</BubbleContent>
-                      </Bubble>
-                    </MessageContent>
-                  </Message>
-                  <Message align="start">
-                    <MessageContent>
-                      <Bubble align="start" variant="muted">
-                        <BubbleContent>
-                          <span className="shimmer">Synthesizing…</span>
-                        </BubbleContent>
-                      </Bubble>
-                    </MessageContent>
-                  </Message>
-                </MessageGroup>
-              </MessageScrollerItem>
-            )}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton />
-      </MessageScroller>
-    </MessageScrollerProvider>
-    {/* Shared "Show command" dialog — one instance, fed by whichever
+              )}
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+          <MessageScrollerButton />
+        </MessageScroller>
+      </MessageScrollerProvider>
+      {/* Shared "Show command" dialog — one instance, fed by whichever
         record's menu item was clicked. */}
-    <Dialog
-      open={commandRecord !== null}
-      onOpenChange={(open) => {
-        if (!open) setCommandRecord(null)
-      }}
-    >
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Command</DialogTitle>
-        </DialogHeader>
-        {commandRecord && <CommandBlock command={commandRecord.command} />}
-      </DialogContent>
-    </Dialog>
+      <Dialog
+        open={commandRecord !== null}
+        onOpenChange={(open) => {
+          if (!open) setCommandRecord(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Command</DialogTitle>
+          </DialogHeader>
+          {commandRecord && <CommandBlock command={commandRecord.command} />}
+        </DialogContent>
+      </Dialog>
     </>
   )
 }
