@@ -175,7 +175,8 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
     <>
       <MessageScrollerProvider autoScroll>
         <MessageScroller>
-          <MessageScrollerViewport>
+          {/* This outline none will not show a border like line when i click on the thread area and click d to toggle the light/dark mode. befor this, that would show a border like line and after this, it just stopped showing that line */}
+          <MessageScrollerViewport className="outline-none">
             <MessageScrollerContent className="px-4 py-6">
               {turns.map((record) => {
                 const meta = [
@@ -229,7 +230,9 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                                       Copy message
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
-                                      onClick={() => onEditPrompt?.(record.text)}
+                                      onClick={() =>
+                                        onEditPrompt?.(record.text)
+                                      }
                                     >
                                       <PencilIcon />
                                       Edit prompt
@@ -277,15 +280,9 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                               >
                                 {({ playing }) =>
                                   playing ? (
-                                    <Pause
-                                      data-icon="inline-start"
-                                      size={16}
-                                    />
+                                    <Pause data-icon="inline-start" size={16} />
                                   ) : (
-                                    <Play
-                                      data-icon="inline-start"
-                                      size={16}
-                                    />
+                                    <Play data-icon="inline-start" size={16} />
                                   )
                                 }
                               </AudioPlayerPlay>
