@@ -1,10 +1,19 @@
 // @ts-nocheck
 // Chat thread: one turn per backend audio record — the user's text row
-// (align="end") followed by a placeholder reply row (align="start") that
-// step 8 fills with the audio player. Records arrive newest-first from
-// GET /api/audio and are reversed here so the oldest sits at the top.
-// Re-fetches whenever `refreshKey` changes (new record, clear chat, ...).
+// (align="end") followed by a reply row (align="start") holding a compact
+// audio player. One shared `useAudioPlayer` controller (pattern from the
+// old library sheet) so only one clip plays at a time. Records arrive
+// newest-first from GET /api/audio and are reversed here so the oldest
+// sits at the top. Re-fetches whenever `refreshKey` changes (new record,
+// clear chat, ...).
 
+import {
+  AudioPlayer,
+  AudioPlayerPlay,
+  AudioPlayerRate,
+  AudioPlayerSeek,
+  AudioPlayerTime,
+} from "@/components/ui/audio-player"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import {
   Empty,
@@ -28,14 +37,54 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
+import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
 import { prettyVoice } from "@/lib/voices"
-import { useEffect, useState } from "react"
+import { Pause, Play } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 export function ChatThread({ refreshKey = 0 }) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
+  const [playingId, setPlayingId] = useState(null)
+  // Record loaded into the shared player. The hook owns the audio element,
+  // so playback survives a row unmounting on re-fetch.
+  const [activeId, setActiveId] = useState(null)
+  const activeIdRef = useRef(null)
+
+  const player = useAudioPlayer({
+    src: records.find((r) => r.id === activeId)?.url,
+    // New src auto-plays (play button on another record); re-clicking the
+    // active record goes through player.toggle() instead.
+    autoPlay: true,
+    onPlay: () => setPlayingId(activeIdRef.current),
+    onPause: () =>
+      setPlayingId((id) => (id === activeIdRef.current ? null : id)),
+    onEnded: () =>
+      setPlayingId((id) => (id === activeIdRef.current ? null : id)),
+    onError: () =>
+      setPlayingId((id) => (id === activeIdRef.current ? null : id)),
+  })
+
+  function togglePlay(record) {
+    if (activeIdRef.current === record.id) {
+      player.toggle()
+      return
+    }
+    activeIdRef.current = record.id
+    setActiveId(record.id)
+  }
+
+  // Stop playback if the active record disappears (e.g. clear chat).
+  useEffect(() => {
+    if (activeId && !records.some((r) => r.id === activeId)) {
+      player.pause()
+      activeIdRef.current = null
+      setActiveId(null)
+      setPlayingId(null)
+    }
+  }, [records, activeId, player])
 
   useEffect(() => {
     let cancelled = false
@@ -117,8 +166,42 @@ export function ChatThread({ refreshKey = 0 }) {
                     <Message align="start">
                       <MessageContent>
                         <Bubble align="start" variant="muted">
-                          <BubbleContent className="text-muted-foreground">
-                            Audio placeholder
+                          <BubbleContent>
+                            <AudioPlayer
+                              player={player}
+                              className="w-72"
+                              // Shared controller: keyboard shortcuts on one
+                              // row would fight the others.
+                              shortcuts={false}
+                            >
+                              <AudioPlayerPlay
+                                className="size-8"
+                                // Not this record's turn: the shared player
+                                // has no src, so the built-in toggle would be
+                                // a no-op (and the button disabled). Load and
+                                // play this record through the parent instead.
+                                // Props must be spread conditionally:
+                                // mergeProps lets explicit `undefined` values
+                                // override the internal ones.
+                                {...(activeId === record.id
+                                  ? {}
+                                  : {
+                                      disabled: false,
+                                      onClick: () => togglePlay(record),
+                                    })}
+                              >
+                                {({ playing }) =>
+                                  playing ? (
+                                    <Pause data-icon="inline-start" size={16} />
+                                  ) : (
+                                    <Play data-icon="inline-start" size={16} />
+                                  )
+                                }
+                              </AudioPlayerPlay>
+                              <AudioPlayerSeek />
+                              <AudioPlayerTime type="remaining" />
+                              <AudioPlayerRate />
+                            </AudioPlayer>
                           </BubbleContent>
                         </Bubble>
                       </MessageContent>

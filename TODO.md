@@ -53,7 +53,7 @@ command**. "Clear all" becomes **Clear chat**.
   reverse to oldest-first, render alternating `Message` rows (user text +
   model/voice/time meta; reply row still placeholder). Follow
   `rules/chat.md`: `MessageScrollerItem` per row, `MessageScrollerButton`.
-- [ ] **Step 8** — Frontend: reply bubble holds a compact audio player; one
+- [x] **Step 8** — Frontend: reply bubble holds a compact audio player; one
   shared `useAudioPlayer` controller (pattern from old `library-sheet.tsx`)
   so only one clip plays at a time.
 - [ ] **Step 9** — Frontend: pending "Synthesizing…" placeholder reply bubble

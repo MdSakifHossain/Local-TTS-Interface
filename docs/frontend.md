@@ -94,14 +94,21 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   anchor) wrapping a `MessageGroup` of two rows: user `Message align="end"`
   (`Bubble` with the record's `text` + `MessageFooter` meta
   `modelId · prettyVoice · formatTime`; records without `text` — older
-  entries — render audio-only, no user row) and a placeholder reply
-  `Message align="start"` (muted `Bubble`, "Audio placeholder" — step 8
-  replaces its content with the shared-player `AudioPlayer`).
+  entries — render audio-only, no user row) and a reply
+  `Message align="start"` (muted `Bubble` holding the compact shared-player
+  `AudioPlayer`: play/seek/remaining-time/rate pill, `shortcuts={false}` —
+  the shared controller would make per-row shortcuts fight).
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
-  empty = `Empty`.
+  empty = `Empty`. Playback: one shared `useAudioPlayer` controller inside
+  `ChatThread` (same pattern as the old library sheet — `activeId` state +
+  ref, `playingId` synced via onPlay/onPause/onEnded/onError, `togglePlay`
+  loads another record / toggles the active one, new src auto-plays; an
+  effect stops playback when the active record disappears from a re-fetch).
+  Only one clip plays at a time.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/
   remaining-time/rate pill). Header play button and inline player drive the
   same element; `playingId` state stays in sync via the hook's
-  onPlay/onPause/onEnded/onError.
+  onPlay/onPause/onEnded/onError. `chat-thread.tsx` uses the same pattern
+  with its own controller (see the Chat thread bullet above).
