@@ -186,10 +186,11 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
           <MessageScrollerViewport className="outline-none">
             <MessageScrollerContent className="px-4 py-6">
               {turns.map((record) => {
+                const time = formatTime(record.createdAt)
                 const meta = [
                   record.modelId,
                   record.voice ? prettyVoice(record.voice) : null,
-                  formatTime(record.createdAt),
+                  time,
                 ]
                   .filter(Boolean)
                   .join(" · ")
@@ -253,7 +254,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             </Bubble>
-                            <MessageFooter>{meta}</MessageFooter>
+                            <MessageFooter>{time}</MessageFooter>
                           </MessageContent>
                         </Message>
                       )}
@@ -348,6 +349,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </div>
+                          <MessageFooter>{meta}</MessageFooter>
                         </MessageContent>
                       </Message>
                     </MessageGroup>

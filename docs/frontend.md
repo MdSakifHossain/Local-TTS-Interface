@@ -86,8 +86,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`Avatar` + `AvatarImage` + `AvatarFallback`: user rows use
   `public/user.svg` with fallback "You", reply rows use `public/vite.svg`
   with fallback "AI"): user `Message align="end"`
-  (`Bubble` with the record's `text` + `MessageFooter` meta
-  `modelId · prettyVoice · formatTime`; records without `text` — older
+  (`Bubble` with the record's `text` + `MessageFooter` showing just
+  `formatTime(createdAt)`; records without `text` — older
   entries — render audio-only, no user row). The user's bubble carries the
   same three-dot menu as the replies (trigger inside the `Bubble`, which is
   already `relative group/bubble`; floats just left of the bubble,
@@ -100,7 +100,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   fight), styled as a pill (`rounded-full border bg-card px-3 py-1.5
   shadow-sm`) so it reads as sitting on top of the page background. It sits
   in a plain `group relative flex w-fit` wrapper that only provides the
-  hover group + positioning context for the three-dot menu.
+  hover group + positioning context for the three-dot menu. The reply row
+  also carries a `MessageFooter` with the full meta
+  (`modelId · prettyVoice · formatTime`).
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
   empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
   controller inside `ChatThread` (same pattern as the old library sheet —
