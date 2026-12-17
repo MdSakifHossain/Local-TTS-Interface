@@ -336,7 +336,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                                     onClick={() => downloadAudio(record)}
                                   >
                                     <DownloadIcon />
-                                    Download audio
+                                    Download (.wav)
                                   </DropdownMenuItem>
                                 </DropdownMenuGroup>
                               </DropdownMenuContent>
