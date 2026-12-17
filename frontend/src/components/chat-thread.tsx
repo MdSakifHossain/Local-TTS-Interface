@@ -203,13 +203,17 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                       )}
                       <Message align="start">
                         <MessageContent>
-                          {/* Bare player — no bubble/chrome. The wrapper only
-                              provides the hover group + positioning context
-                              for the floating three-dot menu. */}
+                          {/* Compact pill player (styled on the AudioPlayer
+                              below). The wrapper only provides the hover group
+                              + positioning context for the floating
+                              three-dot menu. */}
                           <div className="group relative flex w-fit items-center">
                             <AudioPlayer
                               player={player}
-                              className="w-72"
+                              // Pill with an opaque card background, border,
+                              // and shadow so it reads as sitting on top of
+                              // the page background instead of blending in.
+                              className="w-72 rounded-full border bg-card px-3 py-1.5 shadow-sm"
                               // Shared controller: keyboard shortcuts on one
                               // row would fight the others.
                               shortcuts={false}
