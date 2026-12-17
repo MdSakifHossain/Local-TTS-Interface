@@ -48,7 +48,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   for models with no declared voices — single built-in voice), and the submit
   `InputGroupButton` (label "Generate" / "Synthesizing…" / "Queued…").
   **Shift+Enter** in the textarea submits the form (generates); plain Enter
-  inserts a newline. No separate model card
+  inserts a newline. Submitting clears the textarea right away (the chat
+  thread keeps the sent text); on a failed request the text is restored. No separate model card
   grid or picker row — one compact control instead. No start/stop buttons, no
   state badge (there is no process state). `App.tsx` defaults to the first
   model and polls `getModelStatus(selected.id)` every 2 s for the busy/queue

@@ -40,13 +40,21 @@ export function SpeakCard({
   async function handleSpeak(event) {
     event.preventDefault()
     if (!text.trim() || speaking) return
+    // The chat thread keeps the sent text (pending placeholder, then the
+    // record), so clear the composer right away — the request uses the
+    // captured value, not the (now-empty) textarea.
+    const spoken = text.trim()
+    onTextChange?.("")
     setSpeaking(true)
     onSpeakingChange?.(true)
     setError(null)
     try {
-      const result = await speakModel(model.id, { text: text.trim(), voice })
+      const result = await speakModel(model.id, { text: spoken, voice })
       onGenerated?.(result)
     } catch (err) {
+      // Nothing reached the chat history — put the text back so it isn't
+      // lost on a failed generation.
+      onTextChange?.(spoken)
       if (err.status === 503) {
         // Readiness failure (missing binary/model files): App shows the
         // native alert() — no inline alert for missing pieces
