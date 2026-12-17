@@ -46,7 +46,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the char count, the model **`NativeSelect`** (registry item
   `@shadcn/native-select`, `size="sm"`), the voice **`NativeSelect`** (hidden
   for models with no declared voices — single built-in voice), and the submit
-  `InputGroupButton` (label "Generate" / "Synthesizing…" / "Queued…"). No separate model card
+  `InputGroupButton` (label "Generate" / "Synthesizing…" / "Queued…").
+  **Shift+Enter** in the textarea submits the form (generates); plain Enter
+  inserts a newline. No separate model card
   grid or picker row — one compact control instead. No start/stop buttons, no
   state badge (there is no process state). `App.tsx` defaults to the first
   model and polls `getModelStatus(selected.id)` every 2 s for the busy/queue

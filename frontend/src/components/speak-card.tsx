@@ -70,6 +70,14 @@ export function SpeakCard({
             autoFocus
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
+            onKeyDown={(event) => {
+              // Shift+Enter submits (generates); plain Enter stays a newline
+              // so multi-line text works.
+              if (event.key === "Enter" && event.shiftKey) {
+                event.preventDefault()
+                event.currentTarget.form?.requestSubmit()
+              }
+            }}
             placeholder="Type something to speak…"
             className="max-h-32 min-h-auto"
           />
