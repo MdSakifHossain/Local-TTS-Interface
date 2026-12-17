@@ -197,8 +197,8 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                     )}
                     <Message align="start">
                       <MessageContent>
-                        <Bubble align="start" variant="muted">
-                          <BubbleContent className="group flex items-center gap-1">
+                        <Bubble align="start" variant="muted" className="group">
+                          <BubbleContent className="flex items-center">
                             <AudioPlayer
                               player={player}
                               className="w-72"
@@ -234,42 +234,43 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                               <AudioPlayerTime type="remaining" />
                               <AudioPlayerRate />
                             </AudioPlayer>
-                            {/* Three-dot menu stays out of the way until the
-                                reply block is hovered (or the button is
-                                keyboard-focused). */}
-                            <DropdownMenu>
-                              <DropdownMenuTrigger
-                                render={
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    aria-label="Reply options"
-                                    className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                                  />
-                                }
-                              >
-                                <MoreVerticalIcon />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuGroup>
-                                  {record.command && (
-                                    <DropdownMenuItem
-                                      onClick={() => setCommandRecord(record)}
-                                    >
-                                      <TerminalIcon />
-                                      Show command
-                                    </DropdownMenuItem>
-                                  )}
-                                  <DropdownMenuItem
-                                    onClick={() => downloadAudio(record)}
-                                  >
-                                    <DownloadIcon />
-                                    Download audio
-                                  </DropdownMenuItem>
-                                </DropdownMenuGroup>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
                           </BubbleContent>
+                          {/* Three-dot menu lives outside the bubble content
+                              (which reserves no space for it) and floats just
+                              past the bubble's right edge, revealed on hover
+                              over the reply block or keyboard focus. */}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label="Reply options"
+                                  className="absolute left-full top-1/2 ml-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                                />
+                              }
+                            >
+                              <MoreVerticalIcon />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start">
+                              <DropdownMenuGroup>
+                                {record.command && (
+                                  <DropdownMenuItem
+                                    onClick={() => setCommandRecord(record)}
+                                  >
+                                    <TerminalIcon />
+                                    Show command
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  onClick={() => downloadAudio(record)}
+                                >
+                                  <DownloadIcon />
+                                  Download audio
+                                </DropdownMenuItem>
+                              </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </Bubble>
                       </MessageContent>
                     </Message>
