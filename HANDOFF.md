@@ -14,13 +14,21 @@ Rules:
 
 ---
 
-**Current state:** Step 12 done — header has a ghost trash-icon "Clear chat"
-button (`App.tsx`) → `ConfirmDialog` (destructive defaults, first real usage
-of the component) → `clearAudio()`; on success closes dialog + bumps
-`audioKey` so the thread re-fetches empty; on failure `alert(err.message)`.
-`bun test` 96 pass, `tsc -b && vite build` clean; the 2 eslint errors in
-`App.tsx` (@ts-nocheck, set-state-in-effect) are pre-existing. Not visually
-verified in a browser.
+**Current state:** Step 13 done — live curl smoke test passed against a real
+backend run (real Kokoro generation): speak-with-text happy path (201, record
+carries `text`, truncated `title`, `command`), error paths (empty/non-string
+text 400, bad JSON 400, unknown model 404, unknown voice 400), WAV streaming
+(200, valid RIFF), `GET /api/audio` newest-first with `text`, clear via
+`DELETE /api/audio` (`{ok:true}`, library + WAV files gone), per-record
+`DELETE /api/audio/:id` unknown-id 404. `bun test` 96 pass. The library was
+cleared as part of the test; the two pre-existing test records are backed up
+in `scratch/audio-backup/` (git-ignored) if needed.
 
-**Next step:** TODO.md step 13 — smoke test: live curl for speak-with-text
-and clear (happy + error paths).
+**Next step:** TODO.md step 14 — docs: update `docs/frontend.md` and
+`docs/decisions.md` (chat-history decision, option A layout,
+stored-command-string decision); update `HANDOFF.md`/`TODO.md`; commit.
+Spotted during step 13, fix in step 14: `backend/README.md` is stale in two
+places — the API table is missing `DELETE /api/audio` (clear), and the
+`command` field blurb still says "the UI shows a live preview built
+client-side" (the live preview is gone; the UI shows the stored string via
+the reply's three-dot menu).

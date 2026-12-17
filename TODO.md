@@ -65,7 +65,7 @@ command**. "Clear all" becomes **Clear chat**.
   "Show command" → dialog rendering `CommandBlock` with `record.command`.
 - [x] **Step 12** — Frontend: "Clear chat" button (header) → `ConfirmDialog`
   → `clearAudio()` → refresh thread.
-- [ ] **Step 13** — Smoke test: live curl for speak-with-text and clear
+- [x] **Step 13** — Smoke test: live curl for speak-with-text and clear
   (happy + error paths).
 - [ ] **Step 14** — Docs: update `docs/frontend.md` and `docs/decisions.md`
   (chat-history decision, option A layout, stored-command-string decision);
