@@ -277,7 +277,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                               // Pill with an opaque card background, border,
                               // and shadow so it reads as sitting on top of
                               // the page background instead of blending in.
-                              className="w-72 rounded-full border bg-card px-3 py-1.5 shadow-sm"
+                              className="w-72 rounded-full border bg-card px-2 py-1.5 shadow-sm"
                               // Shared controller: keyboard shortcuts on one
                               // row would fight the others.
                               shortcuts={false}
