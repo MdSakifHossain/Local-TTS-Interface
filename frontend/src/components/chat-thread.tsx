@@ -187,11 +187,7 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
             <MessageScrollerContent className="px-4 py-6">
               {turns.map((record) => {
                 const time = formatTime(record.createdAt)
-                const meta = [
-                  record.modelId,
-                  record.voice ? prettyVoice(record.voice) : null,
-                  time,
-                ]
+                const meta = [record.modelId, record.voice ? prettyVoice(record.voice) : null]
                   .filter(Boolean)
                   .join(" · ")
                 return (
