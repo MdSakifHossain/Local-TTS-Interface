@@ -203,58 +203,54 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                       )}
                       <Message align="start">
                         <MessageContent>
-                          <Bubble
-                            align="start"
-                            variant="muted"
-                            className="group"
-                          >
-                            <BubbleContent className="flex items-center">
-                              <AudioPlayer
-                                player={player}
-                                className="w-72 rounded-lg border border-border p-1.5"
-                                // Shared controller: keyboard shortcuts on one
-                                // row would fight the others.
-                                shortcuts={false}
+                          {/* Bare player — no bubble/chrome. The wrapper only
+                              provides the hover group + positioning context
+                              for the floating three-dot menu. */}
+                          <div className="group relative flex w-fit items-center">
+                            <AudioPlayer
+                              player={player}
+                              className="w-72"
+                              // Shared controller: keyboard shortcuts on one
+                              // row would fight the others.
+                              shortcuts={false}
+                            >
+                              <AudioPlayerPlay
+                                className="size-8"
+                                // Not this record's turn: the shared player
+                                // has no src, so the built-in toggle would be
+                                // a no-op (and the button disabled). Load and
+                                // play this record through the parent instead.
+                                // Props must be spread conditionally:
+                                // mergeProps lets explicit `undefined` values
+                                // override the internal ones.
+                                {...(activeId === record.id
+                                  ? {}
+                                  : {
+                                      disabled: false,
+                                      onClick: () => togglePlay(record),
+                                    })}
                               >
-                                <AudioPlayerPlay
-                                  className="size-8"
-                                  // Not this record's turn: the shared player
-                                  // has no src, so the built-in toggle would be
-                                  // a no-op (and the button disabled). Load and
-                                  // play this record through the parent instead.
-                                  // Props must be spread conditionally:
-                                  // mergeProps lets explicit `undefined` values
-                                  // override the internal ones.
-                                  {...(activeId === record.id
-                                    ? {}
-                                    : {
-                                        disabled: false,
-                                        onClick: () => togglePlay(record),
-                                      })}
-                                >
-                                  {({ playing }) =>
-                                    playing ? (
-                                      <Pause
-                                        data-icon="inline-start"
-                                        size={16}
-                                      />
-                                    ) : (
-                                      <Play
-                                        data-icon="inline-start"
-                                        size={16}
-                                      />
-                                    )
-                                  }
-                                </AudioPlayerPlay>
-                                <AudioPlayerSeek />
-                                <AudioPlayerTime type="remaining" />
-                                <AudioPlayerRate />
-                              </AudioPlayer>
-                            </BubbleContent>
-                            {/* Three-dot menu lives outside the bubble content
-                              (which reserves no space for it) and floats just
-                              past the bubble's right edge, revealed on hover
-                              over the reply block or keyboard focus. */}
+                                {({ playing }) =>
+                                  playing ? (
+                                    <Pause
+                                      data-icon="inline-start"
+                                      size={16}
+                                    />
+                                  ) : (
+                                    <Play
+                                      data-icon="inline-start"
+                                      size={16}
+                                    />
+                                  )
+                                }
+                              </AudioPlayerPlay>
+                              <AudioPlayerSeek />
+                              <AudioPlayerTime type="remaining" />
+                              <AudioPlayerRate />
+                            </AudioPlayer>
+                            {/* Three-dot menu floats just past the player's
+                              right edge, revealed on hover over the player or
+                              keyboard focus. */}
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 render={
@@ -287,7 +283,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                                 </DropdownMenuGroup>
                               </DropdownMenuContent>
                             </DropdownMenu>
-                          </Bubble>
+                          </div>
                         </MessageContent>
                       </Message>
                     </MessageGroup>

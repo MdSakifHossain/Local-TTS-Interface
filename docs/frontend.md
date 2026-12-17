@@ -86,11 +86,12 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`Bubble` with the record's `text` + `MessageFooter` meta
   `modelId · prettyVoice · formatTime`; records without `text` — older
   entries — render audio-only, no user row) and a reply
-  `Message align="start"` (muted `Bubble` holding the compact shared-player
-  `AudioPlayer`: play/seek/remaining-time/rate pill, `shortcuts={false}` —
-  the shared controller would make per-row shortcuts fight; the player
-  carries a 1px `border-border` + `rounded-lg` + small padding so it reads
-  as a distinct chip against the muted bubble).
+  `Message align="start"` — a **bare** compact shared-player
+  `AudioPlayer` (play/seek/remaining-time/rate, `shortcuts={false}` — the
+  shared controller would make per-row shortcuts fight), no `Bubble`/card
+  chrome around it. It sits in a plain `group relative flex w-fit` wrapper
+  that only provides the hover group + positioning context for the
+  three-dot menu.
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
   empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
   controller inside `ChatThread` (same pattern as the old library sheet —
@@ -101,11 +102,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `DropdownMenu`: "Show command" (only when `command` is stored) → one
   shared `Dialog` rendering `CommandBlock`, and "Download audio" (always)
   which triggers a download of `record.url` as `record.filename`. The trigger
-  lives outside `BubbleContent` (no space reserved inside the bubble) and is
-  absolutely positioned just past the bubble's right edge (`left-full ml-2`,
-  vertically centered); the bubble carries `group`, and the trigger is
-  `opacity-0` until the reply block is hovered (`group-hover:opacity-100`) or
-  the button is keyboard-focused.
+  reserves no space in the flow and is absolutely positioned just past the
+  player's right edge (`left-full ml-2`, vertically centered) inside the
+  `group` wrapper; it is `opacity-0` until the player is hovered
+  (`group-hover:opacity-100`) or the button is keyboard-focused.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button, and the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
