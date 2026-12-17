@@ -82,7 +82,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `MessageScrollerProvider autoScroll` → `MessageScroller` →
   `MessageScrollerViewport` → `MessageScrollerContent` → per-record
   `MessageScrollerItem` (`messageId`, `scrollAnchor` — the user's row is the
-  anchor) wrapping a `MessageGroup` of two rows: user `Message align="end"`
+  anchor) wrapping a `MessageGroup` of two rows, each with a `MessageAvatar`
+  (`Avatar` + `AvatarImage` + `AvatarFallback`: user rows use
+  `public/user.svg` with fallback "You", reply rows use `public/vite.svg`
+  with fallback "AI"): user `Message align="end"`
   (`Bubble` with the record's `text` + `MessageFooter` meta
   `modelId · prettyVoice · formatTime`; records without `text` — older
   entries — render audio-only, no user row). The user's bubble carries the
@@ -125,7 +128,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - Pending generation (step 9): `ChatThread` takes a `pending` prop
   (`null` or `{ text }`). While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a
-  muted reply bubble holding a shimmering "Synthesizing…" stub (the `shimmer`
+  muted reply bubble holding a shimmering "Synthesizing…" stub — both rows
+  carry the same sender avatars as real turns (the `shimmer`
   utility from `shadcn/tailwind.css`, per the chat rules — no custom
   keyframes). No streaming: the real record pops in via `refreshKey` on
   completion. `App.tsx` passes `pending` from its `generating` state plus the

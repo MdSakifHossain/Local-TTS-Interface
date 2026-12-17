@@ -1,7 +1,9 @@
 // @ts-nocheck
 // Chat thread: one turn per backend audio record — the user's text row
 // (align="end") followed by a reply row (align="start") holding a compact
-// audio player. One shared `useAudioPlayer` controller (pattern from the
+// audio player. Both rows carry a sender avatar (public/user.svg for the
+// user, public/vite.svg for the model), including the pending placeholder
+// turn. One shared `useAudioPlayer` controller (pattern from the
 // old library sheet) so only one clip plays at a time. Records arrive
 // newest-first from GET /api/audio and are reversed here so the oldest
 // sits at the top. Re-fetches whenever `refreshKey` changes (new record,
@@ -23,6 +25,7 @@ import {
   AudioPlayerSeek,
   AudioPlayerTime,
 } from "@/components/ui/audio-player"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import {
@@ -46,6 +49,7 @@ import {
 } from "@/components/ui/empty"
 import {
   Message,
+  MessageAvatar,
   MessageContent,
   MessageFooter,
   MessageGroup,
@@ -197,6 +201,12 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                         no user row, just the reply. */}
                       {record.text && (
                         <Message align="end">
+                          <MessageAvatar>
+                            <Avatar>
+                              <AvatarImage src="/user.svg" alt="You" />
+                              <AvatarFallback>You</AvatarFallback>
+                            </Avatar>
+                          </MessageAvatar>
                           <MessageContent>
                             <MessageHeader>You</MessageHeader>
                             <Bubble align="end">
@@ -246,6 +256,12 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                         </Message>
                       )}
                       <Message align="start">
+                        <MessageAvatar>
+                          <Avatar>
+                            <AvatarImage src="/vite.svg" alt="Model" />
+                            <AvatarFallback>AI</AvatarFallback>
+                          </Avatar>
+                        </MessageAvatar>
                         <MessageContent>
                           {/* Compact pill player (styled on the AudioPlayer
                               below). The wrapper only provides the hover group
@@ -339,6 +355,12 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                 <MessageScrollerItem messageId="pending" scrollAnchor>
                   <MessageGroup>
                     <Message align="end">
+                      <MessageAvatar>
+                        <Avatar>
+                          <AvatarImage src="/user.svg" alt="You" />
+                          <AvatarFallback>You</AvatarFallback>
+                        </Avatar>
+                      </MessageAvatar>
                       <MessageContent>
                         <Bubble align="end">
                           <BubbleContent>{pending.text}</BubbleContent>
@@ -346,6 +368,12 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                       </MessageContent>
                     </Message>
                     <Message align="start">
+                      <MessageAvatar>
+                        <Avatar>
+                          <AvatarImage src="/vite.svg" alt="Model" />
+                          <AvatarFallback>AI</AvatarFallback>
+                        </Avatar>
+                      </MessageAvatar>
                       <MessageContent>
                         <Bubble align="start" variant="muted">
                           <BubbleContent>
