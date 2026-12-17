@@ -14,16 +14,13 @@ Rules:
 
 ---
 
-**Current state:** Step 11 done — replies in `ChatThread` with a stored
-`record.command` get a three-dot `DropdownMenu` (ghost icon button inside the
-reply `BubbleContent`, next to the audio player); "Show command" opens one
-shared `Dialog` (state: `commandRecord` in `ChatThread`) rendering
-`CommandBlock` with `record.command`. Records without a command (older
-entries) render no menu. Installed `dropdown-menu` + `dialog` shadcn
-primitives (Base UI, `render` prop — not `asChild`). `bun test` 96 pass,
-`tsc -b && vite build` clean; the 3 eslint errors in `chat-thread.tsx`
-(@ts-nocheck, unused `playingId`, set-state-in-effect) are pre-existing.
-Not visually verified in a browser.
+**Current state:** Step 12 done — header has a ghost trash-icon "Clear chat"
+button (`App.tsx`) → `ConfirmDialog` (destructive defaults, first real usage
+of the component) → `clearAudio()`; on success closes dialog + bumps
+`audioKey` so the thread re-fetches empty; on failure `alert(err.message)`.
+`bun test` 96 pass, `tsc -b && vite build` clean; the 2 eslint errors in
+`App.tsx` (@ts-nocheck, set-state-in-effect) are pre-existing. Not visually
+verified in a browser.
 
-**Next step:** TODO.md step 12 — "Clear chat" button (header) → `ConfirmDialog`
-→ `clearAudio()` → refresh thread.
+**Next step:** TODO.md step 13 — smoke test: live curl for speak-with-text
+and clear (happy + error paths).

@@ -1,8 +1,11 @@
 // @ts-nocheck
 import { ChatThread } from "@/components/chat-thread"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { getHealth, getModelStatus, listModels } from "@/lib/api"
+import { Button } from "@/components/ui/button"
+import { Trash2Icon } from "lucide-react"
+import { clearAudio, getHealth, getModelStatus, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
 
@@ -48,6 +51,9 @@ export function App() {
   // The text that was submitted when generation started — what the pending
   // placeholder turn shows while the record is in flight.
   const [pendingText, setPendingText] = useState(null)
+  // "Clear chat" confirmation flow: dialog open + async action in flight.
+  const [clearOpen, setClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
   // Selected voice (controlled by App); reset to the model default whenever
@@ -137,6 +143,21 @@ export function App() {
     [selected]
   )
 
+  // Destructive: DELETE /api/audio wipes every record. On success, close
+  // the dialog and bump audioKey so the thread re-fetches (empty).
+  async function handleClear() {
+    setClearing(true)
+    try {
+      await clearAudio()
+      setClearOpen(false)
+      setAudioKey((k) => k + 1)
+    } catch (err) {
+      window.alert(err.message)
+    } finally {
+      setClearing(false)
+    }
+  }
+
   return (
     <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-1 pt-4 pb-3">
       <header className="flex items-center justify-between">
@@ -145,6 +166,14 @@ export function App() {
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Clear chat"
+            onClick={() => setClearOpen(true)}
+          >
+            <Trash2Icon />
+          </Button>
           {health ? (
             <Badge variant="secondary">API v{health.version}</Badge>
           ) : (
@@ -196,6 +225,16 @@ export function App() {
           onUnavailable={handleUnavailable}
         />
       )}
+
+      <ConfirmDialog
+        open={clearOpen}
+        onOpenChange={setClearOpen}
+        onConfirm={handleClear}
+        confirming={clearing}
+        title="Clear chat?"
+        description="All messages and generated audio will be deleted. This cannot be undone."
+        confirmLabel="Clear chat"
+      />
     </div>
   )
 }

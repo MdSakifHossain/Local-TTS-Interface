@@ -63,7 +63,7 @@ command**. "Clear all" becomes **Clear chat**.
   busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.
 - [x] **Step 11** — Frontend: three-dot menu (DropdownMenu) on each reply →
   "Show command" → dialog rendering `CommandBlock` with `record.command`.
-- [ ] **Step 12** — Frontend: "Clear chat" button (header) → `ConfirmDialog`
+- [x] **Step 12** — Frontend: "Clear chat" button (header) → `ConfirmDialog`
   → `clearAudio()` → refresh thread.
 - [ ] **Step 13** — Smoke test: live curl for speak-with-text and clear
   (happy + error paths).
