@@ -30,27 +30,6 @@ function formatCommand(command) {
     .join("\n")
 }
 
-// Build the same flat llama-tts argv string the backend spawns (see
-// backend/src/models/llama-tts.js) for the current selection — used for the
-// live command preview. Purely a preview: the real command is built
-// server-side at generation time.
-export function buildPreviewCommand({ llamaTtsPath, model, text, voice, lang }) {
-  const argv = [
-    llamaTtsPath || "llama-tts",
-    "-m",
-    model.modelPath,
-    ...(model.mmprojPath ? ["-mm", model.mmprojPath] : []),
-    "-p",
-    text,
-    ...(voice ? ["--tts-voice", voice] : []),
-    ...(lang ? ["--tts-lang", lang] : []),
-    ...(model.args ?? []),
-    "--output",
-    "<output.wav>",
-  ];
-  return argv.join(" ");
-}
-
 function download(value, filename) {
   const url = URL.createObjectURL(new Blob([value], { type: "text/plain" }))
   const link = document.createElement("a")
