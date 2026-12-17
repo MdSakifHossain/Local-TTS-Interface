@@ -11,7 +11,9 @@
 // (no streaming). Each reply carries a three-dot menu (revealed on hover
 // over the reply block, keyboard-focusable) → "Show command" (if a command
 // was stored) → dialog rendering `CommandBlock`, and "Download audio"
-// (always available).
+// (always available). User rows carry the same three-dot menu → "Copy
+// message" (clipboard) and "Edit prompt" (puts the text back into the
+// composer via `onEditPrompt`, caret at the end).
 
 import { CommandBlock } from "@/components/command-block"
 import {
@@ -63,9 +65,11 @@ import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
 import { prettyVoice } from "@/lib/voices"
 import {
+  CopyIcon,
   DownloadIcon,
   MoreVerticalIcon,
   Pause,
+  PencilIcon,
   Play,
   TerminalIcon,
 } from "lucide-react"
@@ -79,7 +83,7 @@ function downloadAudio(record) {
   link.click()
 }
 
-export function ChatThread({ refreshKey = 0, pending = null }) {
+export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [playingId, setPlayingId] = useState(null)
@@ -196,6 +200,43 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                             <MessageHeader>You</MessageHeader>
                             <Bubble align="end">
                               <BubbleContent>{record.text}</BubbleContent>
+                              {/* Three-dot menu floats just left of the
+                                bubble, revealed on hover/focus — same
+                                pattern as the reply-side menu. */}
+                              <DropdownMenu>
+                                <DropdownMenuTrigger
+                                  render={
+                                    <Button
+                                      variant="ghost"
+                                      size="icon-lg"
+                                      aria-label="Message options"
+                                      className="absolute top-1/2 right-full mr-2 -translate-y-1/2 opacity-0 transition-opacity group-hover/bubble:opacity-100 focus-visible:opacity-100"
+                                    />
+                                  }
+                                >
+                                  <MoreVerticalIcon className="size-4" />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start">
+                                  <DropdownMenuGroup>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        navigator.clipboard.writeText(
+                                          record.text
+                                        )
+                                      }
+                                    >
+                                      <CopyIcon />
+                                      Copy message
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => onEditPrompt?.(record.text)}
+                                    >
+                                      <PencilIcon />
+                                      Edit prompt
+                                    </DropdownMenuItem>
+                                  </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </Bubble>
                             <MessageFooter>{meta}</MessageFooter>
                           </MessageContent>

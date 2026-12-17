@@ -75,7 +75,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
 - Chat thread (`chat-thread.tsx`, wired into `App.tsx` in step 10):
-  `ChatThread({ refreshKey, pending })` fetches
+  `ChatThread({ refreshKey, pending, onEditPrompt })` fetches
   `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
   `refreshKey` changes (new record, clear chat). The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
@@ -85,13 +85,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   anchor) wrapping a `MessageGroup` of two rows: user `Message align="end"`
   (`Bubble` with the record's `text` + `MessageFooter` meta
   `modelId · prettyVoice · formatTime`; records without `text` — older
-  entries — render audio-only, no user row) and a reply
-  `Message align="start"` — a **bare** compact shared-player
-  `AudioPlayer` (play/seek/remaining-time/rate, `shortcuts={false}` — the
-  shared controller would make per-row shortcuts fight), no `Bubble`/card
-  chrome around it. It sits in a plain `group relative flex w-fit` wrapper
-  that only provides the hover group + positioning context for the
-  three-dot menu.
+  entries — render audio-only, no user row). The user's bubble carries the
+  same three-dot menu as the replies (trigger inside the `Bubble`, which is
+  already `relative group/bubble`; floats just left of the bubble,
+  `right-full mr-2`, revealed on bubble hover/focus): "Copy message"
+  (`navigator.clipboard.writeText`) and "Edit prompt" (`onEditPrompt(text)`
+  — `App` puts the text back into the composer textarea and focuses it with
+  the caret at the end). The reply row is a `Message align="start"` holding
+  a compact shared-player `AudioPlayer` (play/seek/remaining-time/rate,
+  `shortcuts={false}` — the shared controller would make per-row shortcuts
+  fight), styled as a pill (`rounded-full border bg-card px-3 py-1.5
+  shadow-sm`) so it reads as sitting on top of the page background. It sits
+  in a plain `group relative flex w-fit` wrapper that only provides the
+  hover group + positioning context for the three-dot menu.
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
   empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
   controller inside `ChatThread` (same pattern as the old library sheet —
@@ -113,6 +119,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the dialog closes and `audioKey` bumps so the thread re-fetches empty, on
   failure `alert(err.message)`. When a generation finishes (`onGenerated`)
   `App` bumps `audioKey` and plays the `/sfx/completion.wav` chime.
+  `App` also owns `handleEditPrompt` (passed to `ChatThread` as
+  `onEditPrompt`): sets the shared draft `text`, then after a `setTimeout(0)`
+  focuses `#speak-text` and puts the caret at the end.
 - Pending generation (step 9): `ChatThread` takes a `pending` prop
   (`null` or `{ text }`). While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a

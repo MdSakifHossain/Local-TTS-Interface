@@ -143,6 +143,19 @@ export function App() {
     [selected]
   )
 
+  // "Edit prompt" from a thread message: put that text back into the
+  // composer and focus the textarea with the caret at the end. The timeout
+  // lets React commit the new value before focusing.
+  function handleEditPrompt(value) {
+    setText(value)
+    setTimeout(() => {
+      const el = document.getElementById("speak-text")
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(el.value.length, el.value.length)
+    }, 0)
+  }
+
   // Destructive: DELETE /api/audio wipes every record. On success, close
   // the dialog and bump audioKey so the thread re-fetches (empty).
   async function handleClear() {
@@ -197,6 +210,7 @@ export function App() {
         <ChatThread
           refreshKey={audioKey}
           pending={generating && pendingText != null ? { text: pendingText } : null}
+          onEditPrompt={handleEditPrompt}
         />
       </main>
 
