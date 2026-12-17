@@ -14,17 +14,18 @@ Rules:
 
 ---
 
-**Current state:** Step 9 done — `ChatThread` gained a `pending` prop
-(`null` or `{ text }`). When set, a placeholder turn renders at the bottom of
-the thread: user text bubble (`align="end"`, no footer — the real record's
-footer arrives with the record) + muted reply bubble with a shimmering
-"Synthesizing…" stub (`shimmer` utility from `shadcn/tailwind.css`, per the
-chat rules; no custom keyframes). Empty-state guard is now
-`records.length === 0 && !pending`. Not visually verified in a browser —
-`ChatThread` still isn't wired into `App.tsx` (step 10 does that and passes
-`pending` from App's `generating` + `text` state); typecheck + `vite build`
-clean, shimmer confirmed in built CSS, `bun test` 96 pass.
+**Current state:** Step 10 done — `ChatThread` is wired into `App.tsx` as the
+only `main` content (`pending` from App's `generating` + a `pendingText`
+snapshot captured at submit time; `refreshKey` = `audioKey` counter bumped in
+`onGenerated`). `AudioPanel`, `LibrarySheet`, and `audio-record-row.tsx`
+deleted; command-preview wiring (`buildPreviewCommand` usage, `previewCommand`
+prop) removed — the helper still lives in `command-block.tsx`, unused until
+step 11 feeds it `record.command`. Busy/queue polling, readiness `alert()`
+flows, and the backend-unreachable Alert are kept. `docs/frontend.md` updated
+to match (removed-component bullets deleted, chat-thread bullet marked wired).
+Not visually verified in a browser — typecheck + `vite build` clean,
+`bun test` 96 pass.
 
-**Next step:** TODO.md step 10 — wire the thread into `App.tsx`; remove
-`AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
-busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.
+**Next step:** TODO.md step 11 — three-dot menu (DropdownMenu) on each reply
+→ "Show command" → dialog rendering `CommandBlock` with `record.command`.
+DropdownMenu may need installing via shadcn first (check `src/components/ui/`).

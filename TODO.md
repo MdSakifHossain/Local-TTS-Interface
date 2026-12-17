@@ -58,7 +58,7 @@ command**. "Clear all" becomes **Clear chat**.
   so only one clip plays at a time.
 - [x] **Step 9** — Frontend: pending "Synthesizing…" placeholder reply bubble
   while generating (no streaming — reply pops in on completion).
-- [ ] **Step 10** — Frontend: wire the thread into `App.tsx`; remove
+- [x] **Step 10** — Frontend: wire the thread into `App.tsx`; remove
   `AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
   busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.
 - [ ] **Step 11** — Frontend: three-dot menu (DropdownMenu) on each reply →

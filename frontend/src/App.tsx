@@ -1,10 +1,8 @@
 // @ts-nocheck
-import { AudioPanel } from "@/components/audio-panel"
-import { buildPreviewCommand } from "@/components/command-block"
-import { LibrarySheet } from "@/components/library-sheet"
+import { ChatThread } from "@/components/chat-thread"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { getHealth, getModelStatus, listAudio, listModels } from "@/lib/api"
+import { getHealth, getModelStatus, listModels } from "@/lib/api"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
 
@@ -43,28 +41,18 @@ export function App() {
   // { busy, queue } for the selected model (null = unknown/unreachable).
   const [status, setStatus] = useState(null)
   const [backendError, setBackendError] = useState(null)
-  const [audioItems, setAudioItems] = useState([])
-  const [latestRecord, setLatestRecord] = useState(null)
+  // Bumped whenever the audio list changed (new record, clear chat) so
+  // ChatThread re-fetches. The thread owns the records themselves.
+  const [audioKey, setAudioKey] = useState(0)
   const [generating, setGenerating] = useState(false)
+  // The text that was submitted when generation started — what the pending
+  // placeholder turn shows while the record is in flight.
+  const [pendingText, setPendingText] = useState(null)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
-  // Selected voice (controlled by App so the command preview can use it);
-  // reset to the model default whenever the selection changes.
+  // Selected voice (controlled by App); reset to the model default whenever
+  // the selection changes.
   const [voice, setVoice] = useState("")
-
-  const refreshAudio = useCallback(async () => {
-    try {
-      const items = await listAudio()
-      setAudioItems(items)
-      // If the record shown in the audio player card was deleted (e.g. from
-      // the library sheet), clear the card so it doesn't point at a 404.
-      setLatestRecord((r) =>
-        r && !items.some((i) => i.id === r.id) ? null : r
-      )
-    } catch {
-      // Listing failure is non-fatal; the library keeps its last items.
-    }
-  }, [])
 
   const refresh = useCallback(async () => {
     try {
@@ -79,8 +67,7 @@ export function App() {
 
   useEffect(() => {
     refresh()
-    refreshAudio()
-  }, [refresh, refreshAudio])
+  }, [refresh])
 
   // The picker drives the speak panel; the first model is selected by default.
   const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
@@ -100,18 +87,6 @@ export function App() {
     if (!selected) return
     setVoice(selected.defaultVoice ?? selected.voices?.[0] ?? "")
   }, [selectedModelIdForVoice])
-
-  // Live preview of the llama-tts command for the current selection —
-  // same argv the backend would spawn, updated on every keystroke.
-  const previewCommand = selected
-    ? buildPreviewCommand({
-        llamaTtsPath: health?.llamaTtsPath,
-        model: selected,
-        text: text.trim(),
-        voice,
-        lang: selected.lang ?? undefined,
-      })
-    : null
 
   // Busy/queue indicator: poll the selected model's status. There is no
   // process state to watch anymore — generations are one-shot and queued
@@ -170,7 +145,6 @@ export function App() {
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
-          <LibrarySheet items={audioItems} onItemsChange={refreshAudio} />
           {health ? (
             <Badge variant="secondary">API v{health.version}</Badge>
           ) : (
@@ -190,18 +164,11 @@ export function App() {
         </Alert>
       )}
 
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {selected && (
-          <AudioPanel
-            record={latestRecord}
-            loading={generating}
-            command={previewCommand}
-            onDeleted={(id) => {
-              refreshAudio()
-              setLatestRecord((r) => (r?.id === id ? null : r))
-            }}
-          />
-        )}
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <ChatThread
+          refreshKey={audioKey}
+          pending={generating && pendingText != null ? { text: pendingText } : null}
+        />
       </main>
 
       {selected && (
@@ -216,12 +183,16 @@ export function App() {
           onVoiceChange={setVoice}
           // Ignore a status payload that belongs to a previously selected model.
           status={status?.model === selected.id ? status : null}
-          onGenerated={(record) => {
-            refreshAudio()
-            setLatestRecord(record)
+          onGenerated={() => {
+            setAudioKey((k) => k + 1)
             new Audio("/sfx/completion.wav").play().catch(() => {})
           }}
-          onSpeakingChange={setGenerating}
+          onSpeakingChange={(speaking) => {
+            setGenerating(speaking)
+            // Capture the submitted text so the placeholder turn keeps
+            // showing it even if the composer is edited mid-generation.
+            setPendingText(speaking ? text.trim() : null)
+          }}
           onUnavailable={handleUnavailable}
         />
       )}

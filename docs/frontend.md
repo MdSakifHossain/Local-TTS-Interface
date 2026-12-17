@@ -38,16 +38,6 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
-- Audio panel (`audio-panel.tsx`): the output player has a 3-column grid
-  with the **Command** popover button (shadcn `Popover`, added via
-  `bunx --bun shadcn@latest add popover`; opens the `CommandBlock` for the
-  current `command` prop, widened popover, `side="top" align="end"`),
-  Download (anchor `download={record.filename}`), and Delete
-  (`deleteAudio` → `onDeleted(record.id)`, wired in `App.tsx` to refresh
-  the library and clear the latest record) buttons; delete asks for
-  confirmation first (`ConfirmDialog`). The command preview
-  (`command` prop from `App.tsx`) lives inside that popover, not above
-  the player card.
 - Speak composer (`speak-card.tsx`): the whole speak flow — **no card chrome**
   (no `Card`/header/title; the card wrapper was removed as bulky), just the
   form. The text textarea and the model picker live in a single shadcn
@@ -65,26 +55,25 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the InputGroup shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the
   backend queues it. The selected voice is **controlled by `App.tsx`**
-  (`voice` / `onVoiceChange` props) so the command preview can use it; App
+  (`voice` / `onVoiceChange` props); App
   resets it to the model default whenever the selection changes. **Pinned to
   the bottom of the viewport, chat-composer style:** the page is `h-svh`, the
-  output area (`AudioPanel`) is the only scrollable `main` (`flex-1 min-h-0
-  overflow-y-auto`), and the composer stays visible below it at all times.
-- Command block (`command-block.tsx`): live preview of the
-  llama-tts command for the current selection, shown inside the **Command**
-  popover button in the audio panel's output-player button row (only when a
-  `command` prop exists). `App.tsx` builds it on every
-  keystroke/voice change via `buildPreviewCommand` (mirrors the backend's
-  `buildLlamaTtsArgs`; output path shown as `<output.wav>`) and passes it as
-  the `command` prop, using `modelPath`/`mmprojPath`/`lang`/`args` from the
-  model view and `llamaTtsPath` from `/api/health`. Styled like the shadcn
-  code-block demo — `command.sh` title + wrap-toggle/download/copy actions,
-  numbered, bash-highlighted lines (`useHighlightedCode`). Always dark:
-  wrapped in a local `.dark` div, and the shiki highlighter uses synthwave-84
-  for both token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
-  (pretty-print) and the download helper.
-- Chat thread (`chat-thread.tsx`, added in step 7 — **not yet wired into
-  `App.tsx`**, that's step 10): `ChatThread({ refreshKey, pending })` fetches
+  chat thread (`ChatThread`, with its own `MessageScroller` viewport) fills
+  the `main` (`flex-1 min-h-0 overflow-hidden`), and the composer stays
+  visible below it at all times.
+- Command block (`command-block.tsx`): renders a llama-tts command string
+  (`command` prop) styled like the shadcn code-block demo — `command.sh`
+  title + wrap-toggle/download/copy actions, numbered, bash-highlighted
+  lines (`useHighlightedCode`). Always dark: wrapped in a local `.dark`
+  div, and the shiki highlighter uses synthwave-84 for both token vars (see
+  `src/lib/highlighter.tsx`). Owns `formatCommand` (pretty-print), the
+  download helper, and `buildPreviewCommand` (mirrors the backend's
+  `buildLlamaTtsArgs`; output path shown as `<output.wav>`) — the live
+  keystroke preview was removed with the old audio panel in step 10; the
+  stored per-record `record.command` will feed it via the reply menu in
+  step 11.
+- Chat thread (`chat-thread.tsx`, wired into `App.tsx` in step 10):
+  `ChatThread({ refreshKey, pending })` fetches
   `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
   `refreshKey` changes (new record, clear chat). The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
@@ -111,11 +100,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   muted reply bubble holding a shimmering "Synthesizing…" stub (the `shimmer`
   utility from `shadcn/tailwind.css`, per the chat rules — no custom
   keyframes). No streaming: the real record pops in via `refreshKey` on
-  completion. `App.tsx` wiring is step 10.
-- Audio library playback: one shared `useAudioPlayer` controller in
-  `library-sheet.tsx` (owns the audio element, survives row unmount) passed
-  as the `player` prop into the row's compact `AudioPlayer` (play/seek/
-  remaining-time/rate pill). Header play button and inline player drive the
-  same element; `playingId` state stays in sync via the hook's
-  onPlay/onPause/onEnded/onError. `chat-thread.tsx` uses the same pattern
-  with its own controller (see the Chat thread bullet above).
+  completion. `App.tsx` passes `pending` from its `generating` state plus the
+  text captured at submit time (`pendingText`), and bumps `refreshKey`
+  (`audioKey`) in `onGenerated` so the thread re-fetches and the record pops
+  in.
