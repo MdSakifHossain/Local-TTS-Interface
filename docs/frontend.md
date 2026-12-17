@@ -98,7 +98,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   a re-fetch). Only one clip plays at a time. Each reply carries a three-dot
   `DropdownMenu`: "Show command" (only when `command` is stored) → one
   shared `Dialog` rendering `CommandBlock`, and "Download audio" (always)
-  which triggers a download of `record.url` as `record.filename`.
+  which triggers a download of `record.url` as `record.filename`. The
+  trigger sits beside the player inside the reply bubble (`group`) but is
+  `opacity-0` until the block is hovered (`group-hover:opacity-100`) or the
+  button is keyboard-focused.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button, and the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`

@@ -8,9 +8,10 @@
 // clear chat, ...). While a generation is in flight, `pending` ({ text })
 // renders a placeholder turn at the bottom — the user's text plus a
 // shimmering "Synthesizing…" reply; the real record pops in on completion
-// (no streaming). Each reply carries a three-dot menu → "Show command"
-// (if a command was stored) → dialog rendering `CommandBlock`, and
-// "Download audio" (always available).
+// (no streaming). Each reply carries a three-dot menu (revealed on hover
+// over the reply block, keyboard-focusable) → "Show command" (if a command
+// was stored) → dialog rendering `CommandBlock`, and "Download audio"
+// (always available).
 
 import {
   AudioPlayer,
@@ -197,7 +198,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                     <Message align="start">
                       <MessageContent>
                         <Bubble align="start" variant="muted">
-                          <BubbleContent className="flex items-center gap-1">
+                          <BubbleContent className="group flex items-center gap-1">
                             <AudioPlayer
                               player={player}
                               className="w-72"
@@ -233,6 +234,9 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                               <AudioPlayerTime type="remaining" />
                               <AudioPlayerRate />
                             </AudioPlayer>
+                            {/* Three-dot menu stays out of the way until the
+                                reply block is hovered (or the button is
+                                keyboard-focused). */}
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 render={
@@ -240,6 +244,7 @@ export function ChatThread({ refreshKey = 0, pending = null }) {
                                     variant="ghost"
                                     size="icon-sm"
                                     aria-label="Reply options"
+                                    className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                                   />
                                 }
                               >
