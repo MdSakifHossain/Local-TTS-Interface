@@ -14,20 +14,17 @@ Rules:
 
 ---
 
-**Current state:** Step 8 done — `chat-thread.tsx` reply rows now hold the
-compact `AudioPlayer` (play/seek/remaining-time/rate pill) inside the muted
-`Bubble`, driven by one shared `useAudioPlayer` controller in `ChatThread`
-(same pattern as the old `library-sheet.tsx`: `activeId` state + ref,
-`playingId` synced via onPlay/onPause/onEnded/onError, `togglePlay` — new src
-auto-plays, active record toggles; effect pauses when the active record
-disappears from a re-fetch). `shortcuts={false}` on the player (shared
-controller would make per-row keyboard shortcuts fight). **Still not wired
-into `App.tsx` — that's step 10.** `library-sheet.tsx`/`audio-record-row.tsx`
-untouched (they go away with step 10). tsc clean, `vite build` OK,
-`bun test` 96 pass.
+**Current state:** Step 9 done — `ChatThread` gained a `pending` prop
+(`null` or `{ text }`). When set, a placeholder turn renders at the bottom of
+the thread: user text bubble (`align="end"`, no footer — the real record's
+footer arrives with the record) + muted reply bubble with a shimmering
+"Synthesizing…" stub (`shimmer` utility from `shadcn/tailwind.css`, per the
+chat rules; no custom keyframes). Empty-state guard is now
+`records.length === 0 && !pending`. Not visually verified in a browser —
+`ChatThread` still isn't wired into `App.tsx` (step 10 does that and passes
+`pending` from App's `generating` + `text` state); typecheck + `vite build`
+clean, shimmer confirmed in built CSS, `bun test` 96 pass.
 
-**Next step:** TODO.md step 9 — pending "Synthesizing…" placeholder reply
-bubble while generating (no streaming — reply pops in on completion).
-`ChatThread` currently renders every record as a full turn; step 9 needs a
-way to show a pending reply row during generation (likely a prop from `App`
-later, or internal state once wired in step 10).
+**Next step:** TODO.md step 10 — wire the thread into `App.tsx`; remove
+`AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
+busy/queue polling, readiness `alert()` flows, backend-unreachable Alert.

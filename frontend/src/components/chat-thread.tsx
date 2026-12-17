@@ -5,7 +5,10 @@
 // old library sheet) so only one clip plays at a time. Records arrive
 // newest-first from GET /api/audio and are reversed here so the oldest
 // sits at the top. Re-fetches whenever `refreshKey` changes (new record,
-// clear chat, ...).
+// clear chat, ...). While a generation is in flight, `pending` ({ text })
+// renders a placeholder turn at the bottom — the user's text plus a
+// shimmering "Synthesizing…" reply; the real record pops in on completion
+// (no streaming).
 
 import {
   AudioPlayer,
@@ -44,7 +47,7 @@ import { prettyVoice } from "@/lib/voices"
 import { Pause, Play } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-export function ChatThread({ refreshKey = 0 }) {
+export function ChatThread({ refreshKey = 0, pending = null }) {
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [playingId, setPlayingId] = useState(null)
@@ -113,7 +116,7 @@ export function ChatThread({ refreshKey = 0 }) {
     )
   }
 
-  if (records.length === 0) {
+  if (records.length === 0 && !pending) {
     return (
       <Empty>
         <EmptyHeader>
@@ -210,6 +213,31 @@ export function ChatThread({ refreshKey = 0 }) {
                 </MessageScrollerItem>
               )
             })}
+            {/* Placeholder turn while generating: the user's text is shown
+                immediately, the reply is a shimmering stub until the record
+                arrives via `refreshKey`. */}
+            {pending && (
+              <MessageScrollerItem messageId="pending" scrollAnchor>
+                <MessageGroup>
+                  <Message align="end">
+                    <MessageContent>
+                      <Bubble align="end">
+                        <BubbleContent>{pending.text}</BubbleContent>
+                      </Bubble>
+                    </MessageContent>
+                  </Message>
+                  <Message align="start">
+                    <MessageContent>
+                      <Bubble align="start" variant="muted">
+                        <BubbleContent>
+                          <span className="shimmer">Synthesizing…</span>
+                        </BubbleContent>
+                      </Bubble>
+                    </MessageContent>
+                  </Message>
+                </MessageGroup>
+              </MessageScrollerItem>
+            )}
           </MessageScrollerContent>
         </MessageScrollerViewport>
         <MessageScrollerButton />

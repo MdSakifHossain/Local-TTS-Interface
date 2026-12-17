@@ -84,7 +84,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   for both token vars (see `src/lib/highlighter.tsx`). Owns `formatCommand`
   (pretty-print) and the download helper.
 - Chat thread (`chat-thread.tsx`, added in step 7 — **not yet wired into
-  `App.tsx`**, that's step 10): `ChatThread({ refreshKey })` fetches
+  `App.tsx`**, that's step 10): `ChatThread({ refreshKey, pending })` fetches
   `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
   `refreshKey` changes (new record, clear chat). The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
@@ -99,12 +99,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `AudioPlayer`: play/seek/remaining-time/rate pill, `shortcuts={false}` —
   the shared controller would make per-row shortcuts fight).
   `MessageScrollerButton` for jump-to-latest. Loading = centered `Spinner`,
-  empty = `Empty`. Playback: one shared `useAudioPlayer` controller inside
-  `ChatThread` (same pattern as the old library sheet — `activeId` state +
-  ref, `playingId` synced via onPlay/onPause/onEnded/onError, `togglePlay`
-  loads another record / toggles the active one, new src auto-plays; an
-  effect stops playback when the active record disappears from a re-fetch).
-  Only one clip plays at a time.
+  empty (and no `pending`) = `Empty`. Playback: one shared `useAudioPlayer`
+  controller inside `ChatThread` (same pattern as the old library sheet —
+  `activeId` state + ref, `playingId` synced via onPlay/onPause/onEnded/onError,
+  `togglePlay` loads another record / toggles the active one, new src
+  auto-plays; an effect stops playback when the active record disappears from
+  a re-fetch). Only one clip plays at a time.
+- Pending generation (step 9): `ChatThread` takes a `pending` prop
+  (`null` or `{ text }`). While set, a placeholder turn renders at the bottom
+  of the thread: the user's text bubble (`align="end"`, no footer) plus a
+  muted reply bubble holding a shimmering "Synthesizing…" stub (the `shimmer`
+  utility from `shadcn/tailwind.css`, per the chat rules — no custom
+  keyframes). No streaming: the real record pops in via `refreshKey` on
+  completion. `App.tsx` wiring is step 10.
 - Audio library playback: one shared `useAudioPlayer` controller in
   `library-sheet.tsx` (owns the audio element, survives row unmount) passed
   as the `player` prop into the row's compact `AudioPlayer` (play/seek/

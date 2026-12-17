@@ -56,7 +56,7 @@ command**. "Clear all" becomes **Clear chat**.
 - [x] **Step 8** — Frontend: reply bubble holds a compact audio player; one
   shared `useAudioPlayer` controller (pattern from old `library-sheet.tsx`)
   so only one clip plays at a time.
-- [ ] **Step 9** — Frontend: pending "Synthesizing…" placeholder reply bubble
+- [x] **Step 9** — Frontend: pending "Synthesizing…" placeholder reply bubble
   while generating (no streaming — reply pops in on completion).
 - [ ] **Step 10** — Frontend: wire the thread into `App.tsx`; remove
   `AudioPanel` and `LibrarySheet`; drop command-preview props/wiring. Keep
