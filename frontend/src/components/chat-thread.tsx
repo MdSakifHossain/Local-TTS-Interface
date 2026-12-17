@@ -54,7 +54,6 @@ import {
   MessageContent,
   MessageFooter,
   MessageGroup,
-  MessageHeader,
 } from "@/components/ui/message"
 import {
   MessageScroller,
@@ -212,7 +211,6 @@ export function ChatThread({ refreshKey = 0, pending = null, onEditPrompt }) {
                             </Avatar>
                           </MessageAvatar>
                           <MessageContent>
-                            <MessageHeader>You</MessageHeader>
                             <Bubble align="end">
                               <BubbleContent>{record.text}</BubbleContent>
                               {/* Three-dot menu floats just left of the
