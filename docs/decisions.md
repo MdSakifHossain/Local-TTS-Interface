@@ -80,8 +80,10 @@ Settled points:
    HTML (React dev nesting warnings). If a richer command display is ever
    wanted, it needs a `ui/toast.tsx` change or a toast `actionProps`
    button — decide before doing either.
-3. **Minor action errors** (MP3 download failure, clear-chat failure) are
-   default-timeout (5 s) error toasts — no longer blocking.
+3. **Minor action feedback** is default-timeout (5 s) and non-blocking:
+   MP3 download failure and clear-chat failure are error toasts; a
+   successful clear-chat shows a **success toast** ("All messages and
+   generated audio deleted.").
 4. **Position is the component default (bottom-right).** Neither the
    shadcn nor the Base UI toast docs expose a placement prop for the
    stacked viewport — it is hardcoded CSS in `ui/toast.tsx` with

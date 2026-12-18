@@ -139,8 +139,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
   (destructive defaults — its first real usage) → `clearAudio()`; on success
-  the dialog closes and `audioKey` bumps so the thread re-fetches empty, on
-  failure `alert(err.message)`. When a generation finishes (`onGenerated`)
+  the dialog closes, `audioKey` bumps so the thread re-fetches empty, and a
+  **success toast** confirms; on failure an error toast (`notify("error", …)`).
+  When a generation finishes (`onGenerated`)
   `App` bumps `audioKey` and plays the `/sfx/completion.wav` chime.
   `App` also owns `handleEditPrompt` (passed to `ChatThread` as
   `onEditPrompt`): sets the shared draft `text`, then after a `setTimeout(0)`

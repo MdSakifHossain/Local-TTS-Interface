@@ -212,13 +212,15 @@ export function App() {
   }
 
   // Destructive: DELETE /api/audio wipes every record. On success, close
-  // the dialog and bump audioKey so the thread re-fetches (empty).
+  // the dialog, bump audioKey so the thread re-fetches (empty), and confirm
+  // with a success toast.
   async function handleClear() {
     setClearing(true)
     try {
       await clearAudio()
       setClearOpen(false)
       setAudioKey((k) => k + 1)
+      notify("success", "All messages and generated audio deleted.")
     } catch (err) {
       notify("error", err.message, { title: "Clear chat failed" })
     } finally {
