@@ -4,9 +4,9 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Trash2Icon } from "lucide-react"
 import { clearAudio, getHealth, getModelStatus, listModels } from "@/lib/api"
 import { notify } from "@/lib/notify"
+import { Trash2Icon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
 
@@ -50,7 +50,7 @@ function notifyMissingModel(model) {
       {(model.missing ?? []).map((m) => (
         <span
           key={`${m.kind}:${m.path}`}
-          className="block min-w-0 break-all font-mono text-xs"
+          className="block min-w-0 font-mono text-xs break-all"
         >
           {m.kind} file: {m.path}
         </span>
@@ -58,7 +58,9 @@ function notifyMissingModel(model) {
       {model.downloadCommand && (
         <span className="block">
           Download it with:{" "}
-          <code className="break-all font-mono text-xs">{model.downloadCommand}</code>
+          <code className="font-mono text-xs break-all">
+            {model.downloadCommand}
+          </code>
         </span>
       )}
       <span className="block">
@@ -229,7 +231,7 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-1 pt-4 pb-3">
+    <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-4 pt-4 pb-3">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/vite.svg" alt="" className="size-12" />
@@ -268,7 +270,9 @@ export function App() {
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <ChatThread
           refreshKey={audioKey}
-          pending={generating && pendingText != null ? { text: pendingText } : null}
+          pending={
+            generating && pendingText != null ? { text: pendingText } : null
+          }
           onEditPrompt={handleEditPrompt}
           onCountChange={setRecordCount}
         />
