@@ -49,7 +49,9 @@ export function CommandBlock({ command }) {
   const lines = useHighlightedCode(text, "bash")
 
   return (
-    <div className="dark">
+    // min-w-0: the dialog is a grid, and without it this item's min-content
+    // width (the min-w-max code lines) stretches the track past the dialog.
+    <div className="dark min-w-0 max-w-full">
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
