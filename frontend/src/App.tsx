@@ -6,35 +6,68 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Trash2Icon } from "lucide-react"
 import { clearAudio, getHealth, getModelStatus, listModels } from "@/lib/api"
+import { notify } from "@/lib/notify"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
 
 // How often the selected model's busy/queue status is refreshed.
 const STATUS_POLL_MS = 2000
 
-// Where the user can build the llama-tts binary. Readiness feedback is the
-// browser's native alert() and nothing fancier (docs/decisions.md
-// "Readiness checks" #1–#3).
+// Where the user can build the llama-tts binary. Readiness feedback is a
+// persistent error toast — same content requirements as the old native
+// alert()s (docs/decisions.md "Readiness checks" #2–#3), new delivery
+// mechanism (docs/decisions.md "Toast notifications").
 const LLAMA_CPP_BUILD_URL =
   "https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
 
-function alertMissingBinary() {
-  window.alert(
-    `llama-tts binary not found.\n\nBuild llama.cpp so the binary exists at the configured path:\n${LLAMA_CPP_BUILD_URL}`
+// Persistent (timeout: 0), high-priority error toasts: they replace the
+// blocking alert()s, so they must not auto-dismiss. Descriptions are
+// inline-only JSX — Base UI renders them inside a <p> (see lib/notify.ts).
+function notifyMissingBinary() {
+  notify(
+    "error",
+    <>
+      Build llama.cpp so the binary exists at the configured path:{" "}
+      <a
+        href={LLAMA_CPP_BUILD_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="underline underline-offset-2 hover:text-foreground"
+      >
+        build docs
+      </a>
+    </>,
+    { title: "llama-tts binary not found", timeout: 0, priority: "high" }
   )
 }
 
-function alertMissingModel(model) {
+function notifyMissingModel(model) {
   const name = model.displayName ?? model.id
-  const paths = (model.missing ?? [])
-    .map((m) => `  ${m.kind} file: ${m.path}`)
-    .join("\n")
-  let message = `Model "${name}" is not available — not found at the configured path:\n${paths}\n\n`
-  if (model.downloadCommand) {
-    message += `Download it with:\n  ${model.downloadCommand}\n\n`
-  }
-  message += "If the files live elsewhere, check the model paths in backend/config/models.json."
-  window.alert(message)
+  notify(
+    "error",
+    <>
+      Not found at the configured path:
+      {(model.missing ?? []).map((m) => (
+        <span
+          key={`${m.kind}:${m.path}`}
+          className="block min-w-0 break-all font-mono text-xs"
+        >
+          {m.kind} file: {m.path}
+        </span>
+      ))}
+      {model.downloadCommand && (
+        <span className="block">
+          Download it with:{" "}
+          <code className="break-all font-mono text-xs">{model.downloadCommand}</code>
+        </span>
+      )}
+      <span className="block">
+        If the files live elsewhere, check the model paths in
+        backend/config/models.json.
+      </span>
+    </>,
+    { title: `Model "${name}" is not available`, timeout: 0, priority: "high" }
+  )
 }
 
 export function App() {
@@ -81,11 +114,11 @@ export function App() {
   // The picker drives the speak panel; the first model is selected by default.
   const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
 
-  // Model-missing alert fires when a model is selected (availability comes
+  // Model-missing toast fires when a model is selected (availability comes
   // from /api/models, re-checked server-side on every request).
   const selectedModelIdForAvailability = selected?.id
   useEffect(() => {
-    if (selected && selected.available === false) alertMissingModel(selected)
+    if (selected && selected.available === false) notifyMissingModel(selected)
     // Once per selection change; `selected` is read fresh from the render.
   }, [selectedModelIdForAvailability])
 
@@ -135,8 +168,9 @@ export function App() {
   }, [recordCount])
 
   // Speak failed with a readiness 503: re-check availability with fresh
-  // data and show the matching native alert (docs/decisions.md "Readiness
-  // checks" #1–#3). Falls back to the backend's descriptive message.
+  // data and show the matching persistent error toast (docs/decisions.md
+  // "Readiness checks" #2–#3, "Toast notifications"). Falls back to the
+  // backend's descriptive message.
   const handleUnavailable = useCallback(
     async (err) => {
       try {
@@ -144,18 +178,22 @@ export function App() {
         setHealth(h)
         setModels(m)
         if (h?.llamaTts && h.llamaTts.exists === false) {
-          alertMissingBinary()
+          notifyMissingBinary()
           return
         }
         const model = m.find((x) => x.id === selected?.id) ?? selected
         if (model && model.available === false) {
-          alertMissingModel(model)
+          notifyMissingModel(model)
           return
         }
       } catch {
         // Fresh check failed — fall through to the raw backend message.
       }
-      window.alert(err.message)
+      notify("error", err.message, {
+        title: "Generation failed",
+        timeout: 0,
+        priority: "high",
+      })
     },
     [selected]
   )
@@ -182,7 +220,7 @@ export function App() {
       setClearOpen(false)
       setAudioKey((k) => k + 1)
     } catch (err) {
-      window.alert(err.message)
+      notify("error", err.message, { title: "Clear chat failed" })
     } finally {
       setClearing(false)
     }

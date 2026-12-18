@@ -69,6 +69,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { listAudio } from "@/lib/api"
 import { formatTime } from "@/lib/format"
+import { notify } from "@/lib/notify"
 import { prettyVoice } from "@/lib/voices"
 import {
   CopyIcon,
@@ -136,7 +137,7 @@ async function downloadAudio(record, format = "wav") {
     link.click()
     URL.revokeObjectURL(link.href)
   } catch (err) {
-    window.alert(err.message)
+    notify("error", err.message, { title: "MP3 download failed" })
   }
 }
 

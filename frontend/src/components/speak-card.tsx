@@ -57,8 +57,8 @@ export function SpeakCard({
       onTextChange?.(spoken)
       if (err.status === 503) {
         // Readiness failure (missing binary/model files): App shows the
-        // native alert() — no inline alert for missing pieces
-        // (docs/decisions.md "Readiness checks" #1).
+        // persistent readiness toast — no inline alert for missing pieces
+        // (docs/decisions.md "Toast notifications").
         onUnavailable?.(err)
       } else {
         setError({ message: err.message, status: err.status })

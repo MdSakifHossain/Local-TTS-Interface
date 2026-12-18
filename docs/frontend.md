@@ -3,20 +3,31 @@
 Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 `main.tsx`, `components/theme-provider.tsx`, future project files):
 
-- **Readiness feedback is the browser's native `alert()` — no toast system**
-  (settled in `docs/decisions.md` "Readiness checks" #1–#3). Two alerts live
-  in `App.tsx`: `alertMissingBinary()` (points at the llama.cpp build docs,
-  `LLAMA_CPP_BUILD_URL`) and `alertMissingModel(model)` (names the model, lists
-  each missing `model`/`mmproj` path from `model.missing`, shows the
-  copy/pasteable `model.downloadCommand` when present, and hints to check the
-  paths in `backend/config/models.json`). The model-missing alert fires when a
-  model is **selected** and its `available` is `false` (from `/api/models`).
-  On a speak **503**, `SpeakCard` calls the `onUnavailable(err)` prop instead of
-  showing its inline error `Alert`; `App.handleUnavailable` re-fetches health +
-  models, then shows the binary-missing alert if `llamaTts.exists` is `false`,
-  else the model-missing alert for the selected model, else falls back to the
-  raw backend `err.message`. Non-503 speak errors keep the inline `Alert`. The
-  backend-unreachable `Alert` in `App.tsx` is unrelated and unchanged.
+- **Feedback is shadcn toasts** (`ui/toast.tsx`, Base UI toast manager —
+  `docs/decisions.md` "Toast notifications"; replaces the old native
+  `alert()`s). `<Toaster />` mounts once in `main.tsx`; call sites use the
+  thin wrapper `notify(type, message, opts)` from `src/lib/notify.ts`
+  (opts: `title`, `timeout` — default 5000, `0` = persistent; `priority`).
+  `message` becomes the toast `description` and must be **inline-only
+  JSX** — Base UI renders it inside a `<p>`, so no `div`/`ul`/`CommandBlock`
+  (React dev nesting warnings). Readiness errors in `App.tsx` —
+  `notifyMissingBinary()` (persistent error toast linking to the llama.cpp
+  build docs, `LLAMA_CPP_BUILD_URL`) and `notifyMissingModel(model)`
+  (persistent; names the model, lists each missing `model`/`mmproj` path
+  from `model.missing`, shows `model.downloadCommand` as selectable mono
+  text, hints to check the paths in `backend/config/models.json`) — fire
+  when a model is **selected** and its `available` is `false` (from
+  `/api/models`). On a speak **503**, `SpeakCard` calls the
+  `onUnavailable(err)` prop instead of showing its inline error `Alert`;
+  `App.handleUnavailable` re-fetches health + models, then shows the
+  binary-missing toast if `llamaTts.exists` is `false`, else the
+  model-missing toast for the selected model, else a persistent error toast
+  with the raw backend `err.message`. Non-503 speak errors keep the inline
+  `Alert`. Minor action errors (MP3 download in `chat-thread.tsx`, clear
+  chat in `App.tsx`) are 5 s error toasts. The backend-unreachable `Alert`
+  in `App.tsx` is unrelated and unchanged. Toast position is the component
+  default (bottom-right) — repositioning is an open question (see
+  `HANDOFF.md`).
 - `.ts/.tsx` extensions but **pure JS/JSX code — no TS syntax** (no
   `interface`, `type`, annotations, generics, `as`), starting with
   `// @ts-nocheck` on line 1.

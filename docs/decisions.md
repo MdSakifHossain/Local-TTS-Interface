@@ -32,13 +32,15 @@
    known model); Tier 2 = chatterbox, ZONOS3-Mini. Backend first; frontend is a
    later phase (Phase C).
 
-## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s)
+## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s; delivery mechanism superseded 2026-12-18 — see "Toast notifications" below)
 
 User-confirmed scope; implementation steps live in `TODO.md` ("Readiness
 checks"). Settled points:
 
-1. **No toast/notification system.** User-facing feedback for missing pieces
-   is the browser's native `alert()` and nothing fancier.
+1. ~~**No toast/notification system.** User-facing feedback for missing pieces
+   is the browser's native `alert()` and nothing fancier.~~ **Superseded
+   2026-12-18** by "Toast notifications" below — feedback is now shadcn
+   toasts. The content rules in #2–#3 are unchanged.
 2. **Missing `llama-tts` binary** → an `alert()` that points the user to the
    llama.cpp build page and nothing else. No build-command generation.
 3. **Missing model file** → an `alert()` saying the model is not found at the
@@ -56,6 +58,36 @@ checks"). Settled points:
 5. `speak` pre-flights the binary + model files and returns a descriptive
    error (not an opaque 502) before spawning; the audio library and model
    listing keep working when things are missing.
+
+## Toast notifications (decided 2026-12-18; supersedes the `alert()` delivery mechanism of "Readiness checks" #1)
+
+User-facing feedback is shadcn toasts (`ui/toast.tsx` — Base UI toast
+manager), mounted once via `<Toaster />` in `main.tsx`, fired through the
+thin `notify(type, message, opts)` wrapper in `src/lib/notify.ts`.
+Settled points:
+
+1. **Readiness errors are persistent (`timeout: 0`), high-priority error
+   toasts** — they replace the blocking `alert()`s, so they never
+   auto-dismiss. Content rules unchanged: missing binary → toast linking
+   to the llama.cpp build docs (#2); missing model → toast naming the
+   model, listing each missing path from `model.missing`, showing
+   `model.downloadCommand` as selectable mono text, and the config-paths
+   hint (#3). They fire on model selection with `available === false` and
+   on a speak 503 (via `App.handleUnavailable`'s re-check flow).
+2. **The download command is plain mono text, not the `CommandBlock`.**
+   Base UI renders the toast `description` inside a `<p>`, so block-level
+   content (the `CommandBlock`'s div/button tree) would be invalid nested
+   HTML (React dev nesting warnings). If a richer command display is ever
+   wanted, it needs a `ui/toast.tsx` change or a toast `actionProps`
+   button — decide before doing either.
+3. **Minor action errors** (MP3 download failure, clear-chat failure) are
+   default-timeout (5 s) error toasts — no longer blocking.
+4. **Position is the component default (bottom-right).** Neither the
+   shadcn nor the Base UI toast docs expose a placement prop for the
+   stacked viewport — it is hardcoded CSS in `ui/toast.tsx` with
+   bottom-anchored stacking animations, and `docs/frontend.md` forbids
+   hand-editing `src/components/ui/*`. Repositioning is an open question
+   for the user (see `HANDOFF.md`).
 
 ## Chat interface (decided 2026-12-17; implemented — chat-evolution steps 1–13)
 
