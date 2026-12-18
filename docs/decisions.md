@@ -91,6 +91,36 @@ Settled points:
    hand-editing `src/components/ui/*`. Repositioning is an open question
    for the user (see `HANDOFF.md`).
 
+## Frontend state architecture (decided 2026-12-18; implementation planned in `TODO.md` steps 1–12)
+
+A frontend audit (2026-12-18, analysis-only session) found `App.tsx` holding
+13 `useState` calls, `SpeakCard` taking 11 props, and 8 callback props
+forming a prop web between `App` / `ChatThread` / `SpeakCard`. Settled points:
+
+1. **Option B: two focused React contexts** — `BackendProvider`/`useBackend`
+   (health, models, selectedId, backendError, refresh, derived selected) and
+   `ChatProvider`/`useChat` (audio records, count, refresh, pending
+   generation) — plus a small composer-draft context (`useComposer`: text +
+   focus token). Follow the existing `hooks/use-audio-config.tsx` pattern
+   (provider + hook in one file). No single "god context".
+2. **Local state stays local:** voice (SpeakCard — `key={selected.id}`
+   already resets it on model change), model status polling (`useModelStatus`
+   hook inside SpeakCard — also fixes the 2 s whole-tree re-render),
+   clear-chat dialog state (App).
+3. **No new dependencies** — no SWR / Zustand / React Query; hand-rolled
+   contexts only (user chose Option B over library-based options D/A/C).
+4. **Ordering:** steps 1–4 clean up `App.tsx` without new architecture; steps
+   5–8 introduce the contexts and dissolve the callback web; steps 9–12 are
+   the component split, error boundary, optional JSDoc typing, and final docs
+   pass. Each step is one session; the app keeps working and is committed
+   after every step.
+5. **The `@ts-nocheck` / pure-JS convention is unchanged** (user-mandated,
+   `docs/frontend.md`). JSDoc typing is an optional later step — ask before
+   doing it.
+6. The availability toast effect stays in `App.tsx` (reads `selected` from
+   `BackendProvider`); the readiness toast helpers move to
+   `lib/readiness.ts` (step 4).
+
 ## Chat interface (decided 2026-12-17; implemented — chat-evolution steps 1–13)
 
 The UI is a long chat thread: you send text (model/voice selected in the
