@@ -10,12 +10,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (opts: `title`, `timeout` — default 5000, `0` = persistent; `priority`).
   `message` becomes the toast `description` and must be **inline-only
   JSX** — Base UI renders it inside a `<p>`, so no `div`/`ul`/`CommandBlock`
-  (React dev nesting warnings). Readiness errors in `App.tsx` —
+  (React dev nesting warnings). Readiness errors live in `src/lib/readiness.tsx` —
   `notifyMissingBinary()` (persistent error toast linking to the llama.cpp
   build docs, `LLAMA_CPP_BUILD_URL`) and `notifyMissingModel(model)`
   (persistent; names the model, lists each missing `model`/`mmproj` path
   from `model.missing`, shows `model.downloadCommand` as selectable mono
-  text, hints to check the paths in `backend/config/models.json`) — fire
+  text, hints to check the paths in `backend/config/models.json`); `App`
+  imports them — they fire
   when a model is **selected** and its `available` is `false` (from
   `/api/models`). On a speak **503**, `SpeakCard` calls the
   `onUnavailable(err)` prop instead of showing its inline error `Alert`;

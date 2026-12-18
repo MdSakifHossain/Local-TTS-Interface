@@ -14,12 +14,10 @@ Rules:
 
 ---
 
-Step 3 of the frontend refactor plan is done: App's `generating` +
-`pendingText` collapsed into a single `pending` (`{ text } | null`);
-SpeakCard dropped `onSpeakingChange` and calls `onSubmit(spoken)` at submit
-start / `onDone()` in `finally`; ChatThread's `pending` prop unchanged.
-`docs/frontend.md` updated. `bun test` + frontend build pass. Next: step 4 —
-move `notifyMissingBinary`, `notifyMissingModel`, and `LLAMA_CPP_BUILD_URL`
-out of `App.tsx` into `lib/readiness.ts` (pure move, no behavior change).
-The plan lives in `TODO.md`; the settled decision is `docs/decisions.md`
-"Frontend state architecture".
+Step 4 of the frontend refactor plan is done: `notifyMissingBinary`,
+`notifyMissingModel`, and `LLAMA_CPP_BUILD_URL` moved out of `App.tsx` into
+the new `src/lib/readiness.tsx` (`.tsx` not `.ts` — the toasts return JSX);
+App imports them, no behavior change. `docs/frontend.md` updated. `bun test`
++ frontend build pass. Next: step 5 — add `BackendProvider` + `useBackend`
+context (see `TODO.md`); the plan and settled decisions live in
+`docs/decisions.md` "Frontend state architecture".
