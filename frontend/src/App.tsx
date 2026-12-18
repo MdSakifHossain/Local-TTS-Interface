@@ -4,14 +4,11 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { clearAudio, getHealth, getModelStatus, listModels } from "@/lib/api"
+import { clearAudio, getHealth, listModels } from "@/lib/api"
 import { notify } from "@/lib/notify"
 import { Trash2Icon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
-
-// How often the selected model's busy/queue status is refreshed.
-const STATUS_POLL_MS = 2000
 
 // Where the user can build the llama-tts binary. Readiness feedback is a
 // persistent error toast — same content requirements as the old native
@@ -76,8 +73,6 @@ export function App() {
   const [health, setHealth] = useState(null)
   const [models, setModels] = useState([])
   const [selectedId, setSelectedId] = useState(null)
-  // { busy, queue } for the selected model (null = unknown/unreachable).
-  const [status, setStatus] = useState(null)
   const [backendError, setBackendError] = useState(null)
   // Bumped whenever the audio list changed (new record, clear chat) so
   // ChatThread re-fetches. The thread owns the records themselves.
@@ -120,29 +115,6 @@ export function App() {
     if (selected && selected.available === false) notifyMissingModel(selected)
     // Once per selection change; `selected` is read fresh from the render.
   }, [selectedModelIdForAvailability])
-
-  // Busy/queue indicator: poll the selected model's status. There is no
-  // process state to watch anymore — generations are one-shot and queued
-  // globally (docs/decisions.md #2, #3).
-  const selectedModelId = selected?.id
-  useEffect(() => {
-    if (!selectedModelId) return undefined
-    let cancelled = false
-    async function poll() {
-      try {
-        const next = await getModelStatus(selectedModelId)
-        if (!cancelled) setStatus(next)
-      } catch {
-        // Best-effort indicator; the health alert covers an unreachable backend.
-      }
-    }
-    poll()
-    const timer = setInterval(poll, STATUS_POLL_MS)
-    return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [selectedModelId])
 
   // Ctrl+Shift+D opens the "Clear chat" confirmation — same as clicking the
   // trash button in the header (the dialog still requires confirming).
@@ -275,8 +247,6 @@ export function App() {
           onModelChange={setSelectedId}
           text={text}
           onTextChange={setText}
-          // Ignore a status payload that belongs to a previously selected model.
-          status={status?.model === selected.id ? status : null}
           onGenerated={() => {
             setAudioKey((k) => k + 1)
             new Audio("/sfx/completion.wav").play().catch(() => {})

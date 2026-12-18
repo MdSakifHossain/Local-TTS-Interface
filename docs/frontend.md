@@ -62,9 +62,12 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Enter inserts a newline; **Shift+Enter** does nothing (swallowed). Submitting clears the textarea right away (the chat
   thread keeps the sent text); on a failed request the text is restored. No separate model card
   grid or picker row — one compact control instead. No start/stop buttons, no
-  state badge (there is no process state). `App.tsx` defaults to the first
-  model and polls `getModelStatus(selected.id)` every 2 s for the busy/queue
-  indicator; a payload belonging to another model is ignored. While the
+  state badge (there is no process state). The busy/queue status is polled
+  **inside `SpeakCard`** via `useModelStatus(model.id)`
+  (`src/hooks/use-model-status.ts`: `getModelStatus` every 2 s, cancelled-flag
+  cleanup, best-effort catch) — no longer in `App`, so the poll doesn't
+  re-render the whole tree; App's `key={selected.id}` remounts the card on
+  model change, so no stale-payload guard is needed. While the
   request sits behind another model's generation a `FieldDescription` under
   the InputGroup shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the

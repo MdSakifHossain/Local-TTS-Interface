@@ -14,9 +14,12 @@ Rules:
 
 ---
 
-Step 1 of the frontend refactor plan is done (voice state moved into
-SpeakCard; docs/frontend.md updated). Next: step 2 (poll model status inside
-SpeakCard via a new `hooks/use-model-status.ts`). The plan lives in `TODO.md`;
-the settled decision is `docs/decisions.md` "Frontend state architecture".
-No backend was running this session, so no live smoke test was run — step 1
-is a pure state-ownership move with unchanged behavior.
+Step 2 of the frontend refactor plan is done: `hooks/use-model-status.ts`
+polls `getModelStatus` every 2 s inside SpeakCard; App's `status` state,
+poll effect, and `status` prop are gone (`docs/frontend.md` updated). Next:
+step 3 — collapse `generating` + `pendingText` into a single `pending`
+(`{ text } | null`) in App; SpeakCard drops `onSpeakingChange` and calls
+`onSubmit(text)` / `onDone()` instead. The plan lives in `TODO.md`; the
+settled decision is `docs/decisions.md` "Frontend state architecture".
+Smoke test ran with backend + vite dev server up (status endpoint + module
+serving verified); no browser-level check.

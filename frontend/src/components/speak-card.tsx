@@ -9,17 +9,15 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
 import { SendHorizonal } from "lucide-react"
 import { useState } from "react"
 
-// `status` is the selected model's `/status` payload ({ busy, queue }) —
-// the backend's view of the one-shot generation queue.
 export function SpeakCard({
   models,
   model,
   onModelChange,
-  status,
   text,
   onTextChange,
   onGenerated,
@@ -34,7 +32,10 @@ export function SpeakCard({
     model.defaultVoice ?? model.voices?.[0] ?? ""
   )
 
-  // Backend truth: is this model generating right now?
+  // Backend truth: is this model generating right now? Polled here (2 s)
+  // instead of in App, so the busy/queue indicator doesn't re-render the
+  // whole tree (docs/decisions.md "Frontend state architecture" #2).
+  const status = useModelStatus(model.id)
   const busy = Boolean(status?.busy)
   // Our request is in flight, but another generation owns the queue.
   const queued = speaking && status != null && !busy && status.queue > 1
