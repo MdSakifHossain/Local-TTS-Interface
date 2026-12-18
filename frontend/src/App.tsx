@@ -4,7 +4,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { clearAudio, getHealth, listModels } from "@/lib/api"
+import { useBackend } from "@/hooks/use-backend"
+import { clearAudio } from "@/lib/api"
 import { notifyMissingBinary, notifyMissingModel } from "@/lib/readiness"
 import { notify } from "@/lib/notify"
 import { Trash2Icon } from "lucide-react"
@@ -12,10 +13,17 @@ import { useCallback, useEffect, useState } from "react"
 import { Badge } from "./components/ui/badge"
 
 export function App() {
-  const [health, setHealth] = useState(null)
-  const [models, setModels] = useState([])
-  const [selectedId, setSelectedId] = useState(null)
-  const [backendError, setBackendError] = useState(null)
+  // Backend state (health, models, selection, refresh) lives in
+  // BackendProvider — see hooks/use-backend.tsx.
+  const {
+    health,
+    models,
+    selectedId,
+    setSelectedId,
+    backendError,
+    refresh,
+    selected,
+  } = useBackend()
   // Bumped whenever the audio list changed (new record, clear chat) so
   // ChatThread re-fetches. The thread owns the records themselves.
   const [audioKey, setAudioKey] = useState(0)
@@ -30,24 +38,6 @@ export function App() {
   const [recordCount, setRecordCount] = useState(0)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
-
-  const refresh = useCallback(async () => {
-    try {
-      const [h, m] = await Promise.all([getHealth(), listModels()])
-      setHealth(h)
-      setModels(m)
-      setBackendError(null)
-    } catch (err) {
-      setBackendError(err.message)
-    }
-  }, [])
-
-  useEffect(() => {
-    refresh()
-  }, [refresh])
-
-  // The picker drives the speak panel; the first model is selected by default.
-  const selected = models.find((m) => m.id === selectedId) ?? models[0] ?? null
 
   // Model-missing toast fires when a model is selected (availability comes
   // from /api/models, re-checked server-side on every request).
@@ -77,10 +67,11 @@ export function App() {
   // backend's descriptive message.
   const handleUnavailable = useCallback(
     async (err) => {
-      try {
-        const [h, m] = await Promise.all([getHealth(), listModels()])
-        setHealth(h)
-        setModels(m)
+      // Reuse the context refresh (fresh health + models); null means the
+      // re-check itself failed — fall through to the raw backend message.
+      const fresh = await refresh()
+      if (fresh) {
+        const { health: h, models: m } = fresh
         if (h?.llamaTts && h.llamaTts.exists === false) {
           notifyMissingBinary()
           return
@@ -90,8 +81,6 @@ export function App() {
           notifyMissingModel(model)
           return
         }
-      } catch {
-        // Fresh check failed — fall through to the raw backend message.
       }
       notify("error", err.message, {
         title: "Generation failed",
@@ -99,7 +88,7 @@ export function App() {
         priority: "high",
       })
     },
-    [selected]
+    [refresh, selected]
   )
 
   // "Edit prompt" from a thread message: put that text back into the

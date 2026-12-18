@@ -14,10 +14,20 @@ Rules:
 
 ---
 
-Step 4 of the frontend refactor plan is done: `notifyMissingBinary`,
-`notifyMissingModel`, and `LLAMA_CPP_BUILD_URL` moved out of `App.tsx` into
-the new `src/lib/readiness.tsx` (`.tsx` not `.ts` — the toasts return JSX);
-App imports them, no behavior change. `docs/frontend.md` updated. `bun test`
-+ frontend build pass. Next: step 5 — add `BackendProvider` + `useBackend`
-context (see `TODO.md`); the plan and settled decisions live in
-`docs/decisions.md` "Frontend state architecture".
+Step 5 of the frontend refactor plan is done: new
+`src/hooks/use-backend.tsx` exports `BackendProvider` + `useBackend`
+(provider + hook in one file, pure-JS/`@ts-nocheck` per convention). It owns
+`health`, `models`, `selectedId`+setter, `backendError`, `refresh()`, and the
+derived `selected`. **`refresh()` resolves with the fresh `{ health, models }`
+or `null` when the backend is unreachable — it never throws** (same contract
+the old App-level refresh had), so `App.handleUnavailable` branches on the
+result instead of catching. Mounted in `main.tsx` around `<App />` inside
+`ThemeProvider`. `App.tsx` now pulls all backend state from `useBackend()`;
+the availability toast effect + 503 handler stay in App but read `selected` /
+`refresh` from context. `docs/frontend.md` updated. `bun test` (99 pass) +
+frontend build pass; live smoke (backend health/models + vite serving the new
+module) clean. Next: **step 6 — add `ChatProvider` + `useChat`** owning audio
+records (see `TODO.md`); plan + settled decisions live in `docs/decisions.md`
+"Frontend state architecture". Note: step 6 moves ChatThread's fetch + count
+into the provider and deletes App's `audioKey`/`recordCount`; `pending` stays
+in App until step 7.

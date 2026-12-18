@@ -20,7 +20,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   when a model is **selected** and its `available` is `false` (from
   `/api/models`). On a speak **503**, `SpeakCard` calls the
   `onUnavailable(err)` prop instead of showing its inline error `Alert`;
-  `App.handleUnavailable` re-fetches health + models, then shows the
+  `App.handleUnavailable` re-fetches health + models via the `BackendProvider`
+  context `refresh()` (returns the fresh `{ health, models }`, or `null` if the
+  re-check itself failed), then shows the
   binary-missing toast if `llamaTts.exists` is `false`, else the
   model-missing toast for the selected model, else a persistent error toast
   with the raw backend `err.message`. Non-503 speak errors keep the inline
@@ -136,6 +138,14 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   player's right edge (`left-full ml-2`, vertically centered) inside the
   `group` wrapper; it is `opacity-0` until the player is hovered
   (`group-hover:opacity-100`) or the button is keyboard-focused.
+- Backend state (`BackendProvider` / `useBackend`, `src/hooks/use-backend.tsx`,
+  mounted in `main.tsx` next to `ThemeProvider`): owns `health`, `models`,
+  `selectedId` + setter, `backendError`, `refresh()` (a single
+  `Promise.all([getHealth, listModels])` that resolves with the fresh
+  `{ health, models }` or `null` on failure — it never throws), and the derived
+  `selected` (the picked model, else the first). `App` consumes these via
+  `useBackend()`; the availability toast effect and the 503 handler stay in
+  `App` but read `selected`/`refresh` from the context.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
   window-level keydown listener in `App.tsx` opens the same confirmation
