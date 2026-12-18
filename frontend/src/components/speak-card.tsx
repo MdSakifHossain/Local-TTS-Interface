@@ -21,7 +21,8 @@ export function SpeakCard({
   text,
   onTextChange,
   onGenerated,
-  onSpeakingChange,
+  onSubmit,
+  onDone,
   onUnavailable,
 }) {
   const [speaking, setSpeaking] = useState(false)
@@ -50,7 +51,9 @@ export function SpeakCard({
     const spoken = text.trim()
     onTextChange?.("")
     setSpeaking(true)
-    onSpeakingChange?.(true)
+    // Tell App a generation is in flight (pending placeholder turn) —
+    // pass the captured text so it survives composer edits mid-generation.
+    onSubmit?.(spoken)
     setError(null)
     try {
       const result = await speakModel(model.id, { text: spoken, voice })
@@ -69,7 +72,7 @@ export function SpeakCard({
       }
     } finally {
       setSpeaking(false)
-      onSpeakingChange?.(false)
+      onDone?.()
     }
   }
 

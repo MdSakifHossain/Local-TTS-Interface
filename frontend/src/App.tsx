@@ -77,10 +77,9 @@ export function App() {
   // Bumped whenever the audio list changed (new record, clear chat) so
   // ChatThread re-fetches. The thread owns the records themselves.
   const [audioKey, setAudioKey] = useState(0)
-  const [generating, setGenerating] = useState(false)
-  // The text that was submitted when generation started — what the pending
-  // placeholder turn shows while the record is in flight.
-  const [pendingText, setPendingText] = useState(null)
+  // The text submitted when generation started — what the pending
+  // placeholder turn shows while the record is in flight (null = idle).
+  const [pending, setPending] = useState(null)
   // "Clear chat" confirmation flow: dialog open + async action in flight.
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -231,9 +230,7 @@ export function App() {
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <ChatThread
           refreshKey={audioKey}
-          pending={
-            generating && pendingText != null ? { text: pendingText } : null
-          }
+          pending={pending}
           onEditPrompt={handleEditPrompt}
           onCountChange={setRecordCount}
         />
@@ -251,12 +248,8 @@ export function App() {
             setAudioKey((k) => k + 1)
             new Audio("/sfx/completion.wav").play().catch(() => {})
           }}
-          onSpeakingChange={(speaking) => {
-            setGenerating(speaking)
-            // Capture the submitted text so the placeholder turn keeps
-            // showing it even if the composer is edited mid-generation.
-            setPendingText(speaking ? text.trim() : null)
-          }}
+          onSubmit={(spoken) => setPending({ text: spoken })}
+          onDone={() => setPending(null)}
           onUnavailable={handleUnavailable}
         />
       )}

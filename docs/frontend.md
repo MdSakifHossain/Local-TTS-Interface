@@ -157,7 +157,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   carry the same sender avatars as real turns (the `shimmer`
   utility from `shadcn/tailwind.css`, per the chat rules — no custom
   keyframes). No streaming: the real record pops in via `refreshKey` on
-  completion. `App.tsx` passes `pending` from its `generating` state plus the
-  text captured at submit time (`pendingText`), and bumps `refreshKey`
-  (`audioKey`) in `onGenerated` so the thread re-fetches and the record pops
-  in.
+  completion. `App.tsx` owns a single `pending` (`{ text } | null`): `SpeakCard`
+  calls `onSubmit(spoken)` at submit start and `onDone()` in `finally`; App
+  sets/clears `pending` accordingly, and bumps `refreshKey` (`audioKey`) in
+  `onGenerated` so the thread re-fetches and the record pops in.

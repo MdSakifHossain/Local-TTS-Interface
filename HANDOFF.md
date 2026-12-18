@@ -14,12 +14,12 @@ Rules:
 
 ---
 
-Step 2 of the frontend refactor plan is done: `hooks/use-model-status.ts`
-polls `getModelStatus` every 2 s inside SpeakCard; App's `status` state,
-poll effect, and `status` prop are gone (`docs/frontend.md` updated). Next:
-step 3 — collapse `generating` + `pendingText` into a single `pending`
-(`{ text } | null`) in App; SpeakCard drops `onSpeakingChange` and calls
-`onSubmit(text)` / `onDone()` instead. The plan lives in `TODO.md`; the
-settled decision is `docs/decisions.md` "Frontend state architecture".
-Smoke test ran with backend + vite dev server up (status endpoint + module
-serving verified); no browser-level check.
+Step 3 of the frontend refactor plan is done: App's `generating` +
+`pendingText` collapsed into a single `pending` (`{ text } | null`);
+SpeakCard dropped `onSpeakingChange` and calls `onSubmit(spoken)` at submit
+start / `onDone()` in `finally`; ChatThread's `pending` prop unchanged.
+`docs/frontend.md` updated. `bun test` + frontend build pass. Next: step 4 —
+move `notifyMissingBinary`, `notifyMissingModel`, and `LLAMA_CPP_BUILD_URL`
+out of `App.tsx` into `lib/readiness.ts` (pure move, no behavior change).
+The plan lives in `TODO.md`; the settled decision is `docs/decisions.md`
+"Frontend state architecture".
