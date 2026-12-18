@@ -19,7 +19,7 @@
 
 ## Steps
 
-- [ ] **Step 1 — Move `voice` into SpeakCard.** Delete App's `voice` state + model-change reset effect and the `voice`/`onVoiceChange` props; SpeakCard owns `voice` via `useState`, initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""` — `key={selected.id}` already remounts it on model change, so the reset is free.
+- [x] **Step 1 — Move `voice` into SpeakCard.** Delete App's `voice` state + model-change reset effect and the `voice`/`onVoiceChange` props; SpeakCard owns `voice` via `useState`, initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""` — `key={selected.id}` already remounts it on model change, so the reset is free.
 - [ ] **Step 2 — Poll model status inside SpeakCard.** New `hooks/use-model-status.ts`: `useModelStatus(modelId)` polls `getModelStatus(modelId)` every 2 s (cancelled-flag cleanup, best-effort catch) and returns the payload or null. SpeakCard calls it with `model.id`; delete App's `status` state, polling effect, `STATUS_POLL_MS`, and the `status?.model === selected.id` guard; drop the `status` prop. Side effect: the 2 s poll no longer re-renders the whole tree (ChatThread included).
 - [ ] **Step 3 — One `pending` state instead of `generating` + `pendingText`.** App holds a single `pending` (`{ text } | null`); SpeakCard drops `onSpeakingChange` and instead calls `onSubmit(text)` at submit start and `onDone()` in `finally`; App sets/clears `pending` accordingly. ChatThread's `pending` prop stays as-is for now.
 - [ ] **Step 4 — Move readiness toasts into `lib/readiness.ts`.** Pure move of `notifyMissingBinary`, `notifyMissingModel`, and `LLAMA_CPP_BUILD_URL` out of `App.tsx`; App imports them. No behavior change.

@@ -22,14 +22,17 @@ export function SpeakCard({
   status,
   text,
   onTextChange,
-  voice,
-  onVoiceChange,
   onGenerated,
   onSpeakingChange,
   onUnavailable,
 }) {
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
+  // Voice is owned here and initialized from the model default; App's
+  // `key={selected.id}` remounts us on model change, so no reset effect.
+  const [voice, setVoice] = useState(
+    model.defaultVoice ?? model.voices?.[0] ?? ""
+  )
 
   // Backend truth: is this model generating right now?
   const busy = Boolean(status?.busy)
@@ -119,7 +122,7 @@ export function SpeakCard({
                 id="voice-select"
                 size="sm"
                 value={voice}
-                onChange={(event) => onVoiceChange(event.target.value)}
+                onChange={(event) => setVoice(event.target.value)}
                 aria-label="Voice"
               >
                 {model.voices.map((v) => (

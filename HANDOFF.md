@@ -14,7 +14,9 @@ Rules:
 
 ---
 
-Frontend refactor plan settled 2026-12-18 (analysis-only session — **no code
-changed**): audit findings + Option B decision in `docs/decisions.md`
-"Frontend state architecture"; flat 12-step plan in `TODO.md`. Next session:
-the user says e.g. "start step 1" — do exactly that step.
+Step 1 of the frontend refactor plan is done (voice state moved into
+SpeakCard; docs/frontend.md updated). Next: step 2 (poll model status inside
+SpeakCard via a new `hooks/use-model-status.ts`). The plan lives in `TODO.md`;
+the settled decision is `docs/decisions.md` "Frontend state architecture".
+No backend was running this session, so no live smoke test was run — step 1
+is a pure state-ownership move with unchanged behavior.

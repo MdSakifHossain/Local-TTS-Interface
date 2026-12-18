@@ -94,9 +94,6 @@ export function App() {
   const [recordCount, setRecordCount] = useState(0)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
-  // Selected voice (controlled by App); reset to the model default whenever
-  // the selection changes.
-  const [voice, setVoice] = useState("")
 
   const refresh = useCallback(async () => {
     try {
@@ -123,14 +120,6 @@ export function App() {
     if (selected && selected.available === false) notifyMissingModel(selected)
     // Once per selection change; `selected` is read fresh from the render.
   }, [selectedModelIdForAvailability])
-
-  // Voice follows the model default on selection (mirrors the old
-  // SpeakCard-internal state, which reset per model via its `key`).
-  const selectedModelIdForVoice = selected?.id
-  useEffect(() => {
-    if (!selected) return
-    setVoice(selected.defaultVoice ?? selected.voices?.[0] ?? "")
-  }, [selectedModelIdForVoice])
 
   // Busy/queue indicator: poll the selected model's status. There is no
   // process state to watch anymore — generations are one-shot and queued
@@ -286,8 +275,6 @@ export function App() {
           onModelChange={setSelectedId}
           text={text}
           onTextChange={setText}
-          voice={voice}
-          onVoiceChange={setVoice}
           // Ignore a status payload that belongs to a previously selected model.
           status={status?.model === selected.id ? status : null}
           onGenerated={() => {

@@ -68,9 +68,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   request sits behind another model's generation a `FieldDescription` under
   the InputGroup shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the
-  backend queues it. The selected voice is **controlled by `App.tsx`**
-  (`voice` / `onVoiceChange` props); App
-  resets it to the model default whenever the selection changes. **Pinned to
+  backend queues it. The selected voice is **owned by `SpeakCard`** (`useState`,
+  initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""`); App's
+  `key={selected.id}` remounts the card on model change, which resets it to
+  the new model's default for free. **Pinned to
   the bottom of the viewport, chat-composer style:** the page is `h-svh`, the
   chat thread (`ChatThread`, with its own `MessageScroller` viewport) fills
   the `main` (`flex-1 min-h-0 overflow-hidden`), and the composer stays
