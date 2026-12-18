@@ -12,6 +12,3 @@
 
 ## Steps
 
-- [x] **MP3 download via on-demand ffmpeg conversion** — done: on-demand
-  conversion (`backend/src/audio/convert.js`), `?format=mp3` on
-  `GET /api/audio/:id`, tests, frontend menu item, docs.
