@@ -92,10 +92,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Fed by the reply's three-dot menu → "Show command" — the live keystroke
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
-- Chat thread (`chat-thread.tsx`, wired into `App.tsx` in step 10):
-  `ChatThread({ refreshKey, pending, onEditPrompt, onCountChange })` fetches
-  `GET /api/audio` itself (`listAudio()`) and re-fetches whenever
-  `refreshKey` changes (new record, clear chat). The API's newest-first list
+- Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
+  `ChatThread({ pending, onEditPrompt })` consumes the audio records from
+  `ChatProvider` (see below) — it no longer fetches or reports anything
+  upward. The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
   `MessageScrollerProvider autoScroll` → `MessageScroller` →
   `MessageScrollerViewport` → `MessageScrollerContent` → per-record
@@ -138,6 +138,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   player's right edge (`left-full ml-2`, vertically centered) inside the
   `group` wrapper; it is `opacity-0` until the player is hovered
   (`group-hover:opacity-100`) or the button is keyboard-focused.
+- Chat state (`ChatProvider` / `useChat`, `src/hooks/use-chat.tsx`, mounted in
+  `main.tsx` inside `BackendProvider`): owns the audio `records`
+  (`GET /api/audio` via `listAudio()`), the initial fetch, `loading`, the
+  derived `count` (`records.length`), and `refresh()` — a best-effort
+  re-fetch that never throws and never re-shows the spinner (a listing
+  failure is non-fatal; App's backend-unreachable Alert covers the
+  unreachable case). `ChatThread` consumes `records`/`loading`; `App` reads
+  `count` (trash-button + Ctrl+Shift+D gating) and calls `refresh()` after a
+  generation (`onGenerated`) and after a clear chat (`handleClear`).
 - Backend state (`BackendProvider` / `useBackend`, `src/hooks/use-backend.tsx`,
   mounted in `main.tsx` next to `ThemeProvider`): owns `health`, `models`,
   `selectedId` + setter, `backendError`, `refresh()` (a single
@@ -149,26 +158,26 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
   window-level keydown listener in `App.tsx` opens the same confirmation
-  dialog; both are gated on `recordCount > 0`, reported by `ChatThread` via
-  its `onCountChange` prop, so the button hides when the chat is empty), and
+  dialog; both are gated on `count > 0` from `ChatProvider`, so the button
+  hides when the chat is empty), and
   the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
   (destructive defaults — its first real usage) → `clearAudio()`; on success
-  the dialog closes, `audioKey` bumps so the thread re-fetches empty, and a
+  the dialog closes, `chat.refresh()` re-fetches (empty), and a
   **success toast** confirms; on failure an error toast (`notify("error", …)`).
   When a generation finishes (`onGenerated`)
-  `App` bumps `audioKey` and plays the `/sfx/completion.wav` chime.
+  `App` calls `chat.refresh()` and plays the `/sfx/completion.wav` chime.
   `App` also owns `handleEditPrompt` (passed to `ChatThread` as
   `onEditPrompt`): sets the shared draft `text`, then after a `setTimeout(0)`
   focuses `#speak-text` and puts the caret at the end.
-- Pending generation (step 9): `ChatThread` takes a `pending` prop
+- Pending generation: `ChatThread` takes a `pending` prop
   (`null` or `{ text }`). While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a
   muted reply bubble holding a shimmering "Synthesizing…" stub — both rows
   carry the same sender avatars as real turns (the `shimmer`
   utility from `shadcn/tailwind.css`, per the chat rules — no custom
-  keyframes). No streaming: the real record pops in via `refreshKey` on
-  completion. `App.tsx` owns a single `pending` (`{ text } | null`): `SpeakCard`
+  keyframes). No streaming: the real record pops in via ChatProvider's
+  `refresh()` on completion. `App.tsx` owns a single `pending` (`{ text } | null`): `SpeakCard`
   calls `onSubmit(spoken)` at submit start and `onDone()` in `finally`; App
-  sets/clears `pending` accordingly, and bumps `refreshKey` (`audioKey`) in
+  sets/clears `pending` accordingly, and calls `chat.refresh()` in
   `onGenerated` so the thread re-fetches and the record pops in.

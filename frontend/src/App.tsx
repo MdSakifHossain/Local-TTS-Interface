@@ -5,6 +5,7 @@ import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { useBackend } from "@/hooks/use-backend"
+import { useChat } from "@/hooks/use-chat"
 import { clearAudio } from "@/lib/api"
 import { notifyMissingBinary, notifyMissingModel } from "@/lib/readiness"
 import { notify } from "@/lib/notify"
@@ -24,18 +25,16 @@ export function App() {
     refresh,
     selected,
   } = useBackend()
-  // Bumped whenever the audio list changed (new record, clear chat) so
-  // ChatThread re-fetches. The thread owns the records themselves.
-  const [audioKey, setAudioKey] = useState(0)
+  // Audio records + their fetches live in ChatProvider — see
+  // hooks/use-chat.tsx. App only reads the derived count (trash-button
+  // gating) and calls refresh() after a generation or a clear chat.
+  const { count, refresh: refreshChat } = useChat()
   // The text submitted when generation started — what the pending
   // placeholder turn shows while the record is in flight (null = idle).
   const [pending, setPending] = useState(null)
   // "Clear chat" confirmation flow: dialog open + async action in flight.
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
-  // Record count reported by ChatThread — the trash button (and its
-  // Ctrl+Shift+D shortcut) only show/work when there is something to delete.
-  const [recordCount, setRecordCount] = useState(0)
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
 
@@ -49,17 +48,18 @@ export function App() {
 
   // Ctrl+Shift+D opens the "Clear chat" confirmation — same as clicking the
   // trash button in the header (the dialog still requires confirming).
-  // Gated on recordCount like the button itself: nothing to delete → no-op.
+  // Gated on the record count like the button itself: nothing to delete →
+  // no-op.
   useEffect(() => {
     function onKeyDown(e) {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "d") {
         e.preventDefault()
-        if (recordCount > 0) setClearOpen(true)
+        if (count > 0) setClearOpen(true)
       }
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [recordCount])
+  }, [count])
 
   // Speak failed with a readiness 503: re-check availability with fresh
   // data and show the matching persistent error toast (docs/decisions.md
@@ -105,14 +105,14 @@ export function App() {
   }
 
   // Destructive: DELETE /api/audio wipes every record. On success, close
-  // the dialog, bump audioKey so the thread re-fetches (empty), and confirm
-  // with a success toast.
+  // the dialog, refresh the chat context (empty list), and confirm with a
+  // success toast.
   async function handleClear() {
     setClearing(true)
     try {
       await clearAudio()
       setClearOpen(false)
-      setAudioKey((k) => k + 1)
+      refreshChat()
       notify("success", "All messages and generated audio deleted.")
     } catch (err) {
       notify("error", err.message, { title: "Clear chat failed" })
@@ -129,7 +129,7 @@ export function App() {
           <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
         </div>
         <div className="flex items-center gap-2">
-          {recordCount > 0 && (
+          {count > 0 && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -159,12 +159,7 @@ export function App() {
       )}
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatThread
-          refreshKey={audioKey}
-          pending={pending}
-          onEditPrompt={handleEditPrompt}
-          onCountChange={setRecordCount}
-        />
+        <ChatThread pending={pending} onEditPrompt={handleEditPrompt} />
       </main>
 
       {selected && (
@@ -176,7 +171,7 @@ export function App() {
           text={text}
           onTextChange={setText}
           onGenerated={() => {
-            setAudioKey((k) => k + 1)
+            refreshChat()
             new Audio("/sfx/completion.wav").play().catch(() => {})
           }}
           onSubmit={(spoken) => setPending({ text: spoken })}

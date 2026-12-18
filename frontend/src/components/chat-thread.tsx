@@ -6,18 +6,18 @@
 // turn. One shared `useAudioPlayer` controller (pattern from the
 // old library sheet) so only one clip plays at a time. Records arrive
 // newest-first from GET /api/audio and are reversed here so the oldest
-// sits at the top. Re-fetches whenever `refreshKey` changes (new record,
-// clear chat, ...). While a generation is in flight, `pending` ({ text })
-// renders a placeholder turn at the bottom — the user's text plus a
-// shimmering "Synthesizing…" reply; the real record pops in on completion
-// (no streaming). Each reply carries a three-dot menu (revealed on hover
-// over the reply block, keyboard-focusable) → "Show command" (if a command
-// was stored) → dialog rendering `CommandBlock`, and "Download audio"
-// (always available). User rows carry the same three-dot menu → "Copy
-// message" (clipboard) and "Edit prompt" (puts the text back into the
-// composer via `onEditPrompt`, caret at the end). Reports its record count
-// upward via `onCountChange` so App can hide the header's "Clear chat"
-// button when there is nothing to delete.
+// sits at the top. Records, the initial fetch, and re-fetches (`refresh()`
+// after a generation or clear chat) live in `ChatProvider` — see
+// hooks/use-chat.tsx; this component only consumes them. While a generation
+// is in flight, `pending` ({ text }) renders a placeholder turn at the
+// bottom — the user's text plus a shimmering "Synthesizing…" reply; the real
+// record pops in on completion (no streaming). Each reply carries a
+// three-dot menu (revealed on hover over the reply block, keyboard-focusable)
+// → "Show command" (if a command was stored) → dialog rendering
+// `CommandBlock`, and "Download audio" (always available). User rows carry
+// the same three-dot menu → "Copy message" (clipboard) and "Edit prompt"
+// (puts the text back into the composer via `onEditPrompt`, caret at the
+// end).
 
 import { CommandBlock } from "@/components/command-block"
 import {
@@ -67,7 +67,7 @@ import {
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
 import { useAudioPlayer } from "@/hooks/use-audio-player"
-import { listAudio } from "@/lib/api"
+import { useChat } from "@/hooks/use-chat"
 import { formatTime } from "@/lib/format"
 import { notify } from "@/lib/notify"
 import { prettyVoice } from "@/lib/voices"
@@ -111,9 +111,8 @@ const IDLE_PLAYER = {
 // Downloads a record's audio. WAV: plain link — the file is always there.
 // MP3: converted on demand by the backend; fetched first so a failure
 // never lands as a corrupt .mp3, and the backend's error message goes to
-// a native alert (settled feedback mechanism, docs/decisions.md
-// "Readiness checks" #1). The menu item is never disabled — the alert
-// IS the UX.
+// an error toast (settled feedback mechanism, docs/decisions.md "Toast
+// notifications"). The menu item is never disabled — the toast IS the UX.
 async function downloadAudio(record, format = "wav") {
   const filename = record.filename || `${record.id}.wav`
   if (format === "wav") {
@@ -141,14 +140,9 @@ async function downloadAudio(record, format = "wav") {
   }
 }
 
-export function ChatThread({
-  refreshKey = 0,
-  pending = null,
-  onEditPrompt,
-  onCountChange,
-}) {
-  const [records, setRecords] = useState([])
-  const [loading, setLoading] = useState(true)
+export function ChatThread({ pending = null, onEditPrompt }) {
+  // Records + initial/re-fetches live in ChatProvider (hooks/use-chat.tsx).
+  const { records, loading } = useChat()
   const [playingId, setPlayingId] = useState(null)
   // Record whose "Show command" dialog is open (three-dot menu on replies).
   const [commandRecord, setCommandRecord] = useState(null)
@@ -189,31 +183,6 @@ export function ChatThread({
       setPlayingId(null)
     }
   }, [records, activeId, player])
-
-  // Report the record count upward (App hides the "Clear chat" button when
-  // there is nothing to delete).
-  useEffect(() => {
-    onCountChange?.(records.length)
-  }, [records, onCountChange])
-
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      try {
-        const items = await listAudio()
-        if (!cancelled) setRecords(items)
-      } catch {
-        // Listing failure is non-fatal; App's backend-unreachable Alert
-        // covers the unreachable case.
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-    load()
-    return () => {
-      cancelled = true
-    }
-  }, [refreshKey])
 
   if (loading) {
     return (
@@ -439,7 +408,7 @@ export function ChatThread({
               })}
               {/* Placeholder turn while generating: the user's text is shown
                 immediately, the reply is a shimmering stub until the record
-                arrives via `refreshKey`. */}
+                arrives via ChatProvider's `refresh()`. */}
               {pending && (
                 <MessageScrollerItem messageId="pending" scrollAnchor>
                   <MessageGroup>
