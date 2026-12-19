@@ -14,23 +14,15 @@ Rules:
 
 ---
 
-Step 10 of the frontend refactor plan is done: error boundary added. New
-`ErrorBoundary` class component (`src/components/error-boundary.tsx`) — the
-only class in the codebase (React requires a class for `componentDidCatch`);
-`getDerivedStateFromError` stores the error, `componentDidCatch` logs the full
-stack to the console, fallback is a destructive `Alert` ("Something went
-wrong" + data-is-safe note + mono error message + Reload button). Mounted
-twice: around the provider tree + `<App />` in `main.tsx` (inside
-`ThemeProvider`, sibling of `<Toaster />`) and around `<ChatThread />` inside
-`<main>` in `App.tsx` — a chat-only crash degrades to the fallback in the
-thread area while header + composer keep working; anything else in the shell
-shows the full-page fallback. Verified live with headless Chromium
-(`/usr/bin/chromium --headless=new --dump-dom`): normal render OK; temporary
-ChatThread throw → fallback + shell intact; temporary App throw → full-page
-fallback; both injections reverted. Build + `bun test` (99 pass) pass;
-`docs/frontend.md` gained an error-boundary bullet. Environment note: vite
-binds to `localhost`/`::1` only (curl to 127.0.0.1 fails); backend was already
-running on :3100. Next: **step 11 — optional, ask the user first: JSDoc
-typedefs for the `models`/`status`/`records` API shapes** (skip entirely if
-the user declines). Plan + settled decisions live in `docs/decisions.md`
-"Frontend state architecture".
+Step 11 of the frontend refactor plan is done: JSDoc typedefs for the API
+payload shapes. `src/lib/api.ts` gained `Model`, `ModelStatus`, and
+`AudioRecord` typedefs (shapes verified against the backend's `modelView`,
+`/status` route, and `audio/library.js` record) plus `@returns` annotations
+on `listModels`/`getModel`/`getModelStatus`/`speakModel`/`listAudio`.
+Comments only — no behavior change; `tsc -b`, vite build, and `bun test`
+(99 pass) pass; `docs/frontend.md` gained a bullet. The user's "start step
+11" message was treated as the opt-in for this optional step. Next:
+**step 12 — final docs pass** (rewrite the parts of `docs/frontend.md` that
+drifted across steps 1–11 so it matches the code exactly; AGENTS.md: docs
+that contradict code are wrong). Plan + settled decisions live in
+`docs/decisions.md` "Frontend state architecture".

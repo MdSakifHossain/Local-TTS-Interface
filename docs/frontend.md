@@ -34,6 +34,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - `.ts/.tsx` extensions but **pure JS/JSX code — no TS syntax** (no
   `interface`, `type`, annotations, generics, `as`), starting with
   `// @ts-nocheck` on line 1.
+- **API payload shapes are JSDoc typedefs** in `src/lib/api.ts`
+  (`Model`, `ModelStatus`, `AudioRecord`, with `@returns` on the client
+  functions) — documentation + editor hints only, still pure JS; the
+  backend's exact shapes live in `backend/README.md` "API".
 - **Bun/bunx only** for all frontend tooling — never npm/npx.
 - **Never touch** scaffold/registry files: `src/components/ui/*`,
   `vite.config.ts`, `eslint.config.js`, tsconfigs, `src/lib/utils.ts`.
