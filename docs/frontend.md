@@ -26,7 +26,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   binary-missing toast if `llamaTts.exists` is `false`, else the
   model-missing toast for the selected model, else a persistent error toast
   with the raw backend `err.message`. Non-503 speak errors keep the inline
-  `Alert`. Minor action errors (MP3 download in `chat-thread.tsx`, clear
+  `Alert`. Minor action errors (MP3 download in `message-row.tsx`, clear
   chat in `App.tsx`) are 5 s error toasts. The backend-unreachable `Alert`
   in `App.tsx` is unrelated and unchanged. Toast position is the component
   default (bottom-right) — repositioning is an open question (see
@@ -133,10 +133,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   back into the composer textarea and focuses it with the caret at the end). The reply row is a `Message align="start"` holding
   a compact shared-player `AudioPlayer` (play/seek/remaining-time/rate,
   `shortcuts={false}` — the shared controller would make per-row shortcuts
-  fight), styled as a pill (`rounded-full border bg-card px-3 py-1.5
+  fight), styled as a pill (`w-72 rounded-full border bg-card px-2 py-1.5
   shadow-sm`) so it reads as sitting on top of the page background. It sits
-  in a plain `group relative flex w-fit` wrapper that only provides the
-  hover group + positioning context for the three-dot menu. The reply row
+  in a plain `group relative flex w-fit items-center` wrapper that only
+  provides the hover group + positioning context for the three-dot menu. The reply row
   also carries a `MessageFooter` with the model meta
   (`ModelId` with each dash-separated segment capitalized — model name and
   the model/mmproj quant suffixes — `· prettyVoice`).
@@ -148,8 +148,12 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   auto-plays; an effect stops playback when the active record disappears from
   a re-fetch). Only one clip plays at a time. Each reply carries a three-dot
   `DropdownMenu`: "Show command" (only when `command` is stored) → one
-  shared `Dialog` rendering `CommandBlock`, and "Download audio" (always)
-  which triggers a download of `record.url` as `record.filename`. The trigger
+  shared `Dialog` rendering `CommandBlock`, plus the two download items —
+  "Download (.wav)" (plain link to `record.url`, saved as
+  `record.filename`) and "Download (.mp3)" (fetches `record.url?format=mp3`
+  — the backend converts on demand — then downloads the blob; neither item
+  is ever disabled, and a failed MP3 conversion surfaces as an error toast
+  instead of a corrupt file). The trigger
   reserves no space in the flow and is absolutely positioned just past the
   player's right edge (`left-full ml-2`, vertically centered) inside the
   `group` wrapper; it is `opacity-0` until the player is hovered
