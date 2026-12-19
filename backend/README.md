@@ -9,10 +9,16 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 96 tests; no real model needed
+bun test             # 100 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
+
+**Port fallback:** if the configured port (default 3100) is already taken,
+the backend doesn't crash — it binds the next free port (3101, 3102, … up
+to 10 attempts) and logs which one it got. Note the frontend's dev proxy
+(`frontend/vite.config.ts`) targets 3100, so if the backend falls back you
+must update the proxy target to match the logged port.
 
 ## Configuration (`config/models.json`)
 
