@@ -7,6 +7,7 @@ import App from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { BackendProvider } from "@/hooks/use-backend.tsx"
 import { ChatProvider } from "@/hooks/use-chat.tsx"
+import { ComposerProvider } from "@/hooks/use-composer.tsx"
 import { Toaster } from "@/components/ui/toast"
 
 createRoot(document.getElementById("root")).render(
@@ -14,7 +15,9 @@ createRoot(document.getElementById("root")).render(
     <ThemeProvider>
       <BackendProvider>
         <ChatProvider>
-          <App />
+          <ComposerProvider>
+            <App />
+          </ComposerProvider>
         </ChatProvider>
       </BackendProvider>
       <Toaster />

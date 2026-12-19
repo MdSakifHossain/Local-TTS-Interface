@@ -14,16 +14,23 @@ Rules:
 
 ---
 
-Step 7 of the frontend refactor plan is done: `pending` moved from App into
-`ChatProvider` (`src/hooks/use-chat.tsx`) — the provider now also owns
-`pending` (`{ text } | null`), `setPending`, and `clearPending`. ChatThread
-consumes `pending` from context (the `pending` prop is gone; signature is
-`ChatThread({ onEditPrompt })`). SpeakCard calls `setPending({ text: spoken })`
-at submit start and `clearPending()` in `finally` via `useChat()` — its
-`onSubmit`/`onDone` props are gone. App deleted its `pending` state and the
-`onSubmit`/`onDone` relay. `docs/frontend.md` updated. `bun test` (99 pass) +
-frontend build pass; live smoke (backend health + `/api/audio`, vite serving
-the updated `use-chat` module) clean. Next: **step 8 — add a small composer
-context (`useComposer`: `text`, `setText`, focus token)** replacing the
-`getElementById("speak-text")` + `setTimeout(0)` hack. Plan + settled
-decisions live in `docs/decisions.md` "Frontend state architecture".
+Step 8 of the frontend refactor plan is done: added `ComposerProvider` /
+`useComposer` (`src/hooks/use-composer.tsx`, mounted in `main.tsx` inside
+`ChatProvider`) owning the shared composer draft (`text`, `setText`) and a
+`focusToken` counter (`requestFocus()` bumps it). SpeakCard consumes
+`text`/`setText` from the context (its `text`/`onTextChange` props are gone;
+the `id="speak-text"` went with the hack) and focuses the textarea via a ref +
+effect when `focusToken` changes — a prev-token ref guards against stealing
+focus on mount (textarea keeps `autoFocus`); caret goes to the end.
+ChatThread's "Edit prompt" now calls `setText(record.text)` + `requestFocus()`
+(its `onEditPrompt` prop is gone; `ChatThread()` takes no props). App deleted
+its `text` state and `handleEditPrompt`. This replaces the
+`getElementById("speak-text")` + `setTimeout(0)` hack. `docs/frontend.md`
+updated. `bun test` (99 pass) + frontend build pass; live smoke (backend
+health + `/api/audio`, vite serving the compiled `use-composer` module and the
+`ComposerProvider` mount in `main.tsx`) clean. Next: **step 9 — split
+`chat-thread.tsx` (~510 lines): extract the per-record turn (user row + reply
+row + both three-dot menus) into a `MessageRow` component, keep the shared
+player logic in ChatThread, and move the header prose comment into
+`docs/frontend.md`. No behavior change.** Plan + settled decisions live in
+`docs/decisions.md` "Frontend state architecture".

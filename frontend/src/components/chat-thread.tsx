@@ -17,8 +17,8 @@
 // → "Show command" (if a command was stored) → dialog rendering
 // `CommandBlock`, and "Download audio" (always available). User rows carry
 // the same three-dot menu → "Copy message" (clipboard) and "Edit prompt"
-// (puts the text back into the composer via `onEditPrompt`, caret at the
-// end).
+// (puts the text back into the composer via ComposerProvider — `setText` +
+// a focus-token bump; SpeakCard focuses the textarea, caret at the end).
 
 import { CommandBlock } from "@/components/command-block"
 import {
@@ -69,6 +69,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { useAudioPlayer } from "@/hooks/use-audio-player"
 import { useChat } from "@/hooks/use-chat"
+import { useComposer } from "@/hooks/use-composer"
 import { formatTime } from "@/lib/format"
 import { notify } from "@/lib/notify"
 import { prettyVoice } from "@/lib/voices"
@@ -141,10 +142,13 @@ async function downloadAudio(record, format = "wav") {
   }
 }
 
-export function ChatThread({ onEditPrompt }) {
+export function ChatThread() {
   // Records + initial/re-fetches + the pending placeholder live in
   // ChatProvider (hooks/use-chat.tsx).
   const { records, loading, pending } = useChat()
+  // "Edit prompt" writes the record's text back into the composer draft and
+  // bumps the focus token so SpeakCard focuses the textarea.
+  const { setText, requestFocus } = useComposer()
   const [playingId, setPlayingId] = useState(null)
   // Record whose "Show command" dialog is open (three-dot menu on replies).
   const [commandRecord, setCommandRecord] = useState(null)
@@ -291,9 +295,10 @@ export function ChatThread({ onEditPrompt }) {
                                       Copy message
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
-                                      onClick={() =>
-                                        onEditPrompt?.(record.text)
-                                      }
+                                      onClick={() => {
+                                        setText(record.text)
+                                        requestFocus()
+                                      }}
                                     >
                                       <PencilIcon />
                                       Edit prompt

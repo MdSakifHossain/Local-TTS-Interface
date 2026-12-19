@@ -10,21 +10,25 @@ import {
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useChat } from "@/hooks/use-chat"
+import { useComposer } from "@/hooks/use-composer"
 import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
 import { SendHorizonal } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export function SpeakCard({
   models,
   model,
   onModelChange,
-  text,
-  onTextChange,
   onGenerated,
   onUnavailable,
 }) {
   const { setPending, clearPending } = useChat()
+  // The draft text lives in ComposerProvider (one shared draft, so switching
+  // models keeps what was typed); `focusToken` is how "Edit prompt" asks us
+  // to take focus (docs/decisions.md "Frontend state architecture" step 8).
+  const { text, setText, focusToken } = useComposer()
+  const textareaRef = useRef(null)
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
   // Voice is owned here and initialized from the model default; App's
@@ -38,6 +42,21 @@ export function SpeakCard({
   // whole tree (docs/decisions.md "Frontend state architecture" #2).
   const status = useModelStatus(model.id)
   const busy = Boolean(status?.busy)
+
+  // "Edit prompt" bumps the composer focus token; when it changes, focus the
+  // textarea with the caret at the end (replaces the old
+  // getElementById("speak-text") + setTimeout(0) hack). The prev-token guard
+  // keeps the effect from stealing focus on mount — the textarea already
+  // has autoFocus.
+  const prevFocusToken = useRef(focusToken)
+  useEffect(() => {
+    if (prevFocusToken.current === focusToken) return
+    prevFocusToken.current = focusToken
+    const el = textareaRef.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+  }, [focusToken])
   // Our request is in flight, but another generation owns the queue.
   const queued = speaking && status != null && !busy && status.queue > 1
   const ahead = queued ? status.queue - 1 : 0
@@ -49,7 +68,7 @@ export function SpeakCard({
     // record), so clear the composer right away — the request uses the
     // captured value, not the (now-empty) textarea.
     const spoken = text.trim()
-    onTextChange?.("")
+    setText("")
     setSpeaking(true)
     // Tell the chat context a generation is in flight (pending placeholder
     // turn) — pass the captured text so it survives composer edits
@@ -62,7 +81,7 @@ export function SpeakCard({
     } catch (err) {
       // Nothing reached the chat history — put the text back so it isn't
       // lost on a failed generation.
-      onTextChange?.(spoken)
+      setText(spoken)
       if (err.status === 503) {
         // Readiness failure (missing binary/model files): App shows the
         // persistent readiness toast — no inline alert for missing pieces
@@ -82,10 +101,10 @@ export function SpeakCard({
       <Field>
         <InputGroup className="ring-2 ring-ring/30">
           <InputGroupTextarea
-            id="speak-text"
+            ref={textareaRef}
             autoFocus
             value={text}
-            onChange={(event) => onTextChange(event.target.value)}
+            onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               // Ctrl+Enter submits (generates); Shift+Enter does nothing
               // (swallowed, no newline); plain Enter stays a newline so

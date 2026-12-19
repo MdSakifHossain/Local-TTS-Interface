@@ -63,7 +63,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `InputGroupButton` (label "Send" / "Synthesizing…" / "Queued…").
   **Ctrl/Cmd+Enter** in the textarea submits the form (generates); plain
   Enter inserts a newline; **Shift+Enter** does nothing (swallowed). Submitting clears the textarea right away (the chat
-  thread keeps the sent text); on a failed request the text is restored. No separate model card
+  thread keeps the sent text); on a failed request the text is restored. The
+  draft and the focus request live in `ComposerProvider` (see below). No separate model card
   grid or picker row — one compact control instead. No start/stop buttons, no
   state badge (there is no process state). The busy/queue status is polled
   **inside `SpeakCard`** via `useModelStatus(model.id)`
@@ -93,9 +94,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
-  `ChatThread({ onEditPrompt })` consumes the audio records and `pending`
-  from `ChatProvider` (see below) — it no longer fetches or reports anything
-  upward. The API's newest-first list
+  `ChatThread()` consumes the audio records and `pending` from `ChatProvider`
+  and the composer draft from `ComposerProvider` (see below) — it no longer
+  fetches or reports anything upward. The API's newest-first list
   is reversed so the oldest turn sits at the top. One turn per record:
   `MessageScrollerProvider autoScroll` → `MessageScroller` →
   `MessageScrollerViewport` → `MessageScrollerContent` → per-record
@@ -112,9 +113,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   same three-dot menu as the replies (trigger inside the `Bubble`, which is
   already `relative group/bubble`; floats just left of the bubble,
   `right-full mr-2`, revealed on bubble hover/focus): "Copy message"
-  (`navigator.clipboard.writeText`) and "Edit prompt" (`onEditPrompt(text)`
-  — `App` puts the text back into the composer textarea and focuses it with
-  the caret at the end). The reply row is a `Message align="start"` holding
+  (`navigator.clipboard.writeText`) and "Edit prompt" (via `useComposer`:
+  `setText(record.text)` + `requestFocus()` — SpeakCard's effect puts the text
+  back into the composer textarea and focuses it with the caret at the end). The reply row is a `Message align="start"` holding
   a compact shared-player `AudioPlayer` (play/seek/remaining-time/rate,
   `shortcuts={false}` — the shared controller would make per-row shortcuts
   fight), styled as a pill (`rounded-full border bg-card px-3 py-1.5
@@ -158,6 +159,16 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `selected` (the picked model, else the first). `App` consumes these via
   `useBackend()`; the availability toast effect and the 503 handler stay in
   `App` but read `selected`/`refresh` from the context.
+- Composer state (`ComposerProvider` / `useComposer`,
+  `src/hooks/use-composer.tsx`, mounted in `main.tsx` inside `ChatProvider`):
+  owns the shared composer draft `text` + `setText` (one draft, so switching
+  models keeps what was typed) and a `focusToken` counter bumped by
+  `requestFocus()`. `SpeakCard` consumes `text`/`setText` (its `text` /
+  `onTextChange` props are gone) and focuses the textarea via an effect when
+  `focusToken` changes — a prev-token guard keeps it from stealing focus on
+  mount (the textarea has `autoFocus`) — with the caret at the end; this
+  replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
+  no longer holds the draft or `handleEditPrompt`.
 - App shell (`App.tsx`): header = logo/title, a ghost trash-icon
   **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
   window-level keydown listener in `App.tsx` opens the same confirmation
@@ -170,9 +181,6 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   **success toast** confirms; on failure an error toast (`notify("error", …)`).
   When a generation finishes (`onGenerated`)
   `App` calls `chat.refresh()` and plays the `/sfx/completion.wav` chime.
-  `App` also owns `handleEditPrompt` (passed to `ChatThread` as
-  `onEditPrompt`): sets the shared draft `text`, then after a `setTimeout(0)`
-  focuses `#speak-text` and puts the caret at the end.
 - Pending generation: `ChatProvider` owns `pending` (`null` or `{ text }`).
   While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a

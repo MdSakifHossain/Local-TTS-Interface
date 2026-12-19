@@ -32,8 +32,6 @@ export function App() {
   // "Clear chat" confirmation flow: dialog open + async action in flight.
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
-  // One shared draft, so switching models keeps what was typed.
-  const [text, setText] = useState("")
 
   // Model-missing toast fires when a model is selected (availability comes
   // from /api/models, re-checked server-side on every request).
@@ -87,19 +85,6 @@ export function App() {
     },
     [refresh, selected]
   )
-
-  // "Edit prompt" from a thread message: put that text back into the
-  // composer and focus the textarea with the caret at the end. The timeout
-  // lets React commit the new value before focusing.
-  function handleEditPrompt(value) {
-    setText(value)
-    setTimeout(() => {
-      const el = document.getElementById("speak-text")
-      if (!el) return
-      el.focus()
-      el.setSelectionRange(el.value.length, el.value.length)
-    }, 0)
-  }
 
   // Destructive: DELETE /api/audio wipes every record. On success, close
   // the dialog, refresh the chat context (empty list), and confirm with a
@@ -156,7 +141,7 @@ export function App() {
       )}
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatThread onEditPrompt={handleEditPrompt} />
+        <ChatThread />
       </main>
 
       {selected && (
@@ -165,8 +150,6 @@ export function App() {
           models={models}
           model={selected}
           onModelChange={setSelectedId}
-          text={text}
-          onTextChange={setText}
           onGenerated={() => {
             refreshChat()
             new Audio("/sfx/completion.wav").play().catch(() => {})
