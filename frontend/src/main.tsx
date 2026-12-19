@@ -10,6 +10,7 @@ import { BackendProvider } from "@/hooks/use-backend.tsx"
 import { ChatProvider } from "@/hooks/use-chat.tsx"
 import { ComposerProvider } from "@/hooks/use-composer.tsx"
 import { Toaster } from "@/components/ui/toast"
+import { DialogManager } from "@/lib/dialog-manager"
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -28,6 +29,9 @@ createRoot(document.getElementById("root")).render(
         </BackendProvider>
       </ErrorBoundary>
       <Toaster />
+      {/* Imperative dialog manager: showContent()/confirm() callable from
+        anywhere; renders nothing until one of them opens a dialog. */}
+      <DialogManager />
     </ThemeProvider>
   </StrictMode>
 )

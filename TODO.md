@@ -45,7 +45,7 @@
    (by `kind`) with `open` true + `{...current.props}` and a `closeAndResolve`
    on dismiss/confirm. Imports only react + the two dialog components. Manager
    ignores ConfirmDialog's `confirming` prop (leave that prop untouched).
-5. [ ] **Mount** — render `<DialogManager />` in `main.tsx` next to
+5. [x] **Mount** — render `<DialogManager />` in `main.tsx` next to
    `<Toaster />`. Still uncalled → no behavior change. Verify: build + dev
    smoke (page renders, no console errors).
 6. [ ] **Migrate ClearChat** — in `clear-chat.tsx`: drop `open`/`confirming`

@@ -60,11 +60,9 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 5 (mount `<DialogManager />` in `main.tsx`).
-Steps 1–4 done: store + `showContent` + `confirm` + `<DialogManager />`
-component all in `frontend/src/lib/dialog-manager.tsx` (component imports
-only react + the two dialog components; `closeAndResolve` internal,
-`close()` delegates to it). Verified: `AlertDialogAction` is a plain Button
-(no auto-close), so onConfirm is the only true-path trigger and the manager
-must close on confirm — it does. Frontend build green; still nothing
-imports the module.
+**Next step:** TODO step 6 (migrate ClearChat). Steps 1–5 done: manager
+complete and mounted (`<DialogManager />` in `main.tsx` next to `<Toaster />`),
+still uncalled → no behavior change. Headless-chromium dev smoke: page
+renders full UI, console clean (INFO-level vite lines only). Verified:
+`AlertDialogAction` is a plain Button (no auto-close), so onConfirm is the
+only true-path trigger and the manager closes on confirm — it does.
