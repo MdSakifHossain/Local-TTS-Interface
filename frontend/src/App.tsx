@@ -23,7 +23,7 @@ export function App() {
   useEffect(() => {
     if (selected && selected.available === false) notifyMissingModel(selected)
     // Once per selection change; `selected` is read fresh from the render.
-  }, [selectedModelIdForAvailability])
+  }, [selected, selectedModelIdForAvailability])
 
   return (
     <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-4 pt-4 pb-3">
