@@ -18,7 +18,3 @@
 > lives in `docs/decisions.md` "Frontend state architecture".
 
 ## Steps
-
-All 12 steps of the frontend refactor plan are done. The plan's settled
-decisions live in `docs/decisions.md` "Frontend state architecture". Add
-new steps here as `- [ ]` items when the next round of work is planned.
