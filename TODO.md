@@ -40,7 +40,7 @@
    cancelLabel?, icon?, tone? })` returning `Promise<boolean>` (stores `resolve`
    on the entry; true = confirmed, false = dismissed). Shadows
    `window.confirm` at import sites — intentional, like `toast`.
-4. [ ] **`<DialogManager />`** — add the component: `useSyncExternalStore`,
+4. [x] **`<DialogManager />`** — add the component: `useSyncExternalStore`,
    render nothing when `current` is null, else render `ContentDialog` /`ConfirmDialog`
    (by `kind`) with `open` true + `{...current.props}` and a `closeAndResolve`
    on dismiss/confirm. Imports only react + the two dialog components. Manager

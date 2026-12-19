@@ -60,8 +60,11 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 4 (`<DialogManager />` component). Steps 1–3 done:
-store + `showContent` + `confirm` (Promise<boolean>, resolve stored on the
-entry) exist in `frontend/src/lib/dialog-manager.tsx`; internal `open()`
-resolves any replaced pending confirm with false; frontend build +
-`bun test` green; nothing imports the module yet.
+**Next step:** TODO step 5 (mount `<DialogManager />` in `main.tsx`).
+Steps 1–4 done: store + `showContent` + `confirm` + `<DialogManager />`
+component all in `frontend/src/lib/dialog-manager.tsx` (component imports
+only react + the two dialog components; `closeAndResolve` internal,
+`close()` delegates to it). Verified: `AlertDialogAction` is a plain Button
+(no auto-close), so onConfirm is the only true-path trigger and the manager
+must close on confirm — it does. Frontend build green; still nothing
+imports the module.

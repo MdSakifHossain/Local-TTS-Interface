@@ -11,6 +11,10 @@
 // Settled design: HANDOFF.md "In flight: imperative dialog manager" and
 // docs/decisions.md "Imperative dialog manager".
 
+import { useSyncExternalStore } from "react"
+import { ContentDialog } from "@/components/content-dialog"
+import { ConfirmDialog } from "@/components/confirm-dialog"
+
 // null | { kind: "content" | "confirm", props, resolve? }
 let current = null
 const listeners = new Set()
@@ -30,14 +34,20 @@ export function getSnapshot() {
   return current
 }
 
-// Close the current dialog: clear the slot, notify subscribers, and
-// resolve a pending confirm's promise with false (dismissed) if present.
-export function close() {
+// Clear the slot, notify subscribers, and settle a pending confirm's
+// promise with `result` if present. Promises resolve once, so a second
+// call is a no-op.
+function closeAndResolve(result) {
   if (!current) return
   const { resolve } = current
   current = null
   emit()
-  if (resolve) resolve(false)
+  if (resolve) resolve(result)
+}
+
+// Dismiss the current dialog (resolves a pending confirm false).
+export function close() {
+  closeAndResolve(false)
 }
 
 // Open (replace) the current dialog. A replaced entry's pending confirm
@@ -68,4 +78,30 @@ export function confirm({ title, description, confirmLabel, cancelLabel, icon, t
       resolve,
     })
   })
+}
+
+// The single mount point (next to <Toaster /> in main.tsx): subscribes to
+// the store and renders the stored dialog with `open` forced true. Thin
+// shell — all dialog logic stays in ContentDialog/ConfirmDialog. Imports
+// only react + those two components (extractability). ConfirmDialog's
+// `confirming` prop is deliberately unused: the dialog closes on confirm
+// and any async work happens at the call site afterwards.
+export function DialogManager() {
+  const current = useSyncExternalStore(subscribe, getSnapshot)
+  if (!current) return null
+  const { kind, props } = current
+  const onOpenChange = (next) => {
+    if (!next) close()
+  }
+  if (kind === "content") {
+    return <ContentDialog {...props} open onOpenChange={onOpenChange} />
+  }
+  return (
+    <ConfirmDialog
+      {...props}
+      open
+      onOpenChange={onOpenChange}
+      onConfirm={() => closeAndResolve(true)}
+    />
+  )
 }
