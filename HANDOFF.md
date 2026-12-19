@@ -20,10 +20,10 @@ Rules:
 **code-style** — `showContent({...})` / `confirm({...})` from anywhere
 (components, event handlers, plain functions) with no per-call-site component
 import/mount, so the logic can later be lifted into other shadcn projects as-is.
-Full step list: `TODO.md` steps 1–7. This planning session touched **only**
+Full step list: `TODO.md` steps 1–16. This planning session touched **only**
 `TODO.md` + `HANDOFF.md` — no code changed.
 
-**Settled design (do not re-litigate; rationale in TODO step 1):**
+**Settled design (do not re-litigate):**
 
 - **Pattern: module-level manager**, mirroring the toast setup
   (`<Toaster />` mounted once + `notify()` callable from anywhere) — not a
@@ -54,10 +54,10 @@ Full step list: `TODO.md` steps 1–7. This planning session touched **only**
   `dialog-manager.tsx` + `content-dialog.tsx` + `confirm-dialog.tsx` +
   `command-block.tsx` (+ their `ui/*` deps, which any shadcn project has).
 
-**Migration scope (TODO steps 3–4):** `clear-chat.tsx` (drop `open`/`confirming`
+**Migration scope (TODO steps 6–8):** `clear-chat.tsx` (drop `open`/`confirming`
 state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 `message-row.tsx` (drop `commandRecord` state, the shared `<ContentDialog>`
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 1 (create the manager module).
+**Next step:** TODO step 1 (manager store).
