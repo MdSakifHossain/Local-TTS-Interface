@@ -60,7 +60,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`src/components/command-dialog.tsx`)** — never hand-roll another
   command-viewer dialog. Responsive by default (centered dialog on desktop,
   bottom drawer on mobile); controlled (`open`/`onOpenChange`/`command`,
-  optional `title`).
+  optional `title`/`children` — see its entry below).
 - Speak composer (`speak-card.tsx`): the whole speak flow with **zero props**
   (model list, selected model, selection setter, health/models refresh from
   `BackendProvider`; chat refresh from `ChatProvider`) — **no card chrome**
@@ -104,14 +104,16 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Fed by the reply's three-dot menu → "Show command" — the live keystroke
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
-- Command dialog (`command-dialog.tsx`): reusable responsive read-only
-  command viewer — centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom
-  `Drawer` on mobile (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no
-  shared abstraction between the two — different primitives). Props:
-  `open` / `onOpenChange` / `command` / optional `title` (default
-  `"Command"`). Renders `<CommandBlock command={command} />` only when
-  `command` is truthy, so callers can mount it unconditionally. Wired into
-  `ChatThread` as the shared "Show command" dialog.
+- Command dialog (`command-dialog.tsx`): reusable responsive content
+  dialog — centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom `Drawer`
+  on mobile (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no shared
+  abstraction between the two — different primitives). Props: `open` /
+  `onOpenChange` / optional `title` (default `"Command"`) / optional
+  `command` / optional `children`. The body is `children` (any ReactNode);
+  with no children it falls back to rendering `<CommandBlock
+  command={command} />` when `command` is truthy, so callers can mount it
+  unconditionally either way. Wired into `ChatThread` as the shared "Show
+  command" dialog (via `command`).
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything

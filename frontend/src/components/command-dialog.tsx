@@ -9,13 +9,15 @@ import {
 } from "@/components/ui/dialog"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 
-// Reusable read-only command viewer: centered Dialog on desktop, bottom
+// Reusable responsive content dialog: centered Dialog on desktop, bottom
 // Drawer on mobile. Mirrors ConfirmDialog's responsive pattern (no shared
-// abstraction — they sit on different primitives). Renders the
-// <CommandBlock /> only when a command is set, so callers can mount it
+// abstraction — they sit on different primitives). The body is `children`
+// (any ReactNode); with no children it falls back to rendering
+// <CommandBlock /> when a `command` is set, so callers can mount it
 // unconditionally.
-export function CommandDialog({ open, onOpenChange, command, title = "Command" }) {
+export function CommandDialog({ open, onOpenChange, command, title = "Command", children }) {
   const isMobile = useIsMobile()
+  const content = children ?? (command ? <CommandBlock command={command} /> : null)
 
   if (isMobile) {
     return (
@@ -26,11 +28,7 @@ export function CommandDialog({ open, onOpenChange, command, title = "Command" }
           </DrawerHeader>
           {/* min-w-0 so the code block's min-content width can't stretch
             the drawer past the viewport. */}
-          {command && (
-            <div className="min-w-0 p-4">
-              <CommandBlock command={command} />
-            </div>
-          )}
+          {content && <div className="min-w-0 p-4">{content}</div>}
         </DrawerContent>
       </Drawer>
     )
@@ -42,7 +40,7 @@ export function CommandDialog({ open, onOpenChange, command, title = "Command" }
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        {command && <CommandBlock command={command} />}
+        {content}
       </DialogContent>
     </Dialog>
   )
