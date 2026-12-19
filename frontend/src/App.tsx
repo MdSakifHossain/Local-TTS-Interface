@@ -1,21 +1,21 @@
 // @ts-nocheck
 import { ChatThread } from "@/components/chat-thread"
-import { ClearChat } from "@/components/clear-chat"
 import { ErrorBoundary } from "@/components/error-boundary"
+import { Header } from "@/components/header"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "./components/ui/badge"
 import { useBackend } from "@/hooks/use-backend"
 import { notifyMissingModel } from "@/lib/readiness"
 import { useEffect } from "react"
 
 export function App() {
   // Backend state (health, models, selection, refresh) lives in
-  // BackendProvider — see hooks/use-backend.tsx. App only reads health +
-  // selected (header badge, availability toast, SpeakCard gating); the
-  // model picker, the 503 readiness handling, and the clear-chat flow live
-  // in SpeakCard / ClearChat.
-  const { health, selected, backendError } = useBackend()
+  // BackendProvider — see hooks/use-backend.tsx. App only reads selected +
+  // backendError (availability toast, SpeakCard gating, unreachable alert);
+  // the model picker, the 503 readiness handling, and the clear-chat flow
+  // live in SpeakCard / ClearChat; the header (badge, ClearChat) lives in
+  // components/header.tsx.
+  const { selected, backendError } = useBackend()
 
   // Model-missing toast fires when a model is selected (availability comes
   // from /api/models, re-checked server-side on every request).
@@ -27,22 +27,7 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-svh max-w-7xl flex-col gap-6 overflow-hidden px-4 pt-4 pb-3">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <img src="/vite.svg" alt="" className="size-12" />
-          <h1 className="text-3xl font-bold tracking-tight">Local TTS</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <ClearChat />
-          {health ? (
-            <Badge variant="secondary">API v{health.version}</Badge>
-          ) : (
-            <Badge variant="outline">
-              {backendError ? "offline" : "connecting…"}
-            </Badge>
-          )}
-        </div>
-      </header>
+      <Header />
 
       {backendError && (
         <Alert variant="destructive">

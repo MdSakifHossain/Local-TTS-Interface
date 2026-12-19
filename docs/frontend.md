@@ -204,14 +204,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   mount (the textarea has `autoFocus`) — with the caret at the end; this
   replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
   no longer holds the draft or `handleEditPrompt`.
-- App shell (`App.tsx`): header = logo/title, `<ClearChat />`
-  (`components/clear-chat.tsx` — a self-contained "Clear chat" flow: ghost
-  trash-icon button, **Ctrl+Shift+D** window-level shortcut, open /
-  confirming state, and the `ConfirmDialog` + destructive action; button and
-  shortcut are gated on `count > 0` from `ChatProvider`, so the button hides
-  and the shortcut no-ops when the chat is empty), and
-  the API-version badge (`offline` /
-  `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
+- App shell (`App.tsx`): header = `<Header />` (`components/header.tsx` —
+  logo/title, `<ClearChat />` (`components/clear-chat.tsx` — a
+  self-contained "Clear chat" flow: ghost trash-icon button,
+  **Ctrl+Shift+D** window-level shortcut, open / confirming state, and the
+  `ConfirmDialog` + destructive action; button and shortcut are gated on
+  `count > 0` from `ChatProvider`, so the button hides and the shortcut
+  no-ops when the chat is empty), and the API-version badge (`offline` /
+  `connecting…` while health is unknown) — the header reads `health` /
+  `backendError` from `useBackend()` itself. Clear chat → `ConfirmDialog`
   (destructive defaults) → `clearAudio()`; on success
   the dialog closes, `chat.refresh()` re-fetches (empty), and a
   **success toast** confirms; on failure an error toast (`notify("error", …)`).
