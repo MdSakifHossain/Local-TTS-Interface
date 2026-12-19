@@ -14,22 +14,16 @@ Rules:
 
 ---
 
-Step 6 of the frontend refactor plan is done: new
-`src/hooks/use-chat.tsx` exports `ChatProvider` + `useChat` (same
-provider+hook-in-one-file pattern as `use-backend.tsx`, pure-JS/`@ts-nocheck`).
-It owns `records`, `loading`, the initial fetch effect (moved out of
-ChatThread), derived `count` (`records.length`), and `refresh()` — a
-best-effort `listAudio()` re-fetch that never throws and never re-shows the
-spinner. Mounted in `main.tsx` inside `BackendProvider` around `<App />`.
-ChatThread is now `ChatThread({ pending, onEditPrompt })` — the `refreshKey`
-prop, internal fetch effect, and `onCountChange` prop + effect are gone. App
-deleted `audioKey`/`recordCount`; the trash button and Ctrl+Shift+D gate on
-`count` from context; `onGenerated` and `handleClear` call `chat.refresh()`.
-Also fixed a stale comment in `chat-thread.tsx` (downloadAudio said "native
-alert" — it's an error toast per the settled toast decision). `docs/frontend.md`
-updated. `bun test` (99 pass) + frontend build pass; live smoke (backend
-health/audio + vite serving the new module) clean. Next: **step 7 — move
-`pending` into ChatProvider** (provider also owns `pending` + setters;
-ChatThread drops the prop; SpeakCard calls the context on submit/finally, so
-App's `onSubmit`/`onDone` relay and its `pending` state disappear). Plan +
-settled decisions live in `docs/decisions.md` "Frontend state architecture".
+Step 7 of the frontend refactor plan is done: `pending` moved from App into
+`ChatProvider` (`src/hooks/use-chat.tsx`) — the provider now also owns
+`pending` (`{ text } | null`), `setPending`, and `clearPending`. ChatThread
+consumes `pending` from context (the `pending` prop is gone; signature is
+`ChatThread({ onEditPrompt })`). SpeakCard calls `setPending({ text: spoken })`
+at submit start and `clearPending()` in `finally` via `useChat()` — its
+`onSubmit`/`onDone` props are gone. App deleted its `pending` state and the
+`onSubmit`/`onDone` relay. `docs/frontend.md` updated. `bun test` (99 pass) +
+frontend build pass; live smoke (backend health + `/api/audio`, vite serving
+the updated `use-chat` module) clean. Next: **step 8 — add a small composer
+context (`useComposer`: `text`, `setText`, focus token)** replacing the
+`getElementById("speak-text")` + `setTimeout(0)` hack. Plan + settled
+decisions live in `docs/decisions.md` "Frontend state architecture".

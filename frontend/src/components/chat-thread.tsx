@@ -6,8 +6,9 @@
 // turn. One shared `useAudioPlayer` controller (pattern from the
 // old library sheet) so only one clip plays at a time. Records arrive
 // newest-first from GET /api/audio and are reversed here so the oldest
-// sits at the top. Records, the initial fetch, and re-fetches (`refresh()`
-// after a generation or clear chat) live in `ChatProvider` — see
+// sits at the top. Records, the initial fetch, re-fetches (`refresh()`
+// after a generation or clear chat), and the `pending` placeholder live in
+// `ChatProvider` — see
 // hooks/use-chat.tsx; this component only consumes them. While a generation
 // is in flight, `pending` ({ text }) renders a placeholder turn at the
 // bottom — the user's text plus a shimmering "Synthesizing…" reply; the real
@@ -140,9 +141,10 @@ async function downloadAudio(record, format = "wav") {
   }
 }
 
-export function ChatThread({ pending = null, onEditPrompt }) {
-  // Records + initial/re-fetches live in ChatProvider (hooks/use-chat.tsx).
-  const { records, loading } = useChat()
+export function ChatThread({ onEditPrompt }) {
+  // Records + initial/re-fetches + the pending placeholder live in
+  // ChatProvider (hooks/use-chat.tsx).
+  const { records, loading, pending } = useChat()
   const [playingId, setPlayingId] = useState(null)
   // Record whose "Show command" dialog is open (three-dot menu on replies).
   const [commandRecord, setCommandRecord] = useState(null)

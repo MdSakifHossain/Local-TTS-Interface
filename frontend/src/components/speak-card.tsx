@@ -9,6 +9,7 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { useChat } from "@/hooks/use-chat"
 import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
 import { SendHorizonal } from "lucide-react"
@@ -21,10 +22,9 @@ export function SpeakCard({
   text,
   onTextChange,
   onGenerated,
-  onSubmit,
-  onDone,
   onUnavailable,
 }) {
+  const { setPending, clearPending } = useChat()
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
   // Voice is owned here and initialized from the model default; App's
@@ -51,9 +51,10 @@ export function SpeakCard({
     const spoken = text.trim()
     onTextChange?.("")
     setSpeaking(true)
-    // Tell App a generation is in flight (pending placeholder turn) —
-    // pass the captured text so it survives composer edits mid-generation.
-    onSubmit?.(spoken)
+    // Tell the chat context a generation is in flight (pending placeholder
+    // turn) — pass the captured text so it survives composer edits
+    // mid-generation.
+    setPending({ text: spoken })
     setError(null)
     try {
       const result = await speakModel(model.id, { text: spoken, voice })
@@ -72,7 +73,7 @@ export function SpeakCard({
       }
     } finally {
       setSpeaking(false)
-      onDone?.()
+      clearPending()
     }
   }
 

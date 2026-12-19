@@ -25,13 +25,10 @@ export function App() {
     refresh,
     selected,
   } = useBackend()
-  // Audio records + their fetches live in ChatProvider — see
-  // hooks/use-chat.tsx. App only reads the derived count (trash-button
-  // gating) and calls refresh() after a generation or a clear chat.
+  // Audio records, their fetches, and the pending placeholder live in
+  // ChatProvider — see hooks/use-chat.tsx. App only reads the derived count
+  // (trash-button gating) and calls refresh() after a clear chat.
   const { count, refresh: refreshChat } = useChat()
-  // The text submitted when generation started — what the pending
-  // placeholder turn shows while the record is in flight (null = idle).
-  const [pending, setPending] = useState(null)
   // "Clear chat" confirmation flow: dialog open + async action in flight.
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -159,7 +156,7 @@ export function App() {
       )}
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatThread pending={pending} onEditPrompt={handleEditPrompt} />
+        <ChatThread onEditPrompt={handleEditPrompt} />
       </main>
 
       {selected && (
@@ -174,8 +171,6 @@ export function App() {
             refreshChat()
             new Audio("/sfx/completion.wav").play().catch(() => {})
           }}
-          onSubmit={(spoken) => setPending({ text: spoken })}
-          onDone={() => setPending(null)}
           onUnavailable={handleUnavailable}
         />
       )}
