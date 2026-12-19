@@ -30,7 +30,7 @@
 > atomic execution order. Steps 1–5 build the manager unmounted (app unchanged
 > throughout); 6–8 migrate the call sites; 9–16 verify, document, wrap up.
 
-1. [ ] **Store** — create `frontend/src/lib/dialog-manager.tsx` with the
+1. [x] **Store** — create `frontend/src/lib/dialog-manager.tsx` with the
    single-slot store only: `current` (`null | { kind, props, resolve? }`),
    `listeners` Set, `subscribe`, `getSnapshot`, `emit`, `close`. No exports
    used yet. Verify: frontend builds.

@@ -1,0 +1,41 @@
+// @ts-nocheck
+// Imperative dialog manager: module-level single-slot external store,
+// mirroring the toast setup (<Toaster /> mounted once + notify() callable
+// from anywhere). At most one dialog is open at a time — a new call
+// replaces the current one (queueing is YAGNI). The <DialogManager />
+// component subscribes via useSyncExternalStore and renders the existing
+// ContentDialog/ConfirmDialog with `open` forced true; it imports only
+// react + those two components, so reuse elsewhere = copy this file + the
+// dialog components (+ their ui/* deps, which any shadcn project has).
+//
+// Settled design: HANDOFF.md "In flight: imperative dialog manager" and
+// docs/decisions.md "Imperative dialog manager".
+
+// null | { kind: "content" | "confirm", props, resolve? }
+let current = null
+const listeners = new Set()
+
+function emit() {
+  for (const listener of listeners) listener()
+}
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+export function getSnapshot() {
+  return current
+}
+
+// Close the current dialog: clear the slot, notify subscribers, and
+// resolve a pending confirm's promise with false (dismissed) if present.
+export function close() {
+  if (!current) return
+  const { resolve } = current
+  current = null
+  emit()
+  if (resolve) resolve(false)
+}
