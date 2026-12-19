@@ -94,10 +94,21 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
-  `ChatThread()` consumes the audio records and `pending` from `ChatProvider`
-  and the composer draft from `ComposerProvider` (see below) — it no longer
-  fetches or reports anything upward. The API's newest-first list
-  is reversed so the oldest turn sits at the top. One turn per record:
+  `ChatThread()` consumes the audio records, `loading`, and `pending` from
+  `ChatProvider` (see below) — it no longer fetches or reports anything
+  upward. It owns the shared player logic (one `useAudioPlayer` controller,
+  `activeId` + ref, `togglePlay`, the stop-when-record-disappears effect),
+  the single shared "Show command" `Dialog`, and the loading / empty /
+  pending-placeholder states. The API's newest-first list
+  is reversed so the oldest turn sits at the top. The per-record turn —
+  user row + reply row + both three-dot menus — is a `MessageRow` component
+  (`components/message-row.tsx`): it receives `record`, the shared
+  `player`, an `active` flag (whether this record is loaded in the shared
+  player), and `onTogglePlay` / `onShowCommand` callbacks, and consumes the
+  composer draft from `ComposerProvider` (see below) for "Edit prompt". It
+  also owns the frozen `IDLE_PLAYER` controller (non-active rows render it
+  so their playhead stays still) and the `downloadAudio` helper. One turn
+  per record:
   `MessageScrollerProvider autoScroll` → `MessageScroller` →
   `MessageScrollerViewport` → `MessageScrollerContent` → per-record
   `MessageScrollerItem` (`messageId`, `scrollAnchor` — the user's row is the

@@ -14,23 +14,23 @@ Rules:
 
 ---
 
-Step 8 of the frontend refactor plan is done: added `ComposerProvider` /
-`useComposer` (`src/hooks/use-composer.tsx`, mounted in `main.tsx` inside
-`ChatProvider`) owning the shared composer draft (`text`, `setText`) and a
-`focusToken` counter (`requestFocus()` bumps it). SpeakCard consumes
-`text`/`setText` from the context (its `text`/`onTextChange` props are gone;
-the `id="speak-text"` went with the hack) and focuses the textarea via a ref +
-effect when `focusToken` changes — a prev-token ref guards against stealing
-focus on mount (textarea keeps `autoFocus`); caret goes to the end.
-ChatThread's "Edit prompt" now calls `setText(record.text)` + `requestFocus()`
-(its `onEditPrompt` prop is gone; `ChatThread()` takes no props). App deleted
-its `text` state and `handleEditPrompt`. This replaces the
-`getElementById("speak-text")` + `setTimeout(0)` hack. `docs/frontend.md`
-updated. `bun test` (99 pass) + frontend build pass; live smoke (backend
-health + `/api/audio`, vite serving the compiled `use-composer` module and the
-`ComposerProvider` mount in `main.tsx`) clean. Next: **step 9 — split
-`chat-thread.tsx` (~510 lines): extract the per-record turn (user row + reply
-row + both three-dot menus) into a `MessageRow` component, keep the shared
-player logic in ChatThread, and move the header prose comment into
-`docs/frontend.md`. No behavior change.** Plan + settled decisions live in
-`docs/decisions.md` "Frontend state architecture".
+Step 9 of the frontend refactor plan is done: split `chat-thread.tsx`
+(~503 → ~160 lines). The per-record turn (user row + reply row + both
+three-dot menus) moved into a new `MessageRow` component
+(`src/components/message-row.tsx`), which takes `record`, the shared
+`player`, an `active` flag, and `onTogglePlay` / `onShowCommand` callbacks,
+and consumes `useComposer` for "Edit prompt". It also owns `IDLE_PLAYER`
+and the `downloadAudio` helper. ChatThread keeps the shared player logic
+(`useAudioPlayer`, `activeId` + ref, `togglePlay`, stop-when-disappeared
+effect), the shared "Show command" dialog, the loading/empty states, and the
+pending placeholder turn; it no longer uses `useComposer`. The 20-line header
+prose comment was verified as already covered by `docs/frontend.md` (chat
+thread + pending-generation bullets) and replaced with a short pointer
+comment; the chat-thread bullet in `docs/frontend.md` now describes the
+split. Pre-existing eslint complaints (`@ts-nocheck` ban, unused
+`playingId`, set-state-in-effect) are unchanged — not introduced here.
+`bun test` (99 pass) + frontend build pass; live smoke (backend health +
+`/api/audio`, vite serving the `message-row` module and `chat-thread`
+referencing it) clean. Next: **step 10 — add an error boundary** wrapping
+ChatThread (and consider the App shell) with a friendly fallback. Plan +
+settled decisions live in `docs/decisions.md` "Frontend state architecture".
