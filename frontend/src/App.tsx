@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { ChatThread } from "@/components/chat-thread"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ErrorBoundary } from "@/components/error-boundary"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -141,7 +142,11 @@ export function App() {
       )}
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ChatThread />
+        {/* A render error inside the thread degrades to the boundary's
+          fallback here; the header + composer keep working. */}
+        <ErrorBoundary>
+          <ChatThread />
+        </ErrorBoundary>
       </main>
 
       {selected && (

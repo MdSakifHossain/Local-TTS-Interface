@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client"
 
 import "./index.css"
 import App from "./App.tsx"
+import { ErrorBoundary } from "@/components/error-boundary.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { BackendProvider } from "@/hooks/use-backend.tsx"
 import { ChatProvider } from "@/hooks/use-chat.tsx"
@@ -13,13 +14,19 @@ import { Toaster } from "@/components/ui/toast"
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider>
-      <BackendProvider>
-        <ChatProvider>
-          <ComposerProvider>
-            <App />
-          </ComposerProvider>
-        </ChatProvider>
-      </BackendProvider>
+      {/* Outer boundary: a render error anywhere in the shell (providers,
+        header, SpeakCard) shows the fallback instead of blanking the page.
+        The inner boundary around ChatThread in App.tsx handles the likelier
+        chat-only crash more gracefully. */}
+      <ErrorBoundary>
+        <BackendProvider>
+          <ChatProvider>
+            <ComposerProvider>
+              <App />
+            </ComposerProvider>
+          </ChatProvider>
+        </BackendProvider>
+      </ErrorBoundary>
       <Toaster />
     </ThemeProvider>
   </StrictMode>

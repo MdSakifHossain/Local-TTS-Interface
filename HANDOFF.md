@@ -14,23 +14,23 @@ Rules:
 
 ---
 
-Step 9 of the frontend refactor plan is done: split `chat-thread.tsx`
-(~503 → ~160 lines). The per-record turn (user row + reply row + both
-three-dot menus) moved into a new `MessageRow` component
-(`src/components/message-row.tsx`), which takes `record`, the shared
-`player`, an `active` flag, and `onTogglePlay` / `onShowCommand` callbacks,
-and consumes `useComposer` for "Edit prompt". It also owns `IDLE_PLAYER`
-and the `downloadAudio` helper. ChatThread keeps the shared player logic
-(`useAudioPlayer`, `activeId` + ref, `togglePlay`, stop-when-disappeared
-effect), the shared "Show command" dialog, the loading/empty states, and the
-pending placeholder turn; it no longer uses `useComposer`. The 20-line header
-prose comment was verified as already covered by `docs/frontend.md` (chat
-thread + pending-generation bullets) and replaced with a short pointer
-comment; the chat-thread bullet in `docs/frontend.md` now describes the
-split. Pre-existing eslint complaints (`@ts-nocheck` ban, unused
-`playingId`, set-state-in-effect) are unchanged — not introduced here.
-`bun test` (99 pass) + frontend build pass; live smoke (backend health +
-`/api/audio`, vite serving the `message-row` module and `chat-thread`
-referencing it) clean. Next: **step 10 — add an error boundary** wrapping
-ChatThread (and consider the App shell) with a friendly fallback. Plan +
-settled decisions live in `docs/decisions.md` "Frontend state architecture".
+Step 10 of the frontend refactor plan is done: error boundary added. New
+`ErrorBoundary` class component (`src/components/error-boundary.tsx`) — the
+only class in the codebase (React requires a class for `componentDidCatch`);
+`getDerivedStateFromError` stores the error, `componentDidCatch` logs the full
+stack to the console, fallback is a destructive `Alert` ("Something went
+wrong" + data-is-safe note + mono error message + Reload button). Mounted
+twice: around the provider tree + `<App />` in `main.tsx` (inside
+`ThemeProvider`, sibling of `<Toaster />`) and around `<ChatThread />` inside
+`<main>` in `App.tsx` — a chat-only crash degrades to the fallback in the
+thread area while header + composer keep working; anything else in the shell
+shows the full-page fallback. Verified live with headless Chromium
+(`/usr/bin/chromium --headless=new --dump-dom`): normal render OK; temporary
+ChatThread throw → fallback + shell intact; temporary App throw → full-page
+fallback; both injections reverted. Build + `bun test` (99 pass) pass;
+`docs/frontend.md` gained an error-boundary bullet. Environment note: vite
+binds to `localhost`/`::1` only (curl to 127.0.0.1 fails); backend was already
+running on :3100. Next: **step 11 — optional, ask the user first: JSDoc
+typedefs for the `models`/`status`/`records` API shapes** (skip entirely if
+the user declines). Plan + settled decisions live in `docs/decisions.md`
+"Frontend state architecture".

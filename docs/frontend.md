@@ -170,6 +170,18 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `selected` (the picked model, else the first). `App` consumes these via
   `useBackend()`; the availability toast effect and the 503 handler stay in
   `App` but read `selected`/`refresh` from the context.
+- Error boundary (`src/components/error-boundary.tsx`): class component —
+  the only class in the codebase (React requires a class for
+  `componentDidCatch`) — that catches render/lifecycle errors in its subtree
+  and shows a friendly fallback instead of blanking the page: a destructive
+  `Alert` ("Something went wrong", a note that messages/audio are safe on the
+  server, the error message in mono, and a **Reload** button); the full stack
+  is logged to the console via `componentDidCatch`. Mounted twice: around the
+  provider tree + `<App />` in `main.tsx` (inside `ThemeProvider`, sibling of
+  `<Toaster />`) so a render error anywhere in the shell shows the fallback,
+  and around `<ChatThread />` in `App.tsx` so a chat-only crash degrades to a
+  fallback in the thread area while the header + composer keep working.
+  Boundaries do not catch event-handler or async errors (React limitation).
 - Composer state (`ComposerProvider` / `useComposer`,
   `src/hooks/use-composer.tsx`, mounted in `main.tsx` inside `ChatProvider`):
   owns the shared composer draft `text` + `setText` (one draft, so switching
