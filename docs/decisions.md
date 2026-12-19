@@ -73,7 +73,7 @@ Settled points:
    model, listing each missing path from `model.missing`, showing
    `model.downloadCommand` as selectable mono text, and the config-paths
    hint (#3). They fire on model selection with `available === false` and
-   on a speak 503 (via `App.handleUnavailable`'s re-check flow).
+   on a speak 503 (via `SpeakCard`'s internal re-check flow).
 2. **The download command is plain mono text, not the `CommandBlock`.**
    Base UI renders the toast `description` inside a `<p>`, so block-level
    content (the `CommandBlock`'s div/button tree) would be invalid nested
@@ -106,7 +106,7 @@ forming a prop web between `App` / `ChatThread` / `SpeakCard`. Settled points:
 2. **Local state stays local:** voice (SpeakCard — `key={selected.id}`
    already resets it on model change), model status polling (`useModelStatus`
    hook inside SpeakCard — also fixes the 2 s whole-tree re-render),
-   clear-chat dialog state (App).
+   clear-chat dialog state (the `ClearChat` component).
 3. **No new dependencies** — no SWR / Zustand / React Query; hand-rolled
    contexts only (user chose Option B over library-based options D/A/C).
 4. **Ordering:** steps 1–4 clean up `App.tsx` without new architecture; steps

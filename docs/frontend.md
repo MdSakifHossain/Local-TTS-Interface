@@ -15,19 +15,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   build docs, `LLAMA_CPP_BUILD_URL`) and `notifyMissingModel(model)`
   (persistent; names the model, lists each missing `model`/`mmproj` path
   from `model.missing`, shows `model.downloadCommand` as selectable mono
-  text, hints to check the paths in `backend/config/models.json`); `App`
-  imports them — they fire
+  text, hints to check the paths in `backend/config/models.json`); `App` imports
+  `notifyMissingModel`, `SpeakCard` both helpers — they fire
   when a model is **selected** and its `available` is `false` (from
-  `/api/models`). On a speak **503**, `SpeakCard` calls the
-  `onUnavailable(err)` prop instead of showing its inline error `Alert`;
-  `App.handleUnavailable` re-fetches health + models via the `BackendProvider`
-  context `refresh()` (returns the fresh `{ health, models }`, or `null` if the
-  re-check itself failed), then shows the
+  `/api/models`). On a speak **503**, `SpeakCard` shows the readiness toast
+  instead of its inline error `Alert`: its internal `handleUnavailable`
+  re-fetches health + models via the `BackendProvider` context `refresh()`
+  (returns the fresh `{ health, models }`, or `null` if the re-check itself
+  failed), then shows the
   binary-missing toast if `llamaTts.exists` is `false`, else the
   model-missing toast for the selected model, else a persistent error toast
   with the raw backend `err.message`. Non-503 speak errors keep the inline
   `Alert`. Minor action errors (MP3 download in `message-row.tsx`, clear
-  chat in `App.tsx`) are 5 s error toasts. The backend-unreachable `Alert`
+  chat in `clear-chat.tsx`) are 5 s error toasts. The backend-unreachable `Alert`
   in `App.tsx` is unrelated and unchanged. Toast position is the component
   default (bottom-right) — repositioning is an open question (see
   `HANDOFF.md`).
@@ -56,7 +56,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
-- Speak composer (`speak-card.tsx`): the whole speak flow — **no card chrome**
+- Speak composer (`speak-card.tsx`): the whole speak flow with **zero props**
+  (model list, selected model, selection setter, health/models refresh from
+  `BackendProvider`; chat refresh from `ChatProvider`) — **no card chrome**
   (no `Card`/header/title; the card wrapper was removed as bulky), just the
   form. The text textarea and the model picker live in a single shadcn
   **`InputGroup`**
@@ -167,17 +169,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   and `pending` (`{ text } | null`, set via `setPending` / cleared via
   `clearPending`). `ChatThread` consumes `records`/`loading`/`pending`;
   `SpeakCard` calls `setPending({ text })` at submit start and
-  `clearPending()` in `finally`; `App` reads `count` (trash-button +
-  Ctrl+Shift+D gating) and calls `refresh()` after a generation
-  (`onGenerated`) and after a clear chat (`handleClear`).
+  `clearPending()` in `finally`, and calls `refresh()` after a generation
+  (then plays the `/sfx/completion.wav` chime); `ClearChat` reads `count`
+  (trash-button + Ctrl+Shift+D gating) and calls `refresh()` after a clear
+  chat.
 - Backend state (`BackendProvider` / `useBackend`, `src/hooks/use-backend.tsx`,
   mounted in `main.tsx` next to `ThemeProvider`): owns `health`, `models`,
   `selectedId` + setter, `backendError`, `refresh()` (a single
   `Promise.all([getHealth, listModels])` that resolves with the fresh
   `{ health, models }` or `null` on failure — it never throws), and the derived
   `selected` (the picked model, else the first). `App` consumes these via
-  `useBackend()`; the availability toast effect and the 503 handler stay in
-  `App` but read `selected`/`refresh` from the context.
+  `useBackend()`; the availability toast effect stays in `App`; `SpeakCard`
+  consumes `models`/`selected`/`setSelectedId`/`refresh` (its 503 readiness
+  re-check lives there now).
 - Error boundary (`src/components/error-boundary.tsx`): class component —
   the only class in the codebase (React requires a class for
   `componentDidCatch`) — that catches render/lifecycle errors in its subtree
@@ -200,18 +204,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   mount (the textarea has `autoFocus`) — with the caret at the end; this
   replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
   no longer holds the draft or `handleEditPrompt`.
-- App shell (`App.tsx`): header = logo/title, a ghost trash-icon
-  **Clear chat** button (also triggered by **Ctrl+Shift+D** anywhere — a
-  window-level keydown listener in `App.tsx` opens the same confirmation
-  dialog; both are gated on `count > 0` from `ChatProvider`, so the button
-  hides when the chat is empty), and
+- App shell (`App.tsx`): header = logo/title, `<ClearChat />`
+  (`components/clear-chat.tsx` — a self-contained "Clear chat" flow: ghost
+  trash-icon button, **Ctrl+Shift+D** window-level shortcut, open /
+  confirming state, and the `ConfirmDialog` + destructive action; button and
+  shortcut are gated on `count > 0` from `ChatProvider`, so the button hides
+  and the shortcut no-ops when the chat is empty), and
   the API-version badge (`offline` /
   `connecting…` while health is unknown). Clear chat → `ConfirmDialog`
-  (destructive defaults — its first real usage) → `clearAudio()`; on success
+  (destructive defaults) → `clearAudio()`; on success
   the dialog closes, `chat.refresh()` re-fetches (empty), and a
   **success toast** confirms; on failure an error toast (`notify("error", …)`).
-  When a generation finishes (`onGenerated`)
-  `App` calls `chat.refresh()` and plays the `/sfx/completion.wav` chime.
+  When a generation finishes, `SpeakCard` itself calls `chat.refresh()` and
+  plays the `/sfx/completion.wav` chime.
 - Pending generation: `ChatProvider` owns `pending` (`null` or `{ text }`).
   While set, a placeholder turn renders at the bottom
   of the thread: the user's text bubble (`align="end"`, no footer) plus a
@@ -222,5 +227,5 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `refresh()` on completion. `SpeakCard` calls the context's
   `setPending({ text: spoken })` at submit start and `clearPending()` in
   `finally`, so the captured text survives composer edits mid-generation;
-  App calls `chat.refresh()` in `onGenerated` so the thread re-fetches and
+  `SpeakCard` calls `chat.refresh()` on success so the thread re-fetches and
   the record pops in.

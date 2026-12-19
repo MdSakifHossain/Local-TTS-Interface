@@ -9,21 +9,27 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { useBackend } from "@/hooks/use-backend"
 import { useChat } from "@/hooks/use-chat"
 import { useComposer } from "@/hooks/use-composer"
 import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
+import { notify } from "@/lib/notify"
+import { notifyMissingBinary, notifyMissingModel } from "@/lib/readiness"
 import { SendHorizonal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-export function SpeakCard({
-  models,
-  model,
-  onModelChange,
-  onGenerated,
-  onUnavailable,
-}) {
-  const { setPending, clearPending } = useChat()
+export function SpeakCard() {
+  // Model list, current model, selection setter, and the health/models
+  // refresh come from BackendProvider — no props. App remounts us via
+  // key={selected.id} on model change.
+  const {
+    models,
+    selected: model,
+    setSelectedId,
+    refresh: refreshBackend,
+  } = useBackend()
+  const { setPending, clearPending, refresh: refreshChat } = useChat()
   // The draft text lives in ComposerProvider (one shared draft, so switching
   // models keeps what was typed); `focusToken` is how "Edit prompt" asks us
   // to take focus (docs/decisions.md "Frontend state architecture" step 8).
@@ -61,6 +67,33 @@ export function SpeakCard({
   const queued = speaking && status != null && !busy && status.queue > 1
   const ahead = queued ? status.queue - 1 : 0
 
+  // Speak failed with a readiness 503: re-check availability with fresh
+  // data and show the matching persistent error toast (docs/decisions.md
+  // "Readiness checks" #2–#3, "Toast notifications"). Falls back to the
+  // backend's descriptive message.
+  async function handleUnavailable(err) {
+    // Reuse the context refresh (fresh health + models); null means the
+    // re-check itself failed — fall through to the raw backend message.
+    const fresh = await refreshBackend()
+    if (fresh) {
+      const { health: h, models: m } = fresh
+      if (h?.llamaTts && h.llamaTts.exists === false) {
+        notifyMissingBinary()
+        return
+      }
+      const freshModel = m.find((x) => x.id === model.id) ?? model
+      if (freshModel && freshModel.available === false) {
+        notifyMissingModel(freshModel)
+        return
+      }
+    }
+    notify("error", err.message, {
+      title: "Generation failed",
+      timeout: 0,
+      priority: "high",
+    })
+  }
+
   async function handleSpeak(event) {
     event.preventDefault()
     if (!text.trim() || speaking) return
@@ -76,17 +109,20 @@ export function SpeakCard({
     setPending({ text: spoken })
     setError(null)
     try {
-      const result = await speakModel(model.id, { text: spoken, voice })
-      onGenerated?.(result)
+      await speakModel(model.id, { text: spoken, voice })
+      // Generation done: re-fetch the chat list so the record pops in, and
+      // play the completion chime.
+      refreshChat()
+      new Audio("/sfx/completion.wav").play().catch(() => {})
     } catch (err) {
       // Nothing reached the chat history — put the text back so it isn't
       // lost on a failed generation.
       setText(spoken)
       if (err.status === 503) {
-        // Readiness failure (missing binary/model files): App shows the
+        // Readiness failure (missing binary/model files): show the
         // persistent readiness toast — no inline alert for missing pieces
         // (docs/decisions.md "Toast notifications").
-        onUnavailable?.(err)
+        handleUnavailable(err)
       } else {
         setError({ message: err.message, status: err.status })
       }
@@ -129,7 +165,7 @@ export function SpeakCard({
               size="sm"
               className="ml-auto"
               value={model.id}
-              onChange={(event) => onModelChange(event.target.value)}
+              onChange={(event) => setSelectedId(event.target.value)}
               aria-label="Model"
             >
               {models.map((m) => (
