@@ -14,8 +14,9 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/u
 // abstraction — they sit on different primitives). The body is `children`
 // (any ReactNode); with no children it falls back to rendering
 // <CommandBlock /> when a `command` is set, so callers can mount it
-// unconditionally.
-export function CommandDialog({ open, onOpenChange, command, title = "Command", children }) {
+// unconditionally. `title` is required — there is no sensible generic
+// default.
+export function ContentDialog({ open, onOpenChange, command, title, children }) {
   const isMobile = useIsMobile()
   const content = children ?? (command ? <CommandBlock command={command} /> : null)
 
@@ -46,4 +47,4 @@ export function CommandDialog({ open, onOpenChange, command, title = "Command", 
   )
 }
 
-export default CommandDialog
+export default ContentDialog

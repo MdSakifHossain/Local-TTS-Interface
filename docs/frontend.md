@@ -56,11 +56,11 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
-- **Read-only command display always goes through `CommandDialog`
-  (`src/components/command-dialog.tsx`)** — never hand-roll another
+- **Read-only command display always goes through `ContentDialog`
+  (`src/components/content-dialog.tsx`)** — never hand-roll another
   command-viewer dialog. Responsive by default (centered dialog on desktop,
   bottom drawer on mobile); controlled (`open`/`onOpenChange`/`command`,
-  optional `title`/`children` — see its entry below).
+  plus required `title` and optional `children` — see its entry below).
 - Speak composer (`speak-card.tsx`): the whole speak flow with **zero props**
   (model list, selected model, selection setter, health/models refresh from
   `BackendProvider`; chat refresh from `ChatProvider`) — **no card chrome**
@@ -104,22 +104,23 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Fed by the reply's three-dot menu → "Show command" — the live keystroke
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
-- Command dialog (`command-dialog.tsx`): reusable responsive content
-  dialog — centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom `Drawer`
-  on mobile (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no shared
-  abstraction between the two — different primitives). Props: `open` /
-  `onOpenChange` / optional `title` (default `"Command"`) / optional
-  `command` / optional `children`. The body is `children` (any ReactNode);
-  with no children it falls back to rendering `<CommandBlock
-  command={command} />` when `command` is truthy, so callers can mount it
-  unconditionally either way. Wired into `ChatThread` as the shared "Show
-  command" dialog (via `command`).
+- Content dialog (`content-dialog.tsx`): reusable responsive content
+  dialog (renamed from `CommandDialog` once it grew a generic body) —
+  centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom `Drawer` on mobile
+  (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no shared abstraction
+  between the two — different primitives). Props: `open` / `onOpenChange` /
+  **required `title`** (no generic default) / optional `command` / optional
+  `children`. The body is `children` (any ReactNode); with no children it
+  falls back to rendering `<CommandBlock command={command} />` when
+  `command` is truthy, so callers can mount it unconditionally either way.
+  Wired into `ChatThread` as the shared "Show command" dialog (via
+  `command` + `title="Command"`).
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything
   upward. It owns the shared player logic (one `useAudioPlayer` controller,
   `activeId` + ref, `togglePlay`, the stop-when-record-disappears effect),
-  the single shared "Show command" `CommandDialog`, and the loading /
+  the single shared "Show command" `ContentDialog`, and the loading /
   empty / pending-placeholder states. The API's newest-first list
   is reversed so the oldest turn sits at the top. The per-record turn —
   user row + reply row + both three-dot menus — is a `MessageRow` component
@@ -165,7 +166,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   auto-plays; an effect stops playback when the active record disappears from
   a re-fetch). Only one clip plays at a time. Each reply carries a three-dot
   `DropdownMenu`: "Show command" (only when `command` is stored) → one
-  shared `CommandDialog`, plus the two download items —
+  shared `ContentDialog`, plus the two download items —
   "Download (.wav)" (plain link to `record.url`, saved as
   `record.filename`) and "Download (.mp3)" (fetches `record.url?format=mp3`
   — the backend converts on demand — then downloads the blob; neither item
