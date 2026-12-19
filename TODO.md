@@ -34,7 +34,7 @@
    single-slot store only: `current` (`null | { kind, props, resolve? }`),
    `listeners` Set, `subscribe`, `getSnapshot`, `emit`, `close`. No exports
    used yet. Verify: frontend builds.
-2. [ ] **`showContent`** — add `showContent({ title, children?, command? })`
+2. [x] **`showContent`** — add `showContent({ title, children?, command? })`
    (sets `current` kind `"content"`, emits, returns void).
 3. [ ] **`confirm`** — add `confirm({ title?, description?, confirmLabel?,
    cancelLabel?, icon?, tone? })` returning `Promise<boolean>` (stores `resolve`

@@ -39,3 +39,18 @@ export function close() {
   emit()
   if (resolve) resolve(false)
 }
+
+// Open (replace) the current dialog. A replaced entry's pending confirm
+// resolves false (dismissed) so its caller's await can never hang.
+function open(entry) {
+  if (current && current.resolve) current.resolve(false)
+  current = entry
+  emit()
+}
+
+// Fire-and-forget content dialog. Mirrors ContentDialog's props minus the
+// controlled `open`/`onOpenChange` (the manager forces those). Returns
+// void — there is nothing to await.
+export function showContent({ title, children, command }) {
+  open({ kind: "content", props: { title, children, command } })
+}
