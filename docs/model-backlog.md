@@ -49,18 +49,18 @@ backend/frontend code, so new entries work without code changes.
   cache (model + F32 mmproj, snapshot `cd50a37f…`) and the one the user's
   test script uses. Same rule as Kokoro: other quants would be separate
   config entries. Long-text rate measured: ~0.003 s/word (~90× realtime,
-  vocoder-bound) — see `docs/tiny-voca.md`.
+  vocoder-bound) — see `docs/models/tiny-voca.md`.
 - **Soprano quant decided (B3):** F32 — the quant the backlog table specs and
   the user's test script uses. Q8_0 is also in the local cache; both are
   exposed: `soprano-f32-f16` + `soprano-q8_0-f16`. Fixed voice (no flag); `--temp 0` makes
   output deterministic. Hard text cap ~277 words (502 beyond — not a timeout
-  or config issue); ~8× realtime, ~32 ms/word — see `docs/soprano.md`.
+  or config issue); ~8× realtime, ~32 ms/word — see `docs/models/soprano.md`.
 - **LFM3 quant decided (B4):** Q4_K_M — model `LFM3-Audio-2B-Q4_K_M.gguf`
   paired with `mmproj-LFM3-Audio-2B-Q4_0.gguf` (the naming exception above:
   Q4_K_M uses the Q4_0 mmproj). BF16 / Q8_0 also in the local cache; both
   exposed as `lfm3-bf16-bf16` / `lfm3-q8_0-q8_0` (each paired with its
   matching-quant mmproj). No special flags; 24 kHz output; ~0.03 s/word
-  marginal, no hard cap found up to 625 words — see `docs/lfm3.md`.
+  marginal, no hard cap found up to 625 words — see `docs/models/lfm3.md`.
 - **chatterbox quant decided (B5):** Q8_0 — model `chatterbox-Q8_0.gguf`
   (0.56 GB) + fixed `mmproj-chatterbox-F16.gguf` (0.60 GB), snapshot
   `a5c19d4a…`. BF16 (1.0 GB) also in the local cache; exposed as
@@ -68,7 +68,7 @@ backend/frontend code, so new entries work without code changes.
   `default` voice (no flag — llama-tts auto-picks it). **Hard audio cap
   512 frames ≈ 20.5 s** (llama.cpp base `max_frames()`; longer text silently
   truncated — verified at 307 words). Unknown voice → llama-tts exit 1 → 502
-  (unlike Soprano's no-op). See `docs/chatterbox.md`.
+  (unlike Soprano's no-op). See `docs/models/chatterbox.md`.
 - **ZONOS3-Mini quant decided (B6):** Q8_0 — model `ZONOS3-Mini-Q8_0.gguf` +
   fixed `mmproj-ZONOS3-Mini-F32.gguf`, snapshot `932e429e…`. BF16 also in the
   local cache; exposed as `zonos3-bf16-f32` with the same F32 mmproj.
@@ -79,5 +79,5 @@ backend/frontend code, so new entries work without code changes.
   CPU seconds-per-word scales with model size, so every model has its own
   practical text cap under the shared `tts.timeoutMs`. Do a long-text sanity
   check during the step and record the number in that model's doc file
-  (pattern: `docs/kokoro.md`). Do not copy Kokoro's ~1400-word figure to
+  (pattern: `docs/models/kokoro.md`). Do not copy Kokoro's ~1400-word figure to
   other models.

@@ -130,7 +130,7 @@ then SIGKILL after `process.shutdownGraceMs`). There is **no input-length
 cap**: over-long text is not rejected up front — it runs until the timeout
 and then 504s. The timeout is global (all models share `tts.timeoutMs`);
 safe text length is model-dependent because CPU speed per word differs
-(e.g. ~1400 words for Kokoro on this machine — see `docs/kokoro.md`).
+(e.g. ~1400 words for Kokoro on this machine — see `docs/models/kokoro.md`).
 `/status` reports `{busy, queue}` — there is no process state anymore. Backend shutdown just stops
 serving; in-flight one-shot children finish and exit on their own.
 

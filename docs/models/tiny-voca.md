@@ -5,7 +5,7 @@
   filtering.
 - **No special flags** — no `--tts-lang`, no `--temp`. Config `args: []`,
   `lang` omitted.
-- **No text chunking** in `llama-tts` (same as Kokoro — see `docs/kokoro.md`).
+- **No text chunking** in `llama-tts` (same as Kokoro — see `docs/models/kokoro.md`).
 - **Long-text behavior verified in B2 (2026-12-13):** no truncation, fully
   linear. Measured (voice M2, CPU): 127 words → 31.9 s audio, 381 words →
   95.0 s, 762 words → 189.6 s — a constant ~0.249 s of audio per word.

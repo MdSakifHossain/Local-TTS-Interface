@@ -9,7 +9,7 @@ This file holds the workflow; the details live in dedicated files:
 | Settled architectural + scope decisions | `docs/decisions.md`   |
 | Commands                                | `docs/commands.md`    |
 | Machine-specific environment facts      | `docs/environment.md` |
-| Kokoro model specifics                  | `docs/kokoro.md`      |
+| Per-model specifics (one file each)     | `docs/models/`        |
 | Candidate TTS models (backlog)          | `docs/model-backlog.md` |
 | Frontend conventions                    | `docs/frontend.md`    |
 | Current state / what to do next         | `HANDOFF.md`          |
