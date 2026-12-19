@@ -60,8 +60,8 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 3 (`confirm`). Steps 1–2 done: store +
-`showContent` exist in `frontend/src/lib/dialog-manager.tsx`; an internal
-`open()` helper replaces the slot and resolves any replaced pending confirm
-with false (prevents a hung await); frontend build green; nothing imports
-the module yet.
+**Next step:** TODO step 4 (`<DialogManager />` component). Steps 1–3 done:
+store + `showContent` + `confirm` (Promise<boolean>, resolve stored on the
+entry) exist in `frontend/src/lib/dialog-manager.tsx`; internal `open()`
+resolves any replaced pending confirm with false; frontend build +
+`bun test` green; nothing imports the module yet.

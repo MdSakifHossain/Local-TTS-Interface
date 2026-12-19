@@ -54,3 +54,18 @@ function open(entry) {
 export function showContent({ title, children, command }) {
   open({ kind: "content", props: { title, children, command } })
 }
+
+// Imperative confirmation. Resolves true on confirm, false on cancel /
+// dismiss / replacement. Props mirror ConfirmDialog minus the controlled
+// `open`/`onOpenChange`/`onConfirm` (the manager wires those); omitted
+// props fall through to ConfirmDialog's defaults. Shadows `window.confirm`
+// at import sites — intentional, like `toast`.
+export function confirm({ title, description, confirmLabel, cancelLabel, icon, tone }) {
+  return new Promise((resolve) => {
+    open({
+      kind: "confirm",
+      props: { title, description, confirmLabel, cancelLabel, icon, tone },
+      resolve,
+    })
+  })
+}
