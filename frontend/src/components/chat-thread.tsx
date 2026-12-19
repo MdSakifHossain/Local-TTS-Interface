@@ -8,16 +8,10 @@
 // only consumes them. The API lists newest-first; the thread reverses the
 // list so the oldest turn sits at the top.
 
-import { CommandBlock } from "@/components/command-block"
+import { CommandDialog } from "@/components/command-dialog"
 import { MessageRow } from "@/components/message-row"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import {
   Empty,
   EmptyDescription,
@@ -180,19 +174,13 @@ export function ChatThread() {
       </MessageScrollerProvider>
       {/* Shared "Show command" dialog — one instance, fed by whichever
         record's menu item was clicked. */}
-      <Dialog
+      <CommandDialog
         open={commandRecord !== null}
         onOpenChange={(open) => {
           if (!open) setCommandRecord(null)
         }}
-      >
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Command</DialogTitle>
-          </DialogHeader>
-          {commandRecord && <CommandBlock command={commandRecord.command} />}
-        </DialogContent>
-      </Dialog>
+        command={commandRecord?.command}
+      />
     </>
   )
 }

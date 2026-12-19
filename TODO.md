@@ -40,7 +40,7 @@
   convention. Not imported anywhere yet. Done when: `bun run build` passes in
   `frontend/`, app still works, committed.
 
-- [ ] **Step 2 — Wire `ChatThread` to `CommandDialog` and retire the inline
+- [x] **Step 2 — Wire `ChatThread` to `CommandDialog` and retire the inline
   dialog.**
   In `frontend/src/components/chat-thread.tsx`: replace the inline
   `<Dialog>` "Show command" markup with
