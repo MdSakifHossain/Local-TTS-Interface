@@ -23,7 +23,7 @@
 
 ## Steps
 
-- [ ] **Step 1 — Create the reusable `CommandDialog` component (new file,
+- [x] **Step 1 — Create the reusable `CommandDialog` component (new file,
   not wired up anywhere yet).**
   Add `frontend/src/components/command-dialog.tsx` exporting
   `CommandDialog`. It mirrors `ConfirmDialog`'s proven responsive pattern:

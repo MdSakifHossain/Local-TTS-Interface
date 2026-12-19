@@ -99,6 +99,14 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Fed by the reply's three-dot menu → "Show command" — the live keystroke
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
+- Command dialog (`command-dialog.tsx`): reusable responsive read-only
+  command viewer — centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom
+  `Drawer` on mobile (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no
+  shared abstraction between the two — different primitives). Props:
+  `open` / `onOpenChange` / `command` / optional `title` (default
+  `"Command"`). Renders `<CommandBlock command={command} />` only when
+  `command` is truthy, so callers can mount it unconditionally. Not yet
+  wired into `ChatThread` (that's a later step).
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything
