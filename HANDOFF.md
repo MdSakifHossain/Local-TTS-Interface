@@ -60,15 +60,18 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 7 (migrate MessageRow). Steps 1–6 done: manager
-complete and mounted (`<DialogManager />` in `main.tsx` next to `<Toaster />`),
-mounted; `ClearChat` now calls `await confirm()` (its `open`/`confirming`
-state and mounted `<ConfirmDialog>` are gone — button + Ctrl+Shift+D both go
-through `handleClear`, which does the `clearAudio()`/`refresh()`/toasts after
-the dialog closes). Headless-chromium smoke (`scratch/smoke/clear-chat-smoke.mjs`,
-needs backend on :3100 + vite on :5173 and one seeded record in
-`backend/audio/index.json`): shortcut opens, Esc + Cancel dismiss, aborted
-DELETE → error toast (dialog already closed), confirm → success toast, records
-wiped, button hidden, console clean. `bun test` 100 pass, frontend build green.
-Steps 7–8 still leave `ChatThread`'s dead `commandRecord` state + mounted
-`<ContentDialog>` in place (untriggered once MessageRow calls `showContent`).
+**Next step:** TODO step 8 (migrate ChatThread — drop the `commandRecord`
+state, the `onShowCommand={setCommandRecord}` prop, the mounted
+`<ContentDialog>` + its comment + import). Steps 1–7 done: manager complete
+and mounted (`<DialogManager />` in `main.tsx` next to `<Toaster />`);
+`ClearChat` calls `await confirm()`; `MessageRow`'s "Show command" menu item
+calls `showContent({ title: "Command", command: record.command })` directly
+(the `onShowCommand` prop + `@param` JSDoc are gone). `ChatThread`'s
+`commandRecord` state + mounted `<ContentDialog>` are now dead but still
+present — the prop it passes is ignored; step 8 removes them. Headless-
+chromium smoke (`scratch/smoke/command-dialog-smoke.mjs`, needs backend on
+:3100 + vite on :5173 and one seeded record in `backend/audio/index.json` —
+**gotcha: the backend loads the index into memory at startup, so seed before
+`bun run dev` or restart it after seeding**; `scratch/smoke/seed-record.mjs`
+seeds a record with a command): menu opens dialog with title + command, Esc
+and X dismiss, console clean. `bun test` 100 pass, frontend build green.

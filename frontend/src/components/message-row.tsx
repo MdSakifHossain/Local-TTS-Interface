@@ -4,8 +4,9 @@
 // rows carry a sender avatar and a three-dot menu (user: "Copy message" /
 // "Edit prompt"; reply: "Show command" / "Download audio"). Rendered once
 // per backend record by ChatThread — the shared player logic (one clip at a
-// time) and the "Show command" dialog live there; this component only
-// receives the shared player and whether this record is the active one.
+// time) lives there; this component receives the shared player and whether
+// this record is the active one, and opens the "Show command" dialog
+// imperatively via showContent().
 
 import {
   AudioPlayer,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/message"
 import { MessageScrollerItem } from "@/components/ui/message-scroller"
 import { useComposer } from "@/hooks/use-composer"
+import { showContent } from "@/lib/dialog-manager"
 import { formatTime } from "@/lib/format"
 import { notify } from "@/lib/notify"
 import { prettyVoice } from "@/lib/voices"
@@ -112,9 +114,8 @@ async function downloadAudio(record, format = "wav") {
  * @param player      the shared `useAudioPlayer` controller from ChatThread
  * @param active      whether this record is the one loaded in the shared player
  * @param onTogglePlay loads this record (or toggles it if already active)
- * @param onShowCommand opens ChatThread's "Show command" dialog for this record
  */
-export function MessageRow({ record, player, active, onTogglePlay, onShowCommand }) {
+export function MessageRow({ record, player, active, onTogglePlay }) {
   // "Edit prompt" writes the record's text back into the composer draft and
   // bumps the focus token so SpeakCard focuses the textarea.
   const { setText, requestFocus } = useComposer()
@@ -268,7 +269,9 @@ export function MessageRow({ record, player, active, onTogglePlay, onShowCommand
                   <DropdownMenuGroup>
                     {record.command && (
                       <DropdownMenuItem
-                        onClick={() => onShowCommand(record)}
+                        onClick={() =>
+                          showContent({ title: "Command", command: record.command })
+                        }
                       >
                         <TerminalIcon />
                         Show command

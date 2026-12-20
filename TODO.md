@@ -55,7 +55,7 @@
    return if false, else existing `clearAudio()`/`refresh()`/toasts; wire
    button + Ctrl+Shift+D (keep `count > 0` gate) to it. Verify: build + smoke
    button/shortcut, confirm/cancel, success/error toasts.
-7. [ ] **Migrate MessageRow** — "Show command" item calls `showContent({
+7. [x] **Migrate MessageRow** — "Show command" item calls `showContent({
    title: "Command", command: record.command })` directly (add import); remove
    the `onShowCommand` prop + its `@param` JSDoc. (ChatThread's `commandRecord`
    state/dialog go dead but stay untriggered — app works.) Do this before
