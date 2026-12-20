@@ -60,18 +60,16 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 8 (migrate ChatThread — drop the `commandRecord`
-state, the `onShowCommand={setCommandRecord}` prop, the mounted
-`<ContentDialog>` + its comment + import). Steps 1–7 done: manager complete
-and mounted (`<DialogManager />` in `main.tsx` next to `<Toaster />`);
-`ClearChat` calls `await confirm()`; `MessageRow`'s "Show command" menu item
-calls `showContent({ title: "Command", command: record.command })` directly
-(the `onShowCommand` prop + `@param` JSDoc are gone). `ChatThread`'s
-`commandRecord` state + mounted `<ContentDialog>` are now dead but still
-present — the prop it passes is ignored; step 8 removes them. Headless-
+**Next step:** TODO step 9 (stale-ref sweep). Steps 1–8 done: manager
+complete and mounted (`<DialogManager />` in `main.tsx` next to
+`<Toaster />`); `ClearChat` calls `await confirm()`; `MessageRow`'s "Show
+command" menu item calls `showContent({ title: "Command", command:
+record.command })` directly; `ChatThread` no longer holds `commandRecord`
+state / the `onShowCommand` prop / the mounted `<ContentDialog>`. Headless-
 chromium smoke (`scratch/smoke/command-dialog-smoke.mjs`, needs backend on
 :3100 + vite on :5173 and one seeded record in `backend/audio/index.json` —
 **gotcha: the backend loads the index into memory at startup, so seed before
 `bun run dev` or restart it after seeding**; `scratch/smoke/seed-record.mjs`
-seeds a record with a command): menu opens dialog with title + command, Esc
-and X dismiss, console clean. `bun test` 100 pass, frontend build green.
+seeds a record with a command): menu opens dialog with title + command,
+Esc/X/backdrop dismiss, console clean. `bun test` 100 pass, frontend build
+green.

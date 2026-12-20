@@ -2,13 +2,12 @@
 // Chat thread: renders one `MessageRow` per backend audio record (the turn
 // itself lives in components/message-row.tsx) plus the pending placeholder
 // turn while a generation is in flight. Owns the shared audio player (one
-// clip at a time) and the "Show command" dialog. Records, the initial
+// clip at a time). Records, the initial
 // fetch, re-fetches (`refresh()` after a generation or clear chat), and
 // `pending` live in `ChatProvider` — see hooks/use-chat.tsx; this component
 // only consumes them. The API lists newest-first; the thread reverses the
 // list so the oldest turn sits at the top.
 
-import { ContentDialog } from "@/components/content-dialog"
 import { MessageRow } from "@/components/message-row"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
@@ -43,8 +42,6 @@ export function ChatThread() {
   // ChatProvider (hooks/use-chat.tsx).
   const { records, loading, pending } = useChat()
   const [playingId, setPlayingId] = useState(null)
-  // Record whose "Show command" dialog is open (three-dot menu on replies).
-  const [commandRecord, setCommandRecord] = useState(null)
   // Record loaded into the shared player. The hook owns the audio element,
   // so playback survives a row unmounting on re-fetch.
   const [activeId, setActiveId] = useState(null)
@@ -125,7 +122,6 @@ export function ChatThread() {
                   player={player}
                   active={activeId === record.id}
                   onTogglePlay={togglePlay}
-                  onShowCommand={setCommandRecord}
                 />
               ))}
               {/* Placeholder turn while generating: the user's text is shown
@@ -172,16 +168,6 @@ export function ChatThread() {
           <MessageScrollerButton />
         </MessageScroller>
       </MessageScrollerProvider>
-      {/* Shared "Show command" dialog — one instance, fed by whichever
-        record's menu item was clicked. */}
-      <ContentDialog
-        open={commandRecord !== null}
-        onOpenChange={(open) => {
-          if (!open) setCommandRecord(null)
-        }}
-        title="Command"
-        command={commandRecord?.command}
-      />
     </>
   )
 }

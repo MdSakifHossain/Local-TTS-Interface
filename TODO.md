@@ -60,7 +60,7 @@
    the `onShowCommand` prop + its `@param` JSDoc. (ChatThread's `commandRecord`
    state/dialog go dead but stay untriggered — app works.) Do this before
    step 8.
-8. [ ] **Migrate ChatThread** — remove `commandRecord` state, the
+8. [x] **Migrate ChatThread** — remove `commandRecord` state, the
    `onShowCommand={setCommandRecord}` prop, the mounted `<ContentDialog>` +
    comment + import. Verify: build + smoke (opens from reply menu, closes
    X/Esc/backdrop).
