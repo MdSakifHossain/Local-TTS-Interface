@@ -48,7 +48,7 @@
 5. [x] **Mount** — render `<DialogManager />` in `main.tsx` next to
    `<Toaster />`. Still uncalled → no behavior change. Verify: build + dev
    smoke (page renders, no console errors).
-6. [ ] **Migrate ClearChat** — in `clear-chat.tsx`: drop `open`/`confirming`
+6. [x] **Migrate ClearChat** — in `clear-chat.tsx`: drop `open`/`confirming`
    state + mounted `<ConfirmDialog>` + import; `handleClear` = `await
    confirm({ title: "Clear chat?", description: "All messages and generated
    audio will be deleted. This cannot be undone.", confirmLabel: "Clear chat" })`,

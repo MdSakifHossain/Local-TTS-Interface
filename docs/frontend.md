@@ -47,10 +47,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
   `hooks/use-audio-*`, `lib/audio/*`), `spinner`.
 - **Confirmations always go through `ConfirmDialog`
-  (`src/components/confirm-dialog.tsx`)** — never hand-roll an
-  AlertDialog/Drawer confirmation again. It's responsive by default
-  (centered dialog on desktop, bottom drawer on mobile) and controlled
-  (`open`/`onOpenChange`/`onConfirm`/`confirming`). Defaults are
+  (`src/components/confirm-dialog.tsx`), called imperatively via `confirm()`
+  from `src/lib/dialog-manager.tsx`** — never hand-roll an AlertDialog/Drawer
+  confirmation again, and never mount `ConfirmDialog` at a call site. It's
+  responsive by default (centered dialog on desktop, bottom drawer on
+  mobile); `confirm()` returns a `Promise<boolean>` (true = confirmed, false =
+  cancel/dismiss) and the dialog closes as soon as the user chooses, so async
+  work happens at the call site. Defaults are
   destructive (trash icon, red confirm button); for non-destructive
   confirmations pass `icon` (any lucide icon) and
   `tone="default"`. Labels are overridable via `title`, `description`,
@@ -222,16 +225,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   no longer holds the draft or `handleEditPrompt`.
 - App shell (`App.tsx`): header = `<Header />` (`components/header.tsx` —
   logo/title, `<ClearChat />` (`components/clear-chat.tsx` — a
-  self-contained "Clear chat" flow: ghost trash-icon button,
-  **Ctrl+Shift+D** window-level shortcut, open / confirming state, and the
-  `ConfirmDialog` + destructive action; button and shortcut are gated on
+  self-contained "Clear chat" flow: ghost trash-icon button and
+  **Ctrl+Shift+D** window-level shortcut, both calling `handleClear()`;
+  button and shortcut are gated on
   `count > 0` from `ChatProvider`, so the button hides and the shortcut
   no-ops when the chat is empty), and the API-version badge (`offline` /
   `connecting…` while health is unknown) — the header reads `health` /
-  `backendError` from `useBackend()` itself. Clear chat → `ConfirmDialog`
-  (destructive defaults) → `clearAudio()`; on success
-  the dialog closes, `chat.refresh()` re-fetches (empty), and a
-  **success toast** confirms; on failure an error toast (`notify("error", …)`).
+  `backendError` from `useBackend()` itself. Clear chat is fully imperative
+  (`handleClear`): `await confirm({ … })` from the dialog manager (no local
+  `open`/`confirming` state, no mounted `ConfirmDialog`), return early when
+  it resolves false, else `clearAudio()` → `chat.refresh()` (empty) →
+  **success toast**; a failure surfaces as an error toast
+  (`notify("error", …)`). The dialog closes on confirm — the async work and
+  toasts happen here, after it closes.
   When a generation finishes, `SpeakCard` itself calls `chat.refresh()` and
   plays the `/sfx/completion.wav` chime.
 - Pending generation: `ChatProvider` owns `pending` (`null` or `{ text }`).

@@ -60,9 +60,15 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 6 (migrate ClearChat). Steps 1–5 done: manager
+**Next step:** TODO step 7 (migrate MessageRow). Steps 1–6 done: manager
 complete and mounted (`<DialogManager />` in `main.tsx` next to `<Toaster />`),
-still uncalled → no behavior change. Headless-chromium dev smoke: page
-renders full UI, console clean (INFO-level vite lines only). Verified:
-`AlertDialogAction` is a plain Button (no auto-close), so onConfirm is the
-only true-path trigger and the manager closes on confirm — it does.
+mounted; `ClearChat` now calls `await confirm()` (its `open`/`confirming`
+state and mounted `<ConfirmDialog>` are gone — button + Ctrl+Shift+D both go
+through `handleClear`, which does the `clearAudio()`/`refresh()`/toasts after
+the dialog closes). Headless-chromium smoke (`scratch/smoke/clear-chat-smoke.mjs`,
+needs backend on :3100 + vite on :5173 and one seeded record in
+`backend/audio/index.json`): shortcut opens, Esc + Cancel dismiss, aborted
+DELETE → error toast (dialog already closed), confirm → success toast, records
+wiped, button hidden, console clean. `bun test` 100 pass, frontend build green.
+Steps 7–8 still leave `ChatThread`'s dead `commandRecord` state + mounted
+`<ContentDialog>` in place (untriggered once MessageRow calls `showContent`).
