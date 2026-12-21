@@ -77,7 +77,7 @@
 13. [x] **frontend.md: update entries** — ContentDialog/ConfirmDialog (now
    rendered by the manager; `confirming` unused by it) and ClearChat/ChatThread/
    message-row (imperative call sites, `onShowCommand` gone).
-14. [ ] **Live smoke** — both dialogs through both call sites: command dialog
+14. [x] **Live smoke** — both dialogs through both call sites: command dialog
    open/close; clear-chat confirm + cancel + shortcut.
 15. [ ] **Commit + clear HANDOFF** — review diff, commit anything outstanding,
    reduce `HANDOFF.md` to just its header.
