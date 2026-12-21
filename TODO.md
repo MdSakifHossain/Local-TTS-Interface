@@ -64,7 +64,7 @@
    `onShowCommand={setCommandRecord}` prop, the mounted `<ContentDialog>` +
    comment + import. Verify: build + smoke (opens from reply menu, closes
    X/Esc/backdrop).
-9. [ ] **Stale-ref sweep** — `rg` for `commandRecord`, `onShowCommand`, and
+9. [x] **Stale-ref sweep** — `rg` for `commandRecord`, `onShowCommand`, and
    `ContentDialog`/`ConfirmDialog` imports outside the manager + the two
    dialog files; confirm `dialog-manager.tsx` imports nothing app-specific.
 10. [ ] **Regression check** — `bun test` + frontend build green.

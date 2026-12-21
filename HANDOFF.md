@@ -60,12 +60,18 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 9 (stale-ref sweep). Steps 1–8 done: manager
+**Next step:** TODO step 10 (regression check: `bun test` + frontend
+build). Steps 1–9 done: manager
 complete and mounted (`<DialogManager />` in `main.tsx` next to
 `<Toaster />`); `ClearChat` calls `await confirm()`; `MessageRow`'s "Show
 command" menu item calls `showContent({ title: "Command", command:
 record.command })` directly; `ChatThread` no longer holds `commandRecord`
-state / the `onShowCommand` prop / the mounted `<ContentDialog>`. Headless-
+state / the `onShowCommand` prop / the mounted `<ContentDialog>`. Stale-ref
+sweep clean: no `commandRecord`/`onShowCommand` references left in
+`frontend/src/`; `ContentDialog`/`ConfirmDialog` imported only by
+`dialog-manager.tsx` + the two dialog files; `dialog-manager.tsx` imports
+only react + those two components (nothing app-specific). Only remaining
+stale mention is `docs/frontend.md` (step 13 handles it). Headless-
 chromium smoke (`scratch/smoke/command-dialog-smoke.mjs`, needs backend on
 :3100 + vite on :5173 and one seeded record in `backend/audio/index.json` —
 **gotcha: the backend loads the index into memory at startup, so seed before
