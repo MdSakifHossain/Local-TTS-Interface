@@ -121,6 +121,40 @@ forming a prop web between `App` / `ChatThread` / `SpeakCard`. Settled points:
    `BackendProvider`); the readiness toast helpers move to
    `lib/readiness.ts` (step 4).
 
+## Imperative dialog manager (decided 2026-12-19; implemented — `TODO.md` steps 1–10)
+
+`ContentDialog` and `ConfirmDialog` are callable **code-style** —
+`showContent({...})` / `confirm({...})` from anywhere (components, event
+handlers, plain functions) with no per-call-site import/mount, so the logic
+can be lifted into other shadcn projects as-is. Settled points:
+
+1. **Pattern: module-level manager mirroring the toast setup** —
+   `<DialogManager />` mounted once in `main.tsx` next to `<Toaster />`, plus
+   callable functions; **not** a context/hook API (hooks only work inside
+   components; the user explicitly wants call-from-anywhere). Implementation:
+   `frontend/src/lib/dialog-manager.tsx` — single-slot external store
+   (`current` + listeners + `useSyncExternalStore`) and a thin `<DialogManager />`
+   shell that renders the **existing** `ContentDialog` / `ConfirmDialog` with
+   `open` forced true and the stored props spread. No dialog logic is
+   reimplemented.
+2. **API:** `showContent({ title, children?, command? })` → void
+   (fire-and-forget). `confirm({ title?, description?, confirmLabel?,
+   cancelLabel?, icon?, tone? })` → `Promise<boolean>` (true = confirmed,
+   false = cancel/dismiss/replacement). `confirm` shadows `window.confirm` at
+   import sites — intentional, like `toast`.
+3. **Single slot — one dialog at a time:** a new call replaces the current
+   one (a replaced entry's pending confirm resolves false so its `await`
+   can't hang); queueing is YAGNI.
+4. **Confirm resolves on choice; async work happens at the call site.** The
+   dialog closes on confirm and the caller `await`s the promise for follow-up
+   work + toasts. ClearChat lost its old in-dialog `confirming` busy state;
+   `ConfirmDialog` keeps the `confirming` prop (component API unchanged) — the
+   manager just doesn't use it.
+5. **Self-contained / extractable:** the manager imports only react + the two
+   dialog components — no app contexts/state. Reuse in another shadcn project
+   = copy `dialog-manager.tsx` + `content-dialog.tsx` + `confirm-dialog.tsx` +
+   `command-block.tsx` (+ their `ui/*` deps, which any shadcn project has).
+
 ## Chat interface (decided 2026-12-17; implemented — chat-evolution steps 1–13)
 
 The UI is a long chat thread: you send text (model/voice selected in the
