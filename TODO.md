@@ -74,7 +74,7 @@
 12. [x] **frontend.md: manager entry** — add a dialog-manager entry (file,
    API, mount point, single-slot, extract by copying `dialog-manager.tsx` +
    `content-dialog.tsx` + `confirm-dialog.tsx` + `command-block.tsx`).
-13. [ ] **frontend.md: update entries** — ContentDialog/ConfirmDialog (now
+13. [x] **frontend.md: update entries** — ContentDialog/ConfirmDialog (now
    rendered by the manager; `confirming` unused by it) and ClearChat/ChatThread/
    message-row (imperative call sites, `onShowCommand` gone).
 14. [ ] **Live smoke** — both dialogs through both call sites: command dialog

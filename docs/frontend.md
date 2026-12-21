@@ -68,21 +68,25 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - **Confirmations always go through `ConfirmDialog`
   (`src/components/confirm-dialog.tsx`), called imperatively via `confirm()`
   from `src/lib/dialog-manager.tsx`** — never hand-roll an AlertDialog/Drawer
-  confirmation again, and never mount `ConfirmDialog` at a call site. It's
+  confirmation again, and never mount `ConfirmDialog` at a call site
+  (`DialogManager` is its only render site). It's
   responsive by default (centered dialog on desktop, bottom drawer on
   mobile); `confirm()` returns a `Promise<boolean>` (true = confirmed, false =
   cancel/dismiss) and the dialog closes as soon as the user chooses, so async
-  work happens at the call site. Defaults are
+  work happens at the call site — the component's `confirming` busy prop
+  still exists (component API unchanged) but the manager never uses it, so
+  there is no in-dialog busy state. Defaults are
   destructive (trash icon, red confirm button); for non-destructive
   confirmations pass `icon` (any lucide icon) and
   `tone="default"`. Labels are overridable via `title`, `description`,
   `confirmLabel`, `cancelLabel`. If a confirmation need ever outgrows
   these props, extend this component — don't duplicate it.
 - **Read-only command display always goes through `ContentDialog`
-  (`src/components/content-dialog.tsx`)** — never hand-roll another
-  command-viewer dialog. Responsive by default (centered dialog on desktop,
-  bottom drawer on mobile); controlled (`open`/`onOpenChange`/`command`,
-  plus required `title` and optional `children` — see its entry below).
+  (`src/components/content-dialog.tsx`), called imperatively via
+  `showContent()` from `src/lib/dialog-manager.tsx`** — never hand-roll
+  another command-viewer dialog and never mount `ContentDialog` at a call
+  site. Responsive by default (centered dialog on desktop, bottom drawer on
+  mobile); prop shape in its entry below.
 - Speak composer (`speak-card.tsx`): the whole speak flow with **zero props**
   (model list, selected model, selection setter, health/models refresh from
   `BackendProvider`; chat refresh from `ChatProvider`) — **no card chrome**
@@ -130,25 +134,28 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   dialog (renamed from `CommandDialog` once it grew a generic body) —
   centered `Dialog` (`sm:max-w-2xl`) on desktop, bottom `Drawer` on mobile
   (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no shared abstraction
-  between the two — different primitives). Props: `open` / `onOpenChange` /
-  **required `title`** (no generic default) / optional `command` / optional
-  `children`. The body is `children` (any ReactNode); with no children it
+  between the two — different primitives). **Rendered only by
+  `DialogManager`** (its single render site) — call sites never mount it;
+  they call `showContent({ title, children?, command? })`. The component is
+  still controlled (Props: `open` / `onOpenChange` / **required `title`**
+  (no generic default) / optional `command` / optional `children`), but the
+  manager forces `open`/`onOpenChange`, so call sites pass nothing
+  controlled. The body is `children` (any ReactNode); with no children it
   falls back to rendering `<CommandBlock command={command} />` when
-  `command` is truthy, so callers can mount it unconditionally either way.
-  Wired into `ChatThread` as the shared "Show command" dialog (via
-  `command` + `title="Command"`).
+  `command` is truthy. Only call site today: `message-row.tsx`'s reply-menu
+  "Show command" → `showContent({ title: "Command", command:
+  record.command })`.
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything
   upward. It owns the shared player logic (one `useAudioPlayer` controller,
-  `activeId` + ref, `togglePlay`, the stop-when-record-disappears effect),
-  the single shared "Show command" `ContentDialog`, and the loading /
-  empty / pending-placeholder states. The API's newest-first list
-  is reversed so the oldest turn sits at the top. The per-record turn —
+  `activeId` + ref, `togglePlay`, the stop-when-record-disappears effect)
+  and the loading / empty / pending-placeholder states. The API's
+  newest-first list is reversed so the oldest turn sits at the top. The per-record turn —
   user row + reply row + both three-dot menus — is a `MessageRow` component
   (`components/message-row.tsx`): it receives `record`, the shared
   `player`, an `active` flag (whether this record is loaded in the shared
-  player), and `onTogglePlay` / `onShowCommand` callbacks, and consumes the
+  player), and the `onTogglePlay` callback, and consumes the
   composer draft from `ComposerProvider` (see below) for "Edit prompt". It
   also owns the frozen `IDLE_PLAYER` controller (non-active rows render it
   so their playhead stays still) and the `downloadAudio` helper. One turn
@@ -187,8 +194,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `togglePlay` loads another record / toggles the active one, new src
   auto-plays; an effect stops playback when the active record disappears from
   a re-fetch). Only one clip plays at a time. Each reply carries a three-dot
-  `DropdownMenu`: "Show command" (only when `command` is stored) → one
-  shared `ContentDialog`, plus the two download items —
+  `DropdownMenu`: "Show command" (only when `command` is stored) →
+  `showContent({ title: "Command", command: record.command })` (imperative —
+  the dialog manager renders it; no local state), plus the two download items —
   "Download (.wav)" (plain link to `record.url`, saved as
   `record.filename`) and "Download (.mp3)" (fetches `record.url?format=mp3`
   — the backend converts on demand — then downloads the blob; neither item
