@@ -14,7 +14,7 @@ Rules:
 
 ---
 
-## In flight: imperative dialog manager (planned 2026-12-19, not started)
+## In flight: imperative dialog manager (planned 2026-12-19, steps 1–10 done)
 
 **Goal (user-mandated):** make `ContentDialog` and `ConfirmDialog` callable
 **code-style** — `showContent({...})` / `confirm({...})` from anywhere
@@ -60,8 +60,9 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 10 (regression check: `bun test` + frontend
-build). Steps 1–9 done: manager
+**Next step:** TODO step 11 (add settled decision "Imperative dialog
+manager" to `docs/decisions.md`). Steps 1–10 done (10 = regression check:
+`bun test` 100 pass, frontend build green): manager
 complete and mounted (`<DialogManager />` in `main.tsx` next to
 `<Toaster />`); `ClearChat` calls `await confirm()`; `MessageRow`'s "Show
 command" menu item calls `showContent({ title: "Command", command:

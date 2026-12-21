@@ -67,7 +67,7 @@
 9. [x] **Stale-ref sweep** — `rg` for `commandRecord`, `onShowCommand`, and
    `ContentDialog`/`ConfirmDialog` imports outside the manager + the two
    dialog files; confirm `dialog-manager.tsx` imports nothing app-specific.
-10. [ ] **Regression check** — `bun test` + frontend build green.
+10. [x] **Regression check** — `bun test` + frontend build green.
 11. [ ] **decisions.md** — add settled decision "Imperative dialog manager"
    (2026-12-19): toast-mirroring pattern, single slot, confirm resolves on
    choice (async at call site), self-contained/extractable.
