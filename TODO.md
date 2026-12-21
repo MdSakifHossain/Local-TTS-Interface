@@ -79,6 +79,6 @@
    message-row (imperative call sites, `onShowCommand` gone).
 14. [x] **Live smoke** — both dialogs through both call sites: command dialog
    open/close; clear-chat confirm + cancel + shortcut.
-15. [ ] **Commit + clear HANDOFF** — review diff, commit anything outstanding,
+15. [x] **Commit + clear HANDOFF** — review diff, commit anything outstanding,
    reduce `HANDOFF.md` to just its header.
 16. [ ] **Clean tree** — `git status` clean; done.
