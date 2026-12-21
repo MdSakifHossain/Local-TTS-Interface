@@ -46,6 +46,25 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `bunx --bun shadcn@latest add @audiocn/<name>` from `frontend/`, same
   "don't hand-edit" rule. Installed so far: `audio-player` (+ `volume-control`,
   `hooks/use-audio-*`, `lib/audio/*`), `spinner`.
+- **Dialog manager (`src/lib/dialog-manager.tsx`)** — the imperative dialog
+  layer, mirroring the toast setup: `<DialogManager />` mounts once in
+  `main.tsx` next to `<Toaster />`, and call sites import functions instead of
+  mounting anything. API: `showContent({ title, children?, command? })` → void
+  (fire-and-forget, mirrors `ContentDialog`'s props minus the controlled
+  `open`/`onOpenChange`) and `confirm({ title?, description?, confirmLabel?,
+  cancelLabel?, icon?, tone? })` → `Promise<boolean>` (true = confirmed, false
+  = cancel/dismiss/replaced; `confirm` shadows `window.confirm` at import
+  sites — intentional, like `toast`). **Single slot:** at most one dialog open
+  at a time; a new call replaces the current one (a replaced confirm resolves
+  false so its `await` can't hang). The manager is a thin shell — it renders
+  the existing `ContentDialog`/`ConfirmDialog` with `open` forced true and no
+  dialog logic reimplemented; `ConfirmDialog`'s `confirming` prop is
+  deliberately unused (the dialog closes on confirm, async work happens at the
+  call site). It imports only react + those two components — nothing
+  app-specific — so **extracting it elsewhere = copy `dialog-manager.tsx` +
+  `content-dialog.tsx` + `confirm-dialog.tsx` + `command-block.tsx`** (+ their
+  `ui/*` deps, which any shadcn project has). Settled design:
+  `docs/decisions.md` "Imperative dialog manager".
 - **Confirmations always go through `ConfirmDialog`
   (`src/components/confirm-dialog.tsx`), called imperatively via `confirm()`
   from `src/lib/dialog-manager.tsx`** — never hand-roll an AlertDialog/Drawer

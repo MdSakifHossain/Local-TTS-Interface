@@ -60,10 +60,12 @@ state + mounted dialog → `await confirm()`), `chat-thread.tsx` +
 mount, and the `onShowCommand` prop entirely — the menu item calls
 `showContent({ title: "Command", command: record.command })` directly).
 
-**Next step:** TODO step 12 (add a dialog-manager entry to
-`docs/frontend.md`). Step 11 done — the settled decision now lives in
-`docs/decisions.md` ("Imperative dialog manager", 2026-12-19). Steps 1–10
-done (10 = regression check:
+**Next step:** TODO step 13 (update the stale `docs/frontend.md` entries:
+ContentDialog/ConfirmDialog — now rendered by the manager, `confirming`
+unused by it — and ClearChat/ChatThread/message-row — imperative call sites,
+`onShowCommand` gone). Step 12 done — `docs/frontend.md` now has a
+dialog-manager entry (file, API, mount point, single slot, extract-by-copying
+list). Steps 1–11 done (10 = regression check:
 `bun test` 100 pass, frontend build green): manager
 complete and mounted (`<DialogManager />` in `main.tsx` next to
 `<Toaster />`); `ClearChat` calls `await confirm()`; `MessageRow`'s "Show

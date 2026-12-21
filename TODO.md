@@ -71,7 +71,7 @@
 11. [x] **decisions.md** — add settled decision "Imperative dialog manager"
    (2026-12-19): toast-mirroring pattern, single slot, confirm resolves on
    choice (async at call site), self-contained/extractable.
-12. [ ] **frontend.md: manager entry** — add a dialog-manager entry (file,
+12. [x] **frontend.md: manager entry** — add a dialog-manager entry (file,
    API, mount point, single-slot, extract by copying `dialog-manager.tsx` +
    `content-dialog.tsx` + `confirm-dialog.tsx` + `command-block.tsx`).
 13. [ ] **frontend.md: update entries** — ContentDialog/ConfirmDialog (now
