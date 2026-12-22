@@ -61,8 +61,8 @@ function open(entry) {
 // Fire-and-forget content dialog. Mirrors ContentDialog's props minus the
 // controlled `open`/`onOpenChange` (the manager forces those). Returns
 // void — there is nothing to await.
-export function showContent({ title, children, command }) {
-  open({ kind: "content", props: { title, children, command } })
+export function showContent({ title, children, command, pretty }) {
+  open({ kind: "content", props: { title, children, command, pretty } })
 }
 
 // Imperative confirmation. Resolves true on confirm, false on cancel /

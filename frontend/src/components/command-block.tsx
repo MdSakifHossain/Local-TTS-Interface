@@ -16,7 +16,8 @@ import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 
 // Pretty-print the flat command string the backend stores: binary on line 1,
 // one flag+value per line (2-space indent), `\` continuations — like a
-// readable shell trace. shortcut: a spoken-text token starting with "-"
+// readable shell trace. Used only when `pretty` is true (the default).
+// shortcut: a spoken-text token starting with "-"
 // gets its own line; display-only, never executed.
 function formatCommand(command) {
   const lines = []
@@ -43,9 +44,11 @@ function download(value, filename) {
 // styled like the shadcn code-block demo: title + wrap/download/copy
 // actions, numbered, syntax-highlighted lines (bash). Always dark — the
 // local `.dark` wrapper pins the dark tokens regardless of app theme.
-export function CommandBlock({ command }) {
+// `pretty` (default true) pretty-prints via `formatCommand`; false shows
+// the raw command as-is on a single line.
+export function CommandBlock({ command, pretty = true }) {
   const [wrap, setWrap] = useState(false)
-  const text = formatCommand(command)
+  const text = pretty ? formatCommand(command) : command.trim()
   const lines = useHighlightedCode(text, "bash")
 
   return (

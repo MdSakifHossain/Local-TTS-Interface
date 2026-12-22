@@ -127,7 +127,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   numbered, bash-highlighted lines (`useHighlightedCode`). Always dark:
   wrapped in a local `.dark` div, and the shiki highlighter uses
   synthwave-84 for both token vars (see `src/lib/highlighter.tsx`). Owns
-  `formatCommand` (pretty-print: one flag per line, `\` continuations).
+  `formatCommand` (pretty-print: one flag per line, `\` continuations),
+  applied only when the `pretty` prop is true (the default); `pretty={false}`
+  shows the raw command on a single line.
   Fed by the reply's three-dot menu → "Show command" — the live keystroke
   preview and its `buildPreviewCommand` helper are gone; the command is a
   stored string (`docs/decisions.md` "Chat interface").
@@ -137,17 +139,19 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (mirrors `ConfirmDialog`'s `useIsMobile` pattern; no shared abstraction
   between the two — different primitives). **Rendered only by
   `DialogManager`** (its single render site) — call sites never mount it;
-  they call `showContent({ title, children?, command? })`. The component is
+  they call `showContent({ title, children?, command?, pretty? })`. The component is
   still controlled (Props: `open` / `onOpenChange` / **required `title`**
-  (no generic default) / optional `command` / optional `children`), but the
+  (no generic default) / optional `command` / optional `children` /
+  optional `pretty`, forwarded to `<CommandBlock />`), but the
   manager forces `open`/`onOpenChange`, so call sites pass nothing
   controlled. The body is `children` (any ReactNode); `command` renders
-  a `<CommandBlock command={command} />` — on its own
+  a `<CommandBlock command={command} pretty={pretty} />` — on its own
   when there are no children, alongside them when both are set.
   Call sites today: `message-row.tsx`'s reply-menu "Show command" →
-  `showContent({ title: "Command", command: record.command })`, and
-  `readiness.tsx`'s `showMissingModelDialog(model)` → `showContent({
-  title, children, command: model.downloadCommand })`.
+  `showContent({ title: "Command", command: record.command })` (pretty
+  by default), and `readiness.tsx`'s `showMissingModelDialog(model)` →
+  `showContent({ title, children, command: model.downloadCommand,
+  pretty: false })` — the short download command stays on one line.
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything

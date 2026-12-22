@@ -15,14 +15,15 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/u
 // (any ReactNode); `command` renders a <CommandBlock /> (copy/download
 // actions) — on its own when there are no children, alongside them when
 // both are set. `title` is required — there is no sensible generic
-// default.
-export function ContentDialog({ open, onOpenChange, command, title, children }) {
+// default. `pretty` (default true) is forwarded to <CommandBlock /> —
+// false shows the command raw, unsplit.
+export function ContentDialog({ open, onOpenChange, command, pretty, title, children }) {
   const isMobile = useIsMobile()
   const content =
     children || command ? (
       <>
         {children}
-        {command && <CommandBlock command={command} />}
+        {command && <CommandBlock command={command} pretty={pretty} />}
       </>
     ) : null
 

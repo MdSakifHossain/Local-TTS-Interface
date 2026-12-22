@@ -59,5 +59,8 @@ export function showMissingModelDialog(model) {
       </div>
     ),
     command: model.downloadCommand,
+    // Keep the download command on one line — it's short and pretty-
+    // printing would split it unnecessarily.
+    pretty: false,
   })
 }
