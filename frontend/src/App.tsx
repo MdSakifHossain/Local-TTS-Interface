@@ -11,7 +11,7 @@ import { useEffect } from "react"
 export function App() {
   // Backend state (health, models, selection, refresh) lives in
   // BackendProvider — see hooks/use-backend.tsx. App only reads selected +
-  // backendError (availability toast, SpeakCard gating, unreachable alert);
+  // backendError (availability dialog, SpeakCard gating, unreachable alert);
   // the model picker, the 503 readiness handling, and the clear-chat flow
   // live in SpeakCard / ClearChat; the header (badge, ClearChat) lives in
   // components/header.tsx.

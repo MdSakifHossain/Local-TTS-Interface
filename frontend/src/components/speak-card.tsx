@@ -124,8 +124,9 @@ export function SpeakCard() {
       setText(spoken)
       if (err.status === 503) {
         // Readiness failure (missing binary/model files): show the
-        // persistent readiness toast — no inline alert for missing pieces
-        // (docs/decisions.md "Toast notifications").
+        // matching feedback — dialog for a missing model, persistent toast
+        // for a missing binary — no inline alert for missing pieces
+        // (docs/decisions.md "Toast notifications" #1).
         handleUnavailable(err)
       } else {
         setError({ message: err.message, status: err.status })

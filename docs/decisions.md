@@ -32,7 +32,7 @@
    known model); Tier 2 = chatterbox, ZONOS3-Mini. Backend first; frontend is a
    later phase (Phase C).
 
-## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s; delivery mechanism superseded 2026-12-18 — see "Toast notifications" below)
+## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s; delivery mechanism superseded — see "Toast notifications" below: binary-missing is a toast, model-missing is a dialog)
 
 User-confirmed scope; implementation steps live in `TODO.md` ("Readiness
 checks"). Settled points:
@@ -40,7 +40,7 @@ checks"). Settled points:
 1. ~~**No toast/notification system.** User-facing feedback for missing pieces
    is the browser's native `alert()` and nothing fancier.~~ **Superseded
    2026-12-18** by "Toast notifications" below — feedback is now shadcn
-   toasts. The content rules in #2–#3 are unchanged.
+   toasts/dialogs. The content rules in #2–#3 are unchanged.
 2. **Missing `llama-tts` binary** → an `alert()` that points the user to the
    llama.cpp build page and nothing else. No build-command generation.
 3. **Missing model file** → an `alert()` saying the model is not found at the
@@ -59,27 +59,32 @@ checks"). Settled points:
    error (not an opaque 502) before spawning; the audio library and model
    listing keep working when things are missing.
 
-## Toast notifications (decided 2026-12-18; supersedes the `alert()` delivery mechanism of "Readiness checks" #1)
+## Toast notifications (decided 2026-12-18; supersedes the `alert()` delivery mechanism of "Readiness checks" #1; model-missing delivery moved to a dialog 2026-12-19 — see #1)
 
 User-facing feedback is shadcn toasts (`ui/toast.tsx` — Base UI toast
 manager), mounted once via `<Toaster />` in `main.tsx`, fired through the
 thin `notify(type, message, opts)` wrapper in `src/lib/notify.ts`.
 Settled points:
 
-1. **Readiness errors are persistent (`timeout: 0`), high-priority error
-   toasts** — they replace the blocking `alert()`s, so they never
-   auto-dismiss. Content rules unchanged: missing binary → toast linking
-   to the llama.cpp build docs (#2); missing model → toast naming the
-   model, listing each missing path from `model.missing`, showing
-   `model.downloadCommand` as selectable mono text, and the config-paths
-   hint (#3). They fire on model selection with `available === false` and
-   on a speak 503 (via `SpeakCard`'s internal re-check flow).
-2. **The download command is plain mono text, not the `CommandBlock`.**
-   Base UI renders the toast `description` inside a `<p>`, so block-level
-   content (the `CommandBlock`'s div/button tree) would be invalid nested
-   HTML (React dev nesting warnings). If a richer command display is ever
-   wanted, it needs a `ui/toast.tsx` change or a toast `actionProps`
-   button — decide before doing either.
+1. **Delivery splits by readiness error kind (updated 2026-12-19):
+   missing model → imperative dialog, missing binary → persistent toast.**
+   Both replace the blocking `alert()`s. The dialog is
+   `showMissingModelDialog(model)` (`src/lib/readiness.tsx`, via
+   `showContent()` from `lib/dialog-manager.tsx`): it names the model
+   (`displayName ?? id`), lists each missing path from `model.missing`,
+   shows `model.downloadCommand` as a `CommandBlock` (copy button) through
+   the `command` prop, and includes the config-paths hint (#3). It fires on
+   model selection with `available === false` and on a speak 503 (via
+   `SpeakCard`'s internal re-check flow). The binary-missing feedback stays
+   `notifyMissingBinary()` — a persistent (`timeout: 0`), high-priority
+   error toast linking to the llama.cpp build docs (#2) — so it never
+   auto-dismisses.
+2. ~~**The download command is plain mono text, not the `CommandBlock`.**~~
+   **Superseded 2026-12-19** — model-missing delivery moved to a dialog,
+   where the `CommandBlock` is fine. The underlying constraint still binds
+   toast descriptions: Base UI renders the toast `description` inside a
+   `<p>`, so block-level content (a `CommandBlock`'s div/button tree) would
+   be invalid nested HTML (React dev nesting warnings).
 3. **Minor action feedback** is default-timeout (5 s) and non-blocking:
    MP3 download failure and clear-chat failure are error toasts; a
    successful clear-chat shows a **success toast** ("All messages and
@@ -117,9 +122,9 @@ forming a prop web between `App` / `ChatThread` / `SpeakCard`. Settled points:
 5. **The `@ts-nocheck` / pure-JS convention is unchanged** (user-mandated,
    `docs/frontend.md`). JSDoc typing is an optional later step — ask before
    doing it.
-6. The availability toast effect stays in `App.tsx` (reads `selected` from
-   `BackendProvider`); the readiness toast helpers move to
-   `lib/readiness.ts` (step 4).
+6. The availability effect stays in `App.tsx` (reads `selected` from
+   `BackendProvider`); the readiness helpers live in `lib/readiness.tsx`
+   (`showMissingModelDialog` — dialog; `notifyMissingBinary` — toast).
 
 ## Imperative dialog manager (decided 2026-12-19; implemented — `TODO.md` steps 1–10)
 

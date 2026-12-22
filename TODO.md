@@ -52,7 +52,7 @@ finalized in step 3.
   (and any now-unused imports) from `readiness.tsx`. The binary-missing
   branch stays `notifyMissingBinary()` (toast). Smoke: trigger a speak 503
   with a missing model → dialog appears. `bun test` passes; commit.
-- [ ] **3. Docs pass + full smoke.** Update `docs/decisions.md` "Toast
+- [x] **3. Docs pass + full smoke.** Update `docs/decisions.md` "Toast
   notifications" #1–#2 (model-missing is now a dialog via
   `showMissingModelDialog`; binary-missing stays a persistent toast) and the
   readiness section of `docs/frontend.md`. Full smoke: selection dialog,

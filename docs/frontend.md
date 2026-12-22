@@ -10,27 +10,23 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (opts: `title`, `timeout` — default 5000, `0` = persistent; `priority`).
   `message` becomes the toast `description` and must be **inline-only
   JSX** — Base UI renders it inside a `<p>`, so no `div`/`ul`/`CommandBlock`
-  (React dev nesting warnings). Readiness errors live in `src/lib/readiness.tsx` —
-  `notifyMissingBinary()` (persistent error toast linking to the llama.cpp
-  build docs, `LLAMA_CPP_BUILD_URL`) and `notifyMissingModel(model)`
-  (persistent; names the model, lists each missing `model`/`mmproj` path
-  from `model.missing`, shows `model.downloadCommand` as selectable mono
-  text, hints to check the paths in `backend/config/models.json`). The
-  model-missing error on **selection** is now an imperative dialog —
-  `showMissingModelDialog(model)` (`readiness.tsx`, via `showContent()`
-  from `lib/dialog-manager.tsx`): same content rules, but the download
-  command renders as a `CommandBlock` (copy button) via the `command` prop
-  — fine outside a toast `<p>`. `App` imports it; `SpeakCard` still imports
-  both helpers (its 503 path keeps the toast until the switch completes).
-  They fire when a model is **selected** and its `available` is `false`
-  (from `/api/models`). On a speak **503**, `SpeakCard` shows the readiness toast
-  instead of its inline error `Alert`: its internal `handleUnavailable`
-  re-fetches health + models via the `BackendProvider` context `refresh()`
-  (returns the fresh `{ health, models }`, or `null` if the re-check itself
-  failed), then shows the
-  binary-missing toast if `llamaTts.exists` is `false`, else the
-  model-missing toast for the selected model, else a persistent error toast
-  with the raw backend `err.message`. Non-503 speak errors keep the inline
+  (React dev nesting warnings). Readiness feedback lives in
+  `src/lib/readiness.tsx` and splits by error kind: the **missing-binary**
+  error is `notifyMissingBinary()` — a persistent error toast linking to
+  the llama.cpp build docs (`LLAMA_CPP_BUILD_URL`); the **missing-model**
+  error is `showMissingModelDialog(model)` — an imperative dialog via
+  `showContent()` from `lib/dialog-manager.tsx` (names the model, lists
+  each missing `model`/`mmproj` path from `model.missing`, shows
+  `model.downloadCommand` as a `CommandBlock` with copy button, hints to
+  check the paths in `backend/config/models.json`). The model-missing
+  dialog fires when a model is **selected** and its `available` is `false`
+  (from `/api/models` — effect in `App`) and on a speak **503**:
+  `SpeakCard`'s internal `handleUnavailable` re-fetches health + models via
+  the `BackendProvider` context `refresh()` (returns the fresh
+  `{ health, models }`, or `null` if the re-check itself failed), then shows
+  the binary-missing toast if `llamaTts.exists` is `false`, else
+  `showMissingModelDialog(freshModel)`, else a persistent error toast with
+  the raw backend `err.message`. Non-503 speak errors keep the inline
   `Alert`. Minor action errors (MP3 download in `message-row.tsx`, clear
   chat in `clear-chat.tsx`) are 5 s error toasts. The backend-unreachable `Alert`
   in `App.tsx` is unrelated and unchanged. Toast position is the component
@@ -232,7 +228,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `Promise.all([getHealth, listModels])` that resolves with the fresh
   `{ health, models }` or `null` on failure — it never throws), and the derived
   `selected` (the picked model, else the first). `App` consumes these via
-  `useBackend()`; the availability toast effect stays in `App`; `SpeakCard`
+  `useBackend()`; the availability dialog effect stays in `App`; `SpeakCard`
   consumes `models`/`selected`/`setSelectedId`/`refresh` (its 503 readiness
   re-check lives there now).
 - Error boundary (`src/components/error-boundary.tsx`): class component —
