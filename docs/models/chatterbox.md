@@ -6,9 +6,8 @@
   is exposed as a separate config entry `chatterbox-bf16-f16` (same F16
   mmproj). Practical pick over BF16: half the size / faster
   load, consistent
-  with choosing a practical quant (LFM3 went Q4_K_M, not BF16). The user's
-  `command.sh` runs both quants for A/B comparison — quality verdict is the
-  user's, not measured here.
+  with choosing a practical quant (LFM3 went Q4_K_M, not BF16). The user
+  A/B compared both quants — quality verdict is the user's, not measured here.
 - **The only model that passes `--tts-lang en`** — via config `"lang": "en"`
   (`docs/decisions.md` #4). No `--tts-voice`: fixed default voice, no
   `voices`/`defaultVoice` in config (same convention as Soprano). llama-tts
@@ -36,9 +35,8 @@
   identical texts (observed 28 s vs 67 s for the same 44-word text) — don't
   trust single runs. Under the 120 s `tts.timeoutMs` the practical ceiling is
   ~300 words, but the 512-frame audio cap bites first for dense text.
-- `TEMP=0` in `command.sh` is defined but **never passed**; `props.json`
-  defaults (temperature 0.8 / top_k 0) are engine defaults — don't add either
-  without re-verifying (same note as LFM3).
+- The model's default generation settings (temperature 0.8 / top_k 0) are
+  engine defaults — don't add either without re-verifying (same note as LFM3).
 - Error paths verified live (B5): 404 unknown model, 400 empty text, 400 bad
   JSON, 502 unknown voice (llama-tts rejects). `/status` reports
   `{busy: true, queue: 1}` correctly mid-generation. Valid 24 kHz WAVs for

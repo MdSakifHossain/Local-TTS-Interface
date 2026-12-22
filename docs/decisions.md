@@ -19,7 +19,7 @@
 3. **Start/stop endpoints removed.** There is no "model running" state anymore.
    `POST /models/:id/speak` = spawn → generate → save → respond. Model status
    is effectively idle/busy only.
-4. **Per-model `lang` + flags come from config, mirroring `model-materials/*/command.sh`.**
+4. **Per-model `lang` + flags come from config.**
    Only chatterbox passes `--tts-lang en`; the others pass no lang. Soprano
    needs `--temp 0`. LFM3's Q4_K_M pairs with a Q4_0 mmproj. All model-specific
    behavior stays in config (constraint: "model-specific logic lives in
@@ -195,9 +195,7 @@ history — the old library sheet and audio panel are gone. Settled points:
 - No hardcoded API-side text-length cap — the 504 timeout is the guard; safe
   length is model-dependent. Revisit only if the UI wants a counter/warning
   (then: optional per-model config field, not code).
-- Python banned — don't reintroduce. (The bash voice-sample scripts under
-  `model-materials/` are the user's reference material for per-model flags; they are fine
-  and must not be deleted.)
+- Python banned — don't reintroduce.
 
 ## Superseded decisions (old llama-server architecture)
 

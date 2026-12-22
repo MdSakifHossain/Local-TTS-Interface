@@ -1,13 +1,11 @@
 # Soprano-1.1-80M specifics (verified)
 
 - **Fixed voice — no `--tts-voice` flag.** The model has one built-in voice
-  (no `voices` array in `model-materials/Soprano-1.1-80M/props.json`, unlike the other
-  models). Config declares no `voices` / `defaultVoice`. Passing a `voice` in
+  (no `voices` in its config entry, unlike the other models). Config declares no `voices` / `defaultVoice`. Passing a `voice` in
   a request is accepted (201) but is a **no-op**: with `--temp 0` generation is
   deterministic, and the WAVs with and without a voice were byte-identical
   (verified in B3).
-- **Special flag: `--temp 0`** (per `docs/model-backlog.md` + the proven
-  `command.sh`). Makes output deterministic (verified: identical md5 across
+- **Special flag: `--temp 0`** (per `docs/model-backlog.md`). Makes output deterministic (verified: identical md5 across
   runs). Config `args: ["--temp", "0"]`, `lang` omitted.
 - **Output format: 32 kHz mono 16-bit PCM** — note this differs from
   tiny-voca's 24 kHz.

@@ -4,10 +4,9 @@ Six TTS models, rolled out **one per session** (onboarding complete —
 Phases A–C done). Quant variants are all wired in too (Phase D complete).
 All voices speak
 English (user-verified) — expose each model's **full** voice list, no language
-filtering. Each `model-materials/<model>/` directory holds the user-tested
-`command.sh` (the proven llama-tts invocation for voice/audio generation) and
-`props.json` (model metadata: voices, properties). Per-model flags mirror
-`command.sh`; exact voice lists are in both files.
+filtering. Per-model flags, voices, and paths live in
+`backend/config/models.json`; per-model specifics (caps, speeds, quirks) in
+`docs/models/<model>.md`.
 
 Quantization per model: one primary quant was picked at onboarding (see
 Notes). The extra quants already in the local HF cache are all exposed as
@@ -33,6 +32,10 @@ backend/frontend code, so new entries work without code changes.
 
 ## Notes
 
+- The old `model-materials/` reference folder (per-model user-tested
+  `command.sh` + `props.json`) was removed after onboarding completed —
+  everything operationally needed (flags, voices, quirks) lives in
+  `models.json` + `docs/models/` now. Raw files remain in git history.
 - Weights live under `~/.cache/huggingface/hub/models--*/snapshots/<hash>/`.
   If a snapshot hash changes, fix `models.json`, not code (see
   `docs/environment.md`).

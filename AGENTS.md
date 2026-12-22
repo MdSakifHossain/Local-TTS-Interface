@@ -55,13 +55,6 @@ frontend in `frontend/`.
   that must not be tracked — cloning repos to read docs (e.g. llama.cpp),
   experiments, temp downloads — belongs there. Never commit anything under
   `scratch/`; don't put scratch work anywhere else.
-- **`model-materials/<model>/` holds each TTS model's reference material**
-  (tracked in git — preserve until all models are onboarded into the backend):
-  `command.sh` is the user-tested llama-tts invocation (a reflection of the
-  quick voice/audio regeneration process — use it to get the exact per-model
-  flags and voices), and `props.json` is the model's metadata (voices,
-  properties) for a quick look. Consult both before onboarding or debugging a
-  model. Generated audio (`output/`) is not part of it — don't keep it.
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
 

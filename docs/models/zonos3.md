@@ -11,7 +11,7 @@ Onboarded in B6. Config: `backend/config/models.json` (ids `zonos3-q8_0-f32`,
 - **Voices:** all 27 exposed in `models.json`; default
   `Savannah_en-American_F_1`. Unknown voice → 400 (route-level validation).
 - **Flags:** none (no `--tts-lang`, no `--temp`; plain `llama-tts -m -mm -p
-  --tts-voice --output`, per `model-materials/ZONOS3-Mini/command.sh`).
+  --tts-voice --output`).
 - **Output:** 44.1 kHz mono 16-bit PCM WAV (highest of any model so far).
 
 ## Smoke test (B6)
