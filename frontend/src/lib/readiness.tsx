@@ -53,8 +53,8 @@ export function showMissingModelDialog(model) {
           </p>
         ))}
         <p>
-          If the files live elsewhere, check the model paths in
-          backend/config/models.json.
+          If the files live elsewhere, check the model paths in{" "}
+          <span className="font-mono">backend/config/models.json</span>
         </p>
       </div>
     ),
