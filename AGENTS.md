@@ -62,6 +62,11 @@ frontend in `frontend/`.
   `scratch/`; don't put scratch work anywhere else.
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
+- **"Give me a clean slate"** = reset state only: empty `HANDOFF.md`
+  (header only), clear completed/ticked steps from `TODO.md` (keep its
+  header/instructions), delete anything under `scratch/`. **NEVER wipe or
+  delete the project itself** — no deleting source, docs, config, or git
+  history. Commit the reset.
 
 ## Definition of done
 
