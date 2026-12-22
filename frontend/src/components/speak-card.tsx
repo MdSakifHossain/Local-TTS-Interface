@@ -15,7 +15,10 @@ import { useComposer } from "@/hooks/use-composer"
 import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
 import { notify } from "@/lib/notify"
-import { notifyMissingBinary, notifyMissingModel } from "@/lib/readiness"
+import {
+  notifyMissingBinary,
+  showMissingModelDialog,
+} from "@/lib/readiness"
 import { SendHorizonal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
@@ -68,9 +71,10 @@ export function SpeakCard() {
   const ahead = queued ? status.queue - 1 : 0
 
   // Speak failed with a readiness 503: re-check availability with fresh
-  // data and show the matching persistent error toast (docs/decisions.md
-  // "Readiness checks" #2–#3, "Toast notifications"). Falls back to the
-  // backend's descriptive message.
+  // data and show the matching feedback (docs/decisions.md "Readiness
+  // checks" #2–#3, "Toast notifications"): a dialog for a missing model,
+  // a persistent toast for a missing binary. Falls back to the backend's
+  // descriptive message.
   async function handleUnavailable(err) {
     // Reuse the context refresh (fresh health + models); null means the
     // re-check itself failed — fall through to the raw backend message.
@@ -83,7 +87,7 @@ export function SpeakCard() {
       }
       const freshModel = m.find((x) => x.id === model.id) ?? model
       if (freshModel && freshModel.available === false) {
-        notifyMissingModel(freshModel)
+        showMissingModelDialog(freshModel)
         return
       }
     }

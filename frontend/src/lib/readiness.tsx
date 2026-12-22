@@ -33,11 +33,10 @@ export function notifyMissingBinary() {
   )
 }
 
-// Imperative dialog for a model whose files are missing (TODO step 1 of
-// the toast→dialog switch). Same content rules as the notifyMissingModel
-// toast it replaces on selection: names the model, lists each missing
-// path, shows the download command as a CommandBlock (copy button) via
-// the `command` prop, and hints at the config paths.
+// Imperative dialog for a model whose files are missing — used both on
+// selection (App) and on the SpeakCard 503 re-check. Names the model,
+// lists each missing path, shows the download command as a CommandBlock
+// (copy button) via the `command` prop, and hints at the config paths.
 export function showMissingModelDialog(model) {
   const name = model.displayName ?? model.id
   showContent({
@@ -61,35 +60,4 @@ export function showMissingModelDialog(model) {
     ),
     command: model.downloadCommand,
   })
-}
-
-export function notifyMissingModel(model) {
-  const name = model.displayName ?? model.id
-  notify(
-    "error",
-    <>
-      Not found at the configured path:
-      {(model.missing ?? []).map((m) => (
-        <span
-          key={`${m.kind}:${m.path}`}
-          className="block min-w-0 font-mono text-xs break-all"
-        >
-          {m.kind} file: {m.path}
-        </span>
-      ))}
-      {model.downloadCommand && (
-        <span className="block">
-          Download it with:{" "}
-          <code className="font-mono text-xs break-all">
-            {model.downloadCommand}
-          </code>
-        </span>
-      )}
-      <span className="block">
-        If the files live elsewhere, check the model paths in
-        backend/config/models.json.
-      </span>
-    </>,
-    { title: `Model "${name}" is not available`, timeout: 0, priority: "high" }
-  )
 }

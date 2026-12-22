@@ -46,7 +46,7 @@ finalized in step 3.
   the new helper. Keep the old `notifyMissingModel` toast helper for now —
   `SpeakCard` still uses it (removed in step 2). Smoke: select a model with
   missing files → dialog appears. `bun test` passes; commit.
-- [ ] **2. SpeakCard 503 path → dialog; drop the old toast helper.** Switch
+- [x] **2. SpeakCard 503 path → dialog; drop the old toast helper.** Switch
   `SpeakCard`'s `handleUnavailable` 503 re-check branch to
   `showMissingModelDialog(freshModel)`, then delete `notifyMissingModel`
   (and any now-unused imports) from `readiness.tsx`. The binary-missing
