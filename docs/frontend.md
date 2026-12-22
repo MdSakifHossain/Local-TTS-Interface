@@ -11,9 +11,11 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `message` becomes the toast `description` and must be **inline-only
   JSX** — Base UI renders it inside a `<p>`, so no `div`/`ul`/`CommandBlock`
   (React dev nesting warnings). Readiness feedback lives in
-  `src/lib/readiness.tsx` and splits by error kind: the **missing-binary**
-  error is `notifyMissingBinary()` — a persistent error toast linking to
-  the llama.cpp build docs (`LLAMA_CPP_BUILD_URL`); the **missing-model**
+  `src/lib/readiness.tsx` and is **dialog-based for both error kinds**
+  (toasts are for minor side-quest feedback only): the **missing-binary**
+  error is `showMissingBinaryDialog(binaryPath)` — an imperative dialog
+  naming the configured path and linking to the llama.cpp build docs
+  (`LLAMA_CPP_BUILD_URL`); the **missing-model**
   error is `showMissingModelDialog(model)` — an imperative dialog via
   `showContent()` from `lib/dialog-manager.tsx` (names the model, lists
   each missing `model`/`mmproj` path from `model.missing`, shows
@@ -24,7 +26,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `SpeakCard`'s internal `handleUnavailable` re-fetches health + models via
   the `BackendProvider` context `refresh()` (returns the fresh
   `{ health, models }`, or `null` if the re-check itself failed), then shows
-  the binary-missing toast if `llamaTts.exists` is `false`, else
+  the binary-missing dialog if `llamaTts.exists` is `false`, else
   `showMissingModelDialog(freshModel)`, else a persistent error toast with
   the raw backend `err.message`. Non-503 speak errors keep the inline
   `Alert`. Minor action errors (MP3 download in `message-row.tsx`, clear

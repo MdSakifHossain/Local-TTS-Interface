@@ -32,7 +32,7 @@
    known model); Tier 2 = chatterbox, ZONOS3-Mini. Backend first; frontend is a
    later phase (Phase C).
 
-## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s; delivery mechanism superseded — see "Toast notifications" below: binary-missing is a toast, model-missing is a dialog)
+## Readiness checks — missing binary/model files (decided 2026-12-16; Steps 1–3 implemented — detection, reporting, speak pre-flight, frontend `alert()`s; delivery mechanism superseded — see "Toast notifications" below: both binary-missing and model-missing are dialogs)
 
 User-confirmed scope; implementation steps live in `TODO.md` ("Readiness
 checks"). Settled points:
@@ -66,19 +66,22 @@ manager), mounted once via `<Toaster />` in `main.tsx`, fired through the
 thin `notify(type, message, opts)` wrapper in `src/lib/notify.ts`.
 Settled points:
 
-1. **Delivery splits by readiness error kind (updated 2026-12-19):
-   missing model → imperative dialog, missing binary → persistent toast.**
-   Both replace the blocking `alert()`s. The dialog is
+1. **Delivery (updated 2026-12-19): both readiness errors are imperative
+   dialogs** — missing model and missing binary. User rationale: toasts are
+   for small side-quest feedback; readiness errors are main-flow blockers
+   and deserve a dialog. Both replace the blocking `alert()`s. The model
+   dialog is
    `showMissingModelDialog(model)` (`src/lib/readiness.tsx`, via
    `showContent()` from `lib/dialog-manager.tsx`): it names the model
    (`displayName ?? id`), lists each missing path from `model.missing`,
    shows `model.downloadCommand` as a `CommandBlock` (copy button) through
    the `command` prop, and includes the config-paths hint (#3). It fires on
    model selection with `available === false` and on a speak 503 (via
-   `SpeakCard`'s internal re-check flow). The binary-missing feedback stays
-   `notifyMissingBinary()` — a persistent (`timeout: 0`), high-priority
-   error toast linking to the llama.cpp build docs (#2) — so it never
-   auto-dismisses.
+   `SpeakCard`'s internal re-check flow). The binary-missing dialog is
+   `showMissingBinaryDialog(binaryPath)` (same file) — names the configured
+   path, links to the llama.cpp build docs (#2), and hints at
+   `llamaTtsPath` in `backend/config/models.json`; it fires on the same
+   SpeakCard 503 re-check.
 2. ~~**The download command is plain mono text, not the `CommandBlock`.**~~
    **Superseded 2026-12-19** — model-missing delivery moved to a dialog,
    where the `CommandBlock` is fine. The underlying constraint still binds
@@ -124,7 +127,7 @@ forming a prop web between `App` / `ChatThread` / `SpeakCard`. Settled points:
    doing it.
 6. The availability effect stays in `App.tsx` (reads `selected` from
    `BackendProvider`); the readiness helpers live in `lib/readiness.tsx`
-   (`showMissingModelDialog` — dialog; `notifyMissingBinary` — toast).
+   (`showMissingModelDialog` and `showMissingBinaryDialog` — both dialogs).
 
 ## Imperative dialog manager (decided 2026-12-19; implemented — `TODO.md` steps 1–10)
 

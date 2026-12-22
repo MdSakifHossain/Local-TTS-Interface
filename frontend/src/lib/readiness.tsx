@@ -1,36 +1,44 @@
 // @ts-nocheck
 // Readiness error delivery (docs/decisions.md "Readiness checks" #2–#3,
-// "Toast notifications"): the missing-model error is an imperative dialog
-// (showMissingModelDialog, via showContent() from lib/dialog-manager) —
-// dialogs render outside a <p>, so the download command can use the
-// CommandBlock (decisions.md "Toast notifications" #2 doesn't apply).
-// The missing-binary error stays a persistent (timeout: 0), high-priority
-// error toast replacing the old blocking alert()s; its description is
-// inline-only JSX — Base UI renders it inside a <p> (see lib/notify.ts).
+// "Toast notifications"): both missing-binary and missing-model errors are
+// imperative dialogs (via showContent() from lib/dialog-manager) — they
+// replace the old blocking alert()s. Dialogs render outside a <p>, so the
+// model dialog can use the CommandBlock (decisions.md "Toast
+// notifications" #2 doesn't apply).
 
 import { showContent } from "@/lib/dialog-manager"
-import { notify } from "@/lib/notify"
 
-// Where the user can build the llama-tts binary.
+// Where the user can build the llama.cpp binary.
 export const LLAMA_CPP_BUILD_URL =
   "https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
 
-export function notifyMissingBinary() {
-  notify(
-    "error",
-    <>
-      Build llama.cpp so the binary exists at the configured path:{" "}
-      <a
-        href={LLAMA_CPP_BUILD_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="underline underline-offset-2 hover:text-foreground"
-      >
-        build docs
-      </a>
-    </>,
-    { title: "llama-tts binary not found", timeout: 0, priority: "high" }
-  )
+// Imperative dialog for a missing llama-tts binary — used on the SpeakCard
+// 503 re-check. Names the configured path and links to the llama.cpp
+// build docs (no build-command generation — decisions.md "Readiness
+// checks" #2).
+export function showMissingBinaryDialog(binaryPath) {
+  showContent({
+    title: "llama-tts binary not found",
+    children: (
+      <div className="flex min-w-0 flex-col gap-3">
+        <p>Not found at the configured path:</p>
+        <p className="min-w-0 font-mono text-xs break-all">{binaryPath}</p>
+        <p>
+          Build llama.cpp so the binary exists at that path:{" "}
+          <a
+            href={LLAMA_CPP_BUILD_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            build docs
+          </a>
+          . If the binary lives elsewhere, check llamaTtsPath in{" "}
+          <span className="font-mono">backend/config/models.json</span>
+        </p>
+      </div>
+    ),
+  })
 }
 
 // Imperative dialog for a model whose files are missing — used both on

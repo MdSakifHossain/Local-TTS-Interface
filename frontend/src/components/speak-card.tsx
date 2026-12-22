@@ -16,7 +16,7 @@ import { useModelStatus } from "@/hooks/use-model-status"
 import { speakModel } from "@/lib/api"
 import { notify } from "@/lib/notify"
 import {
-  notifyMissingBinary,
+  showMissingBinaryDialog,
   showMissingModelDialog,
 } from "@/lib/readiness"
 import { SendHorizonal } from "lucide-react"
@@ -72,9 +72,8 @@ export function SpeakCard() {
 
   // Speak failed with a readiness 503: re-check availability with fresh
   // data and show the matching feedback (docs/decisions.md "Readiness
-  // checks" #2–#3, "Toast notifications"): a dialog for a missing model,
-  // a persistent toast for a missing binary. Falls back to the backend's
-  // descriptive message.
+  // checks" #2–#3, "Toast notifications"): a dialog for a missing model
+  // or a missing binary. Falls back to the backend's descriptive message.
   async function handleUnavailable(err) {
     // Reuse the context refresh (fresh health + models); null means the
     // re-check itself failed — fall through to the raw backend message.
@@ -82,7 +81,7 @@ export function SpeakCard() {
     if (fresh) {
       const { health: h, models: m } = fresh
       if (h?.llamaTts && h.llamaTts.exists === false) {
-        notifyMissingBinary()
+        showMissingBinaryDialog(h.llamaTts.path)
         return
       }
       const freshModel = m.find((x) => x.id === model.id) ?? model
