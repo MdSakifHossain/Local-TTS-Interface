@@ -36,6 +36,11 @@ frontend in `frontend/`.
 - **On-the-fly doc updates:** whenever anything changes (behavior, config,
   ports, decisions, environment, conventions), update the relevant doc in the
   same session — don't batch it to the end. This keeps sessions smooth.
+- **Atomic TODO steps:** each `TODO.md` step is one small, self-contained
+  change — roughly one session's worth of work. Never cram multiple call
+  sites, features, or doc passes into a single step; however many steps a
+  change takes, write that many. Every step leaves the app working and gets
+  committed on its own.
 - **Skills are living tooling:** if the skills available in this session
   aren't relevant to the current task, remove them; install new skills when
   the situation demands. Keep the skill set lean and task-appropriate.
