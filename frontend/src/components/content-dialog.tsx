@@ -12,13 +12,19 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/u
 // Reusable responsive content dialog: centered Dialog on desktop, bottom
 // Drawer on mobile. Mirrors ConfirmDialog's responsive pattern (no shared
 // abstraction — they sit on different primitives). The body is `children`
-// (any ReactNode); with no children it falls back to rendering
-// <CommandBlock /> when a `command` is set, so callers can mount it
-// unconditionally. `title` is required — there is no sensible generic
+// (any ReactNode); `command` renders a <CommandBlock /> (copy/download
+// actions) — on its own when there are no children, alongside them when
+// both are set. `title` is required — there is no sensible generic
 // default.
 export function ContentDialog({ open, onOpenChange, command, title, children }) {
   const isMobile = useIsMobile()
-  const content = children ?? (command ? <CommandBlock command={command} /> : null)
+  const content =
+    children || command ? (
+      <>
+        {children}
+        {command && <CommandBlock command={command} />}
+      </>
+    ) : null
 
   if (isMobile) {
     return (

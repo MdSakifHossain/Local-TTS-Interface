@@ -35,7 +35,7 @@ failure, clear-chat success/failure, generation errors). Same triggers,
 same content rules; only the delivery mechanism changes. Docs are
 finalized in step 3.
 
-- [ ] **1. Missing-model dialog helper + selection call site.** Add
+- [x] **1. Missing-model dialog helper + selection call site.** Add
   `showMissingModelDialog(model)` to `frontend/src/lib/readiness.tsx` using
   `showContent({ title, children, command })`: title names the model
   (`displayName ?? id`), body lists each missing path from `model.missing`

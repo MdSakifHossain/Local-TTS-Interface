@@ -1,10 +1,14 @@
 // @ts-nocheck
-// Readiness error toasts (docs/decisions.md "Readiness checks" #2–#3,
-// "Toast notifications"): persistent (timeout: 0), high-priority error
-// toasts that replace the old blocking alert()s, so they must not
-// auto-dismiss. Descriptions are inline-only JSX — Base UI renders them
-// inside a <p> (see lib/notify.ts).
+// Readiness error delivery (docs/decisions.md "Readiness checks" #2–#3,
+// "Toast notifications"): the missing-model error is an imperative dialog
+// (showMissingModelDialog, via showContent() from lib/dialog-manager) —
+// dialogs render outside a <p>, so the download command can use the
+// CommandBlock (decisions.md "Toast notifications" #2 doesn't apply).
+// The missing-binary error stays a persistent (timeout: 0), high-priority
+// error toast replacing the old blocking alert()s; its description is
+// inline-only JSX — Base UI renders it inside a <p> (see lib/notify.ts).
 
+import { showContent } from "@/lib/dialog-manager"
 import { notify } from "@/lib/notify"
 
 // Where the user can build the llama-tts binary.
@@ -27,6 +31,36 @@ export function notifyMissingBinary() {
     </>,
     { title: "llama-tts binary not found", timeout: 0, priority: "high" }
   )
+}
+
+// Imperative dialog for a model whose files are missing (TODO step 1 of
+// the toast→dialog switch). Same content rules as the notifyMissingModel
+// toast it replaces on selection: names the model, lists each missing
+// path, shows the download command as a CommandBlock (copy button) via
+// the `command` prop, and hints at the config paths.
+export function showMissingModelDialog(model) {
+  const name = model.displayName ?? model.id
+  showContent({
+    title: `Model "${name}" is not available`,
+    children: (
+      <div className="flex min-w-0 flex-col gap-3">
+        <p>Not found at the configured path:</p>
+        {(model.missing ?? []).map((m) => (
+          <p
+            key={`${m.kind}:${m.path}`}
+            className="min-w-0 font-mono text-xs break-all"
+          >
+            {m.kind} file: {m.path}
+          </p>
+        ))}
+        <p>
+          If the files live elsewhere, check the model paths in
+          backend/config/models.json.
+        </p>
+      </div>
+    ),
+    command: model.downloadCommand,
+  })
 }
 
 export function notifyMissingModel(model) {

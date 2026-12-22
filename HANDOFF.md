@@ -14,11 +14,14 @@ Rules:
 
 ---
 
-**In flight:** none in code. Next up: `TODO.md` steps 1–3 — missing-model
-readiness **toast → dialog** (`showMissingModelDialog` via `showContent()`
-from `lib/dialog-manager.tsx`); step 1 = helper + App.tsx selection site,
-step 2 = SpeakCard 503 site + drop the old toast helper, step 3 = docs +
-full smoke. Missing-binary and all other toasts stay unchanged.
+**In flight:** none in code. `TODO.md` step 1 landed — `showMissingModelDialog(model)`
+in `readiness.tsx` (via `showContent()`, download command through the
+`command` prop) and `App.tsx` selection switched to it; `ContentDialog`
+now renders `command` **alongside** `children` (was `children ?? command`,
+which would have dropped the command). Old `notifyMissingModel` toast kept
+for `SpeakCard` until step 2. Next up: `TODO.md` step 2 (SpeakCard 503 →
+dialog, drop the toast helper), then step 3 (docs + full smoke).
+Missing-binary and all other toasts stay unchanged.
 `docs/decisions.md` "Toast notifications" #1–#2 still describe the old
 toast behavior until step 3 lands. Also note: `.agents/` + `skills-lock.json` are now
 gitignored (local agent state); the repo is ready to push to a remote —

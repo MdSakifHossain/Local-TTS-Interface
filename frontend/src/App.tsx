@@ -5,7 +5,7 @@ import { Header } from "@/components/header"
 import { SpeakCard } from "@/components/speak-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useBackend } from "@/hooks/use-backend"
-import { notifyMissingModel } from "@/lib/readiness"
+import { showMissingModelDialog } from "@/lib/readiness"
 import { useEffect } from "react"
 
 export function App() {
@@ -17,11 +17,11 @@ export function App() {
   // components/header.tsx.
   const { selected, backendError } = useBackend()
 
-  // Model-missing toast fires when a model is selected (availability comes
+  // Model-missing dialog fires when a model is selected (availability comes
   // from /api/models, re-checked server-side on every request).
   const selectedModelIdForAvailability = selected?.id
   useEffect(() => {
-    if (selected && selected.available === false) notifyMissingModel(selected)
+    if (selected && selected.available === false) showMissingModelDialog(selected)
     // Once per selection change; `selected` is read fresh from the render.
   }, [selected, selectedModelIdForAvailability])
 

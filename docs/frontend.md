@@ -15,10 +15,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   build docs, `LLAMA_CPP_BUILD_URL`) and `notifyMissingModel(model)`
   (persistent; names the model, lists each missing `model`/`mmproj` path
   from `model.missing`, shows `model.downloadCommand` as selectable mono
-  text, hints to check the paths in `backend/config/models.json`); `App` imports
-  `notifyMissingModel`, `SpeakCard` both helpers — they fire
-  when a model is **selected** and its `available` is `false` (from
-  `/api/models`). On a speak **503**, `SpeakCard` shows the readiness toast
+  text, hints to check the paths in `backend/config/models.json`). The
+  model-missing error on **selection** is now an imperative dialog —
+  `showMissingModelDialog(model)` (`readiness.tsx`, via `showContent()`
+  from `lib/dialog-manager.tsx`): same content rules, but the download
+  command renders as a `CommandBlock` (copy button) via the `command` prop
+  — fine outside a toast `<p>`. `App` imports it; `SpeakCard` still imports
+  both helpers (its 503 path keeps the toast until the switch completes).
+  They fire when a model is **selected** and its `available` is `false`
+  (from `/api/models`). On a speak **503**, `SpeakCard` shows the readiness toast
   instead of its inline error `Alert`: its internal `handleUnavailable`
   re-fetches health + models via the `BackendProvider` context `refresh()`
   (returns the fresh `{ health, models }`, or `null` if the re-check itself
@@ -140,11 +145,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   still controlled (Props: `open` / `onOpenChange` / **required `title`**
   (no generic default) / optional `command` / optional `children`), but the
   manager forces `open`/`onOpenChange`, so call sites pass nothing
-  controlled. The body is `children` (any ReactNode); with no children it
-  falls back to rendering `<CommandBlock command={command} />` when
-  `command` is truthy. Only call site today: `message-row.tsx`'s reply-menu
-  "Show command" → `showContent({ title: "Command", command:
-  record.command })`.
+  controlled. The body is `children` (any ReactNode); `command` renders
+  a `<CommandBlock command={command} />` — on its own
+  when there are no children, alongside them when both are set.
+  Call sites today: `message-row.tsx`'s reply-menu "Show command" →
+  `showContent({ title: "Command", command: record.command })`, and
+  `readiness.tsx`'s `showMissingModelDialog(model)` → `showContent({
+  title, children, command: model.downloadCommand })`.
 - Chat thread (`chat-thread.tsx`, rendered inside `App.tsx`):
   `ChatThread()` consumes the audio records, `loading`, and `pending` from
   `ChatProvider` (see below) — it no longer fetches or reports anything
