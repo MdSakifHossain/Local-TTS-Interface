@@ -22,7 +22,7 @@ import {
 import { SendHorizonal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
-export function SpeakComposer() {
+export function SpeakInput() {
   // Model list, current model, selection setter, and the health/models
   // refresh come from BackendProvider — no props. App remounts us via
   // key={selected.id} on model change.

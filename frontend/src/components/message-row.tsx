@@ -117,7 +117,7 @@ async function downloadAudio(record, format = "wav") {
  */
 export function MessageRow({ record, player, active, onTogglePlay }) {
   // "Edit prompt" writes the record's text back into the composer draft and
-  // bumps the focus token so SpeakComposer focuses the textarea.
+  // bumps the focus token so SpeakInput focuses the textarea.
   const { setText, requestFocus } = useComposer()
 
   const time = formatTime(record.createdAt)

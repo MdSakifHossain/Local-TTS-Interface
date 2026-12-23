@@ -77,11 +77,11 @@ Settled points:
    shows `model.downloadCommand` as a `CommandBlock` (copy button) through
    the `command` prop, and includes the config-paths hint (#3). It fires on
    model selection with `available === false` and on a speak 503 (via
-   `SpeakComposer`'s internal re-check flow). The binary-missing dialog is
+   `SpeakInput`'s internal re-check flow). The binary-missing dialog is
    `showMissingBinaryDialog(binaryPath)` (same file) — names the configured
    path, links to the llama.cpp build docs (#2), and hints at
    `llamaTtsPath` in `backend/config/models.json`; it fires on the same
-   SpeakComposer 503 re-check.
+   SpeakInput 503 re-check.
 2. ~~**The download command is plain mono text, not the `CommandBlock`.**~~
    **Superseded 2026-12-19** — model-missing delivery moved to a dialog,
    where the `CommandBlock` is fine. The underlying constraint still binds
@@ -102,8 +102,8 @@ Settled points:
 ## Frontend state architecture (decided 2026-12-18; implementation planned in `TODO.md` steps 1–12)
 
 A frontend audit (2026-12-18, analysis-only session) found `App.tsx` holding
-13 `useState` calls, `SpeakComposer` taking 11 props, and 8 callback props
-forming a prop web between `App` / `ChatThread` / `SpeakComposer`. Settled points:
+13 `useState` calls, `SpeakInput` taking 11 props, and 8 callback props
+forming a prop web between `App` / `ChatThread` / `SpeakInput`. Settled points:
 
 1. **Option B: two focused React contexts** — `BackendProvider`/`useBackend`
    (health, models, selectedId, backendError, refresh, derived selected) and
@@ -111,9 +111,9 @@ forming a prop web between `App` / `ChatThread` / `SpeakComposer`. Settled point
    generation) — plus a small composer-draft context (`useComposer`: text +
    focus token). Follow the existing `hooks/use-audio-config.tsx` pattern
    (provider + hook in one file). No single "god context".
-2. **Local state stays local:** voice (SpeakComposer — `key={selected.id}`
+2. **Local state stays local:** voice (SpeakInput — `key={selected.id}`
    already resets it on model change), model status polling (`useModelStatus`
-   hook inside SpeakComposer — also fixes the 2 s whole-tree re-render),
+   hook inside SpeakInput — also fixes the 2 s whole-tree re-render),
    clear-chat dialog state (the `ClearChat` component).
 3. **No new dependencies** — no SWR / Zustand / React Query; hand-rolled
    contexts only (user chose Option B over library-based options D/A/C).

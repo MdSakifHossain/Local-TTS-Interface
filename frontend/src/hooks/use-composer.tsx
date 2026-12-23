@@ -11,7 +11,7 @@ import {
  * Composer draft state shared across the app (docs/decisions.md "Frontend
  * state architecture", step 8). Owns the textarea draft `text` (one shared
  * draft, so switching models keeps what was typed) and a `focusToken`
- * counter: `requestFocus()` bumps it, and SpeakComposer's effect reacts to the
+ * counter: `requestFocus()` bumps it, and SpeakInput's effect reacts to the
  * change by focusing the textarea with the caret at the end — this replaces
  * the old `getElementById("speak-text")` + `setTimeout(0)` hack.
  * ChatThread's "Edit prompt" calls `setText(text)` + `requestFocus()`.
@@ -21,7 +21,7 @@ const ComposerContext = createContext(null)
 export function ComposerProvider({ children }) {
   // One shared draft, so switching models keeps what was typed.
   const [text, setText] = useState("")
-  // Bumped whenever something asks the composer to take focus; SpeakComposer
+  // Bumped whenever something asks the composer to take focus; SpeakInput
   // focuses its textarea when the token changes (not on mount).
   const [focusToken, setFocusToken] = useState(0)
 
