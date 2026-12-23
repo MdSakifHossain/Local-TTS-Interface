@@ -23,7 +23,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   check the paths in `backend/config/models.json`). The model-missing
   dialog fires when a model is **selected** and its `available` is `false`
   (from `/api/models` — effect in `App`) and on a speak **503**:
-  `SpeakCard`'s internal `handleUnavailable` re-fetches health + models via
+  `SpeakComposer`'s internal `handleUnavailable` re-fetches health + models via
   the `BackendProvider` context `refresh()` (returns the fresh
   `{ health, models }`, or `null` if the re-check itself failed), then shows
   the binary-missing dialog if `llamaTts.exists` is `false`, else
@@ -90,7 +90,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   another command-viewer dialog and never mount `ContentDialog` at a call
   site. Responsive by default (centered dialog on desktop, bottom drawer on
   mobile); prop shape in its entry below.
-- Speak composer (`speak-card.tsx`): the whole speak flow with **zero props**
+- Speak composer (`speak-composer.tsx`): the whole speak flow with **zero props**
   (model list, selected model, selection setter, health/models refresh from
   `BackendProvider`; chat refresh from `ChatProvider`) — **no card chrome**
   (no `Card`/header/title; the card wrapper was removed as bulky), just the
@@ -107,7 +107,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   draft and the focus request live in `ComposerProvider` (see below). No separate model card
   grid or picker row — one compact control instead. No start/stop buttons, no
   state badge (there is no process state). The busy/queue status is polled
-  **inside `SpeakCard`** via `useModelStatus(model.id)`
+  **inside `SpeakComposer`** via `useModelStatus(model.id)`
   (`src/hooks/use-model-status.ts`: `getModelStatus` every 2 s, cancelled-flag
   cleanup, best-effort catch) — no longer in `App`, so the poll doesn't
   re-render the whole tree; App's `key={selected.id}` remounts the card on
@@ -115,7 +115,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   request sits behind another model's generation a `FieldDescription` under
   the InputGroup shows "N generations ahead in the queue"
   (`status.queue - 1`). No 409 handling — speaking works any time, the
-  backend queues it. The selected voice is **owned by `SpeakCard`** (`useState`,
+  backend queues it. The selected voice is **owned by `SpeakComposer`** (`useState`,
   initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""`); App's
   `key={selected.id}` remounts the card on model change, which resets it to
   the new model's default for free. **Pinned to
@@ -185,7 +185,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   already `relative group/bubble`; floats just left of the bubble,
   `right-full mr-2`, revealed on bubble hover/focus): "Copy message"
   (`navigator.clipboard.writeText`) and "Edit prompt" (via `useComposer`:
-  `setText(record.text)` + `requestFocus()` — SpeakCard's effect puts the text
+  `setText(record.text)` + `requestFocus()` — SpeakComposer's effect puts the text
   back into the composer textarea and focuses it with the caret at the end). The reply row is a `Message align="start"` holding
   a compact shared-player `AudioPlayer` (play/seek/remaining-time/rate,
   `shortcuts={false}` — the shared controller would make per-row shortcuts
@@ -223,7 +223,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   non-fatal; App's backend-unreachable Alert covers the unreachable case) —
   and `pending` (`{ text } | null`, set via `setPending` / cleared via
   `clearPending`). `ChatThread` consumes `records`/`loading`/`pending`;
-  `SpeakCard` calls `setPending({ text })` at submit start and
+  `SpeakComposer` calls `setPending({ text })` at submit start and
   `clearPending()` in `finally`, and calls `refresh()` after a generation
   (then plays the `/sfx/completion.wav` chime); `ClearChat` reads `count`
   (trash-button + Ctrl+Shift+D gating) and calls `refresh()` after a clear
@@ -234,7 +234,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `Promise.all([getHealth, listModels])` that resolves with the fresh
   `{ health, models }` or `null` on failure — it never throws), and the derived
   `selected` (the picked model, else the first). `App` consumes these via
-  `useBackend()`; the availability dialog effect stays in `App`; `SpeakCard`
+  `useBackend()`; the availability dialog effect stays in `App`; `SpeakComposer`
   consumes `models`/`selected`/`setSelectedId`/`refresh` (its 503 readiness
   re-check lives there now).
 - Error boundary (`src/components/error-boundary.tsx`): class component —
@@ -253,7 +253,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `src/hooks/use-composer.tsx`, mounted in `main.tsx` inside `ChatProvider`):
   owns the shared composer draft `text` + `setText` (one draft, so switching
   models keeps what was typed) and a `focusToken` counter bumped by
-  `requestFocus()`. `SpeakCard` consumes `text`/`setText` (its `text` /
+  `requestFocus()`. `SpeakComposer` consumes `text`/`setText` (its `text` /
   `onTextChange` props are gone) and focuses the textarea via an effect when
   `focusToken` changes — a prev-token guard keeps it from stealing focus on
   mount (the textarea has `autoFocus`) — with the caret at the end; this
@@ -274,7 +274,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   **success toast**; a failure surfaces as an error toast
   (`notify("error", …)`). The dialog closes on confirm — the async work and
   toasts happen here, after it closes.
-  When a generation finishes, `SpeakCard` itself calls `chat.refresh()` and
+  When a generation finishes, `SpeakComposer` itself calls `chat.refresh()` and
   plays the `/sfx/completion.wav` chime.
 - Pending generation: `ChatProvider` owns `pending` (`null` or `{ text }`).
   While set, a placeholder turn renders at the bottom
@@ -283,8 +283,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   carry the same sender avatars as real turns (the `shimmer`
   utility from `shadcn/tailwind.css`, per the chat rules — no custom
   keyframes). No streaming: the real record pops in via ChatProvider's
-  `refresh()` on completion. `SpeakCard` calls the context's
+  `refresh()` on completion. `SpeakComposer` calls the context's
   `setPending({ text: spoken })` at submit start and `clearPending()` in
   `finally`, so the captured text survives composer edits mid-generation;
-  `SpeakCard` calls `chat.refresh()` on success so the thread re-fetches and
+  `SpeakComposer` calls `chat.refresh()` on success so the thread re-fetches and
   the record pops in.

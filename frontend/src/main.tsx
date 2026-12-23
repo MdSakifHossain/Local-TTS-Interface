@@ -16,7 +16,7 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ThemeProvider>
       {/* Outer boundary: a render error anywhere in the shell (providers,
-        header, SpeakCard) shows the fallback instead of blanking the page.
+        header, SpeakComposer) shows the fallback instead of blanking the page.
         The inner boundary around ChatThread in App.tsx handles the likelier
         chat-only crash more gracefully. */}
       <ErrorBoundary>
