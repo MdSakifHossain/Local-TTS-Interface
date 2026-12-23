@@ -12,7 +12,7 @@ import { showContent } from "@/lib/dialog-manager"
 export const LLAMA_CPP_BUILD_URL =
   "https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
 
-// Imperative dialog for a missing llama-tts binary — used on the SpeakInput
+// Imperative dialog for a missing llama-tts binary — used on the InputBox
 // 503 re-check. Names the configured path and links to the llama.cpp
 // build docs (no build-command generation — decisions.md "Readiness
 // checks" #2).
@@ -42,7 +42,7 @@ export function showMissingBinaryDialog(binaryPath) {
 }
 
 // Imperative dialog for a model whose files are missing — used both on
-// selection (App) and on the SpeakInput 503 re-check. Names the model,
+// selection (App) and on the InputBox 503 re-check. Names the model,
 // lists each missing path, shows the download command as a CommandBlock
 // (copy button) via the `command` prop, and hints at the config paths.
 export function showMissingModelDialog(model) {

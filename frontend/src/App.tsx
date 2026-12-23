@@ -2,7 +2,7 @@
 import { ChatThread } from "@/components/chat-thread"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { Header } from "@/components/header"
-import { SpeakInput } from "@/components/speak-input"
+import { InputBox } from "@/components/input-box"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useBackend } from "@/hooks/use-backend"
 import { showMissingModelDialog } from "@/lib/readiness"
@@ -11,9 +11,9 @@ import { useEffect } from "react"
 export function App() {
   // Backend state (health, models, selection, refresh) lives in
   // BackendProvider — see hooks/use-backend.tsx. App only reads selected +
-  // backendError (availability dialog, SpeakInput gating, unreachable alert);
+  // backendError (availability dialog, InputBox gating, unreachable alert);
   // the model picker, the 503 readiness handling, and the clear-chat flow
-  // live in SpeakInput / ClearChat; the header (badge, ClearChat) lives in
+  // live in InputBox / ClearChat; the header (badge, ClearChat) lives in
   // components/header.tsx.
   const { selected, backendError } = useBackend()
 
@@ -46,7 +46,7 @@ export function App() {
         </ErrorBoundary>
       </main>
 
-      {selected && <SpeakInput key={selected.id} />}
+      {selected && <InputBox key={selected.id} />}
     </div>
   )
 }
