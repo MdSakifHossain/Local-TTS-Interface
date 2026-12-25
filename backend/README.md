@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 116 tests; no real model needed
+bun test             # 132 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -125,7 +125,8 @@ system ffmpeg (`docs/environment.md`).
 
 Errors are JSON: 400/404/502/503/504 for expected failures; unexpected errors
 return logged 500 without crashing. Audio persists in `audioDir` with an
-`index.json` sidecar (survives restarts). Each record carries a `title`:
+`index.json` sidecar (survives restarts); uploaded voice clips persist in
+`voicesDir` the same way. Each record carries a `title`:
 non-empty lines of the spoken text joined (trimmed, space-separated) until at
 least `tts.titleMaxChars` chars (config, default 30) are collected, then
 capped at that length with `…` when cut —
@@ -156,11 +157,12 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 116 tests / 11 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 132 tests / 11 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,
-`processes/runner.js`, `tts/service.js`, `audio/{library,convert}.js`.
+`processes/runner.js`, `tts/service.js`, `audio/{library,convert}.js`,
+`voices/library.js`.
 
 ## Known limitations
 

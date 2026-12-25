@@ -55,6 +55,6 @@
 - [x] 6. Frontend: preview + delete for cloned voices (play button via
   `/api/voices/:id/file`; `ConfirmDialog` for delete); `docs/frontend.md`
   updated.
-- [ ] 7. Docs pass: `backend/README.md` (new endpoints + config fields),
+- [x] 7. Docs pass: `backend/README.md` (new endpoints + config fields),
   live smoke test of the full flow (upload → clone-speak on both models,
   happy + error paths), HANDOFF/TODO cleanup.
