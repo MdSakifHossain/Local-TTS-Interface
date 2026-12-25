@@ -38,9 +38,9 @@ export function createRunner({
    * Generate speech for `model`. Returns { bytes, contentType, command }.
    * Waits in the global queue until no other generation is running.
    */
-  function run({ model, text, voice, lang }) {
+  function run({ model, text, voice, lang, speakerFile }) {
     pending++;
-    const result = chain.then(() => generate({ model, text, voice, lang }));
+    const result = chain.then(() => generate({ model, text, voice, lang, speakerFile }));
     chain = result.then(
       () => {},
       () => {} // a failed generation must not block the queue
@@ -49,18 +49,18 @@ export function createRunner({
   }
 
   /** Wraps one generation with busy-status tracking (see `current`). */
-  async function generate({ model, text, voice, lang }) {
+  async function generate({ model, text, voice, lang, speakerFile }) {
     currentModelId = model.id;
     try {
-      return await synthesize({ model, text, voice, lang });
+      return await synthesize({ model, text, voice, lang, speakerFile });
     } finally {
       currentModelId = null;
     }
   }
 
-  async function synthesize({ model, text, voice, lang }) {
+  async function synthesize({ model, text, voice, lang, speakerFile }) {
     const outputPath = join(tmpDir, `tts-${randomUUID()}.wav`);
-    const argv = buildCommand(model, text, voice, lang, outputPath, config);
+    const argv = buildCommand(model, text, voice, lang, outputPath, config, speakerFile);
     logger?.info?.(`Generating for model ${model.id}: ${argv.join(" ")}`);
 
     let proc;

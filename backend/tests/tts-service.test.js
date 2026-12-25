@@ -1,8 +1,9 @@
 import { describe, test, expect } from "bun:test";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { titleFromText, createTtsService } from "../src/tts/service.js";
+import { createVoiceLibrary } from "../src/voices/library.js";
 import { ApiError } from "../src/errors.js";
 
 describe("titleFromText", () => {
@@ -146,6 +147,96 @@ describe("createTtsService", () => {
     await service.speak(model, { text: "definitely longer than five" });
     const saved = calls.find((c) => c.saved).saved;
     expect(saved.title).toBe("defin…");
+  });
+});
+
+describe("createTtsService: cloned voices (voice-library ids)", () => {
+  const model = {
+    id: "dummy",
+    modelPath: "/fake.gguf",
+    mmprojPath: null,
+    lang: null,
+    args: [],
+    voices: ["af_heart"],
+    defaultVoice: "af_heart",
+    voiceCloning: true,
+  };
+
+  function makeSetup() {
+    const dir = mkdtempSync(join(tmpdir(), "tts-clone-"));
+    const voiceLibrary = createVoiceLibrary({ dir });
+    const calls = [];
+    const runner = {
+      run: async (args) => {
+        calls.push(args);
+        return { bytes: new TextEncoder().encode("RIFF"), contentType: "audio/wav" };
+      },
+    };
+    const audioLibrary = { save: (record) => ({ id: "rec-1", ...record }) };
+    const service = createTtsService({ runner, audioLibrary, voiceLibrary });
+    return { service, voiceLibrary, calls };
+  }
+
+  test("a library id selects cloned mode: speakerFile passed, voice omitted, record stores the id", async () => {
+    const { service, voiceLibrary, calls } = makeSetup();
+    const voice = voiceLibrary.add({
+      name: "my-voice",
+      bytes: new Uint8Array([1, 2, 3]),
+      contentType: "audio/wav",
+    });
+
+    const saved = await service.speak(model, { text: "hi", voice: voice.id });
+    const runCall = calls[0];
+    expect(runCall.speakerFile).toBe(voiceLibrary.pathOf(voice));
+    expect(runCall.voice).toBeUndefined(); // --tts-voice must be omitted in cloned mode
+    expect(saved.voice).toBe(voice.id);
+  });
+
+  test("400 when the model lacks voiceCloning", async () => {
+    const { service, voiceLibrary, calls } = makeSetup();
+    const voice = voiceLibrary.add({
+      name: "my-voice",
+      bytes: new Uint8Array([1]),
+      contentType: "audio/wav",
+    });
+    const err = await service
+      .speak({ ...model, voiceCloning: false }, { text: "hi", voice: voice.id })
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(400);
+    expect(err.message).toMatch(/does not support voice cloning/);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("400 when the clip file is missing on disk", async () => {
+    const { service, voiceLibrary, calls } = makeSetup();
+    const voice = voiceLibrary.add({
+      name: "my-voice",
+      bytes: new Uint8Array([1]),
+      contentType: "audio/wav",
+    });
+    rmSync(voiceLibrary.pathOf(voice));
+    const err = await service.speak(model, { text: "hi", voice: voice.id }).catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(400);
+    expect(err.message).toMatch(/missing/);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("an unknown voice id falls back to plain voice validation", async () => {
+    const { service, calls } = makeSetup();
+    const err = await service.speak(model, { text: "hi", voice: "no-such-id" }).catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(400);
+    expect(err.message).toMatch(/Unknown voice 'no-such-id'/);
+    expect(calls).toHaveLength(0);
+  });
+
+  test("plain voices still work with a voice library wired in", async () => {
+    const { service, calls } = makeSetup();
+    await service.speak(model, { text: "hi", voice: "af_heart" });
+    expect(calls[0].voice).toBe("af_heart");
+    expect(calls[0].speakerFile).toBe(null);
   });
 });
 

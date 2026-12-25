@@ -58,7 +58,10 @@ must update the proxy target to match the logged port.
   supports reference-clip cloning via `--tts-speaker-file` (chatterbox and
   ZONOS3 only). Exposed in `/api/models` so the UI shows the upload/cloned
   voice flow only for capable models; `speak` refuses cloned voices for
-  models without it.
+  models without it. In `speak`, a `voice` that matches a voice-library id
+  (see `/api/voices`) selects cloned mode: the clip is spawned as
+  `--tts-speaker-file` and `--tts-voice` is omitted (the engine exits 1
+  when both are given). A missing clip file → 400.
 - `voicesDir` (optional, default `voices`, `~` expanded like `audioDir`):
   storage directory for the voice library (uploaded reference clips).
 - `tts.titleMaxChars` (optional, default 30): target length for the derived
@@ -83,7 +86,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | GET | `/api/models` | registry + voices + `voiceCloning` + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
-| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
+| POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); `voice` may be a voice-library id (cloned mode, requires `voiceCloning`) or a plain voice name; 400 bad input (incl. cloned voice on a non-cloning model, missing clip file); 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
 | GET | `/api/audio` | library, newest first |
 | DELETE | `/api/audio` | clear the library — remove every record + file |
 | GET | `/api/audio/:id` | stream the WAV; `?format=mp3` converts on demand (see "MP3 download" below) |

@@ -14,20 +14,25 @@ Rules:
 
 ---
 
-## Voice cloning — steps 1–3 done, start at step 4 (speak integration)
+## Voice cloning — step 4 done (speak integration), start at step 5 (frontend)
 
-Step 3 (routes) is done, tested, and live-smoke-tested: `GET /api/voices`,
-`POST /api/voices` (multipart `name` + `file`; wav/mp3 only with MIME
-alias normalization — Bun sniffed types included; 25 MB cap → 413;
-duplicate name → 409), `GET /api/voices/:id/file`, `DELETE /api/voices/:id`.
-Wired into `index.js` via `createVoiceLibrary({ dir: join(..., config.voicesDir) })`;
-`backend/voices/` is now git-ignored. `backend/README.md` documents the
-endpoints.
+Step 4 is done, tested (132 pass), and live-smoke-tested: uploading a clip
+and cloned-speaking on chatterbox works end to end (201; record `voice` =
+library id; spawned command has `--tts-speaker-file`, no `--tts-voice`);
+cloned voice on a non-cloning model → 400.
 
-For step 4, note: records carry `url: /api/voices/<id>/file`; the library
-is `backend/src/voices/library.js` (`get`/`pathOf` throw 404 ApiError for
-unknown ids). `models.json` already has `"voiceCloning": true` on both
-chatterbox and both ZONOS3 entries.
+Implementation notes for context:
+
+- `createTtsService` now takes `voiceLibrary`; a `voice` matching a library
+  id selects cloned mode (clip file existence checked → 400 if missing).
+  Unknown ids fall back to plain-voice validation (400 only when the model
+  declares a `voices` list — chatterbox declares none, so an unknown voice
+  there reaches the engine and fails as a 502; pre-existing behavior).
+- `buildLlamaTtsArgs(model, text, voice, lang, outputPath, config, speakerFile)`
+  — speakerFile appended as the last param; when set it emits
+  `--tts-speaker-file` and omits `--tts-voice` (mutually exclusive).
+- The runner threads `speakerFile` through `run` → `generate` → `synthesize`
+  → `buildCommand`.
 
 Frontend UX details (steps 5–6) still need discussing with the user before
 implementation, per the planning session.

@@ -47,6 +47,22 @@ describe("runner: success", () => {
     const { bytes } = await runner.run({ model, text: "hi", voice: "af_heart", lang: "en" });
     expect(bytes.byteLength).toBeGreaterThan(0);
   });
+
+  test("threads speakerFile through to the spawned argv (cloned mode)", async () => {
+    // The dummy ignores unknown flags; success proves the argv was
+    // accepted, and the captured buildCommand args prove speakerFile
+    // reached the command builder.
+    const seen = [];
+    const runner = makeRunner({
+      buildCommand: (m, text, voice, lang, outputPath, config, speakerFile) => {
+        seen.push({ voice, speakerFile });
+        return [fixture, "-m", m.modelPath, "-p", text, "--output", outputPath];
+      },
+    });
+    const { bytes } = await runner.run({ model, text: "hi", speakerFile: "/voices/clip.wav" });
+    expect(bytes.byteLength).toBeGreaterThan(0);
+    expect(seen[0]).toEqual({ voice: undefined, speakerFile: "/voices/clip.wav" });
+  });
 });
 
 describe("runner: failure paths", () => {

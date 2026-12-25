@@ -72,6 +72,7 @@ const runner = createRunner({
 const ttsService = createTtsService({
   runner,
   audioLibrary,
+  voiceLibrary, // resolves voice-library ids to cloned mode (--tts-speaker-file)
   titleMaxChars: config.tts.titleMaxChars,
   config, // enables the speak pre-flight (docs/decisions.md "Readiness checks" #5)
 });

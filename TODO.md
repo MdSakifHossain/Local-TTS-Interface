@@ -40,7 +40,7 @@
   409), `GET /api/voices/:id/file` (stream with correct content-type, for
   preview), `DELETE /api/voices/:id`; wire the library into the server like
   the audio library; tests incl. error paths.
-- [ ] 4. `speak` integration: `tts/service.js` resolves a voice-library id
+- [x] 4. `speak` integration: `tts/service.js` resolves a voice-library id
   → cloned mode (`--tts-speaker-file <path>`, **omit `--tts-voice`** — the
   two are mutually exclusive, engine exit 1); 400 when the model lacks
   `voiceCloning` or the speaker file is missing; `buildLlamaTtsArgs` gains

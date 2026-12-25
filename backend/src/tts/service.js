@@ -5,6 +5,7 @@
 // There is no "model running" state anymore — each request spawns
 // llama-tts, synthesizes, and exits (docs/decisions.md #1, #3).
 
+import { existsSync } from "node:fs";
 import { ApiError } from "../errors.js";
 import { checkBinary, checkModel } from "../models/availability.js";
 
@@ -35,19 +36,49 @@ export function titleFromText(text, maxChars = 30) {
  *
  * `runner` is the one-shot llama-tts runner (src/processes/runner.js);
  * it serializes generations globally and returns { bytes, contentType }.
+ * `voiceLibrary` is optional; when given, a `voice` that matches a voice
+ * library id selects cloned mode (--tts-speaker-file, --tts-voice omitted —
+ * the two are mutually exclusive).
  * `config` is optional; when given, speak pre-flights the llama-tts binary
  * and the model's files before spawning and fails with a descriptive 503
  * instead of an opaque 502 (docs/decisions.md "Readiness checks" #5).
  */
-export function createTtsService({ runner, audioLibrary, titleMaxChars = 30, config = null }) {
+export function createTtsService({ runner, audioLibrary, voiceLibrary = null, titleMaxChars = 30, config = null }) {
   return {
     async speak(model, { text, voice, lang } = {}) {
       // Resolve the voice: explicit request value, else the model default.
       const resolvedVoice = voice ?? model.defaultVoice ?? undefined;
 
-      // If the model declares its voice list, reject unknown voices
-      // early with a helpful message instead of a failed spawn.
-      if (
+      // Cloned voice? A voice value matching a voice-library id selects
+      // cloned mode: the clip is passed as --tts-speaker-file and
+      // --tts-voice is omitted (the engine exits 1 when both are given).
+      let voiceRecord = null;
+      if (voiceLibrary && resolvedVoice !== undefined) {
+        try {
+          voiceRecord = voiceLibrary.get(resolvedVoice);
+        } catch {
+          // Not a library id — handled as a plain voice name below.
+        }
+      }
+
+      let speakerFile = null;
+      if (voiceRecord) {
+        if (!model.voiceCloning) {
+          throw new ApiError(
+            `Model '${model.id}' does not support voice cloning, but '${resolvedVoice}' is a cloned voice`,
+            400
+          );
+        }
+        speakerFile = voiceLibrary.pathOf(voiceRecord);
+        if (!existsSync(speakerFile)) {
+          throw new ApiError(
+            `Voice clip file is missing for '${resolvedVoice}': ${speakerFile}`,
+            400
+          );
+        }
+      } else if (
+        // If the model declares its voice list, reject unknown voices
+        // early with a helpful message instead of a failed spawn.
         resolvedVoice !== undefined &&
         model.voices.length > 0 &&
         !model.voices.includes(resolvedVoice)
@@ -88,8 +119,11 @@ export function createTtsService({ runner, audioLibrary, titleMaxChars = 30, con
       const { bytes, contentType, command } = await runner.run({
         model,
         text,
-        voice: resolvedVoice,
+        // Cloned mode omits --tts-voice entirely; the library id is
+        // still what the record stores as `voice`.
+        voice: voiceRecord ? undefined : resolvedVoice,
         lang: resolvedLang,
+        speakerFile,
       });
 
       return audioLibrary.save({

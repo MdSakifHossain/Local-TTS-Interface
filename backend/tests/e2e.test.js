@@ -15,6 +15,7 @@ import { createServer } from "../src/http/server.js";
 import { createModelRegistry } from "../src/models/registry.js";
 import { createLogger } from "../src/logger.js";
 import { createAudioLibrary } from "../src/audio/library.js";
+import { createVoiceLibrary } from "../src/voices/library.js";
 import { createTtsService } from "../src/tts/service.js";
 import { createRunner } from "../src/processes/runner.js";
 
@@ -30,20 +31,25 @@ const model = {
   args: [],
   voices: ["af_heart"],
   defaultVoice: null,
+  voiceCloning: true,
 };
 
-const registry = createModelRegistry([model]);
+// A second model without voice cloning: cloned voices must be refused.
+const noCloneModel = { ...model, id: "dummy-e2e-noclone", voiceCloning: false };
+
+const registry = createModelRegistry([model, noCloneModel]);
 const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
+const voiceLibrary = createVoiceLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-voices-e2e-")) });
 const runner = createRunner({
   config: { llamaTtsPath: dummyScript },
   tmpDir: mkdtempSync(join(tmpdir(), "tts-e2e-")),
   timeoutMs: 5_000,
   shutdownGraceMs: 500,
 });
-const ttsService = createTtsService({ runner, audioLibrary });
+const ttsService = createTtsService({ runner, audioLibrary, voiceLibrary });
 
 const server = createServer({
-  routes: createRoutes({ registry, runner, ttsService, audioLibrary }),
+  routes: createRoutes({ registry, runner, ttsService, audioLibrary, voiceLibrary }),
   host: "127.0.0.1",
   port: 0,
   logger,
@@ -79,6 +85,35 @@ describe("end-to-end: speak -> serve audio (one-shot llama-tts)", () => {
     });
     expect(res.status).toBe(502);
     expect((await res.json()).error).toMatch(/exited with code 1/);
+  }, 15_000);
+
+  test("a cloned voice id speaks via --tts-speaker-file and the record stores the id", async () => {
+    const voice = voiceLibrary.add({
+      name: "e2e-clip",
+      bytes: new Uint8Array([1, 2, 3]),
+      contentType: "audio/wav",
+    });
+    const res = await fetch(`${base}/api/models/${model.id}/speak`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "hello clone", voice: voice.id }),
+    });
+    expect(res.status).toBe(201);
+    const record = await res.json();
+    expect(record.voice).toBe(voice.id);
+    expect(record.command).toContain("--tts-speaker-file");
+    expect(record.command).not.toContain("--tts-voice");
+  }, 15_000);
+
+  test("a cloned voice is refused (400) for a model without voiceCloning", async () => {
+    const voice = voiceLibrary.list()[0];
+    const res = await fetch(`${base}/api/models/${noCloneModel.id}/speak`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "hi", voice: voice.id }),
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/does not support voice cloning/);
   }, 15_000);
 
   test("speak rejects an unknown voice with a 400", async () => {

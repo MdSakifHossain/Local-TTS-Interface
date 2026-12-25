@@ -54,6 +54,21 @@ describe("buildLlamaTtsArgs", () => {
     expect(args[args.indexOf("--tts-lang") + 1]).toBe("en");
   });
 
+  test("a speaker file selects cloned mode: --tts-speaker-file, no --tts-voice", () => {
+    const model = { id: "chatterbox", modelPath: "/models/chatterbox.gguf", args: [] };
+    const args = buildLlamaTtsArgs(model, "Hello", undefined, "en", out, config, "/voices/clip.wav");
+    expect(args).toContain("--tts-speaker-file");
+    expect(args[args.indexOf("--tts-speaker-file") + 1]).toBe("/voices/clip.wav");
+    expect(args).not.toContain("--tts-voice");
+  });
+
+  test("the speaker file wins over a voice value (the flags are mutually exclusive)", () => {
+    const model = { id: "chatterbox", modelPath: "/models/chatterbox.gguf", args: [] };
+    const args = buildLlamaTtsArgs(model, "Hello", "af_heart", undefined, out, config, "/voices/clip.wav");
+    expect(args).toContain("--tts-speaker-file");
+    expect(args).not.toContain("--tts-voice");
+  });
+
   test("returns only an array of strings (never a shell string)", () => {
     const model = { id: "m", modelPath: "/models/m.gguf", args: [] };
     const args = buildLlamaTtsArgs(model, "Hello", "v", "en", out, config);
