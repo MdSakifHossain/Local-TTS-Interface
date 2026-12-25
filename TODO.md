@@ -46,7 +46,7 @@
   `voiceCloning` or the speaker file is missing; `buildLlamaTtsArgs` gains
   a speakerFile param; record stores the library id as `voice`; tests with
   the dummy binary.
-- [ ] 5. Frontend: "Upload voice…" flow + cloned voices in the InputBox
+- [x] 5. Frontend: "Upload voice…" flow + cloned voices in the InputBox
   voice selector, shown only for `voiceCloning` models (upload dialog:
   name + file picker → `POST /api/voices` → refresh; selecting a cloned
   voice sends its id as `voice`; include a global hint recommending clear

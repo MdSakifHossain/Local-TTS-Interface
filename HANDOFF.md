@@ -14,25 +14,23 @@ Rules:
 
 ---
 
-## Voice cloning — step 4 done (speak integration), start at step 5 (frontend)
+## Voice cloning — step 5 done (upload flow), start at step 6 (preview + delete)
 
-Step 4 is done, tested (132 pass), and live-smoke-tested: uploading a clip
-and cloned-speaking on chatterbox works end to end (201; record `voice` =
-library id; spawned command has `--tts-speaker-file`, no `--tts-voice`);
-cloned voice on a non-cloning model → 400.
+Step 5 is done and committed. The step 5 UX was discussed with the user and
+approved this session (simple-English summary, user said "all ok"):
 
-Implementation notes for context:
+- Voice select shows for models with declared voices **or** `voiceCloning`;
+  "Cloned" optgroup lists the library; "Upload voice…" sentinel option opens
+  the dialog; chatterbox (no default voice) gets a "Default" option
+  (`value=""` → engine default).
+- `upload-voice-dialog.tsx`: name + wav/mp3 file picker + the global ≥ 3 s
+  hint; success → prepend + auto-select + toast; failure → toast, dialog
+  stays open. Library list + selected voice stay local to `InputBox`.
+- `docs/frontend.md` updated (typedef list, InputBox voice selector, new
+  dialog entry).
 
-- `createTtsService` now takes `voiceLibrary`; a `voice` matching a library
-  id selects cloned mode (clip file existence checked → 400 if missing).
-  Unknown ids fall back to plain-voice validation (400 only when the model
-  declares a `voices` list — chatterbox declares none, so an unknown voice
-  there reaches the engine and fails as a 502; pre-existing behavior).
-- `buildLlamaTtsArgs(model, text, voice, lang, outputPath, config, speakerFile)`
-  — speakerFile appended as the last param; when set it emits
-  `--tts-speaker-file` and omits `--tts-voice` (mutually exclusive).
-- The runner threads `speakerFile` through `run` → `generate` → `synthesize`
-  → `buildCommand`.
-
-Frontend UX details (steps 5–6) still need discussing with the user before
-implementation, per the planning session.
+Step 6 (preview + delete for cloned voices) UX still needs discussing with
+the user before implementation, per the planning session — e.g. where the
+play button and delete live (per-row in the Cloned optgroup is not possible
+in a native select, so likely a small management popover/dialog or menu next
+to the select). Ask the user before writing code.

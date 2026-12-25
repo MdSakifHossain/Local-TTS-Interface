@@ -22,6 +22,7 @@
  * @property {boolean} available True when all of the model's files exist and are non-empty.
  * @property {{kind: "model" | "mmproj", path: string}[]} missing Missing/empty files (model first, then mmproj).
  * @property {string|null} downloadCommand Copy-pasteable command that fetches the model's files (display-only).
+ * @property {boolean} voiceCloning True when the model accepts cloned voices (voice-library ids as `voice`).
  */
 
 /**
@@ -84,6 +85,45 @@ export function getModel(id) {
  */
 export function getModelStatus(id) {
   return request(`/api/models/${id}/status`)
+}
+
+/**
+ * One voice-library record from `GET /api/voices` — an uploaded clip for
+ * voice cloning. Passing its `id` as the speak `voice` clones it.
+ *
+ * @typedef {Object} Voice
+ * @property {string} id Unique record id (sent as `voice` when speaking).
+ * @property {string} name Display name (unique across the library).
+ * @property {string} filename File name on disk.
+ * @property {number} bytes File size in bytes.
+ * @property {string} contentType "audio/wav" or "audio/mpeg".
+ * @property {string} createdAt ISO timestamp.
+ * @property {string} url Stream path for the clip file.
+ */
+
+/**
+ * The voice library — uploaded cloning clips, newest first. Works for
+ * every model; only `voiceCloning` models can consume the ids.
+ *
+ * @returns {Promise<Voice[]>}
+ */
+export function listVoices() {
+  return request("/api/voices").then((body) => body.voices)
+}
+
+/**
+ * Upload a cloning clip. `file` is a File from an <input type="file">;
+ * the browser builds the multipart body (never set content-type by hand —
+ * fetch adds the boundary). Rejects with `Error(message)` on 400/409/413
+ * (bad input, duplicate name, over the 25 MB cap).
+ *
+ * @returns {Promise<Voice>} The stored record (201).
+ */
+export function uploadVoice({ name, file }) {
+  const form = new FormData()
+  form.append("name", name)
+  form.append("file", file)
+  return request("/api/voices", { method: "POST", body: form })
 }
 
 /** @returns {Promise<AudioRecord>} The stored record for the generated audio (201). */

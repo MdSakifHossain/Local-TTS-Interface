@@ -38,8 +38,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `interface`, `type`, annotations, generics, `as`), starting with
   `// @ts-nocheck` on line 1.
 - **API payload shapes are JSDoc typedefs** in `src/lib/api.ts`
-  (`Model`, `ModelStatus`, `AudioRecord`, with `@returns` on the client
-  functions) — documentation + editor hints only, still pure JS; the
+  (`Model`, `ModelStatus`, `AudioRecord`, `Voice`, with `@returns` on the
+  client functions) — documentation + editor hints only, still pure JS; the
   backend's exact shapes live in `backend/README.md` "API".
 - **Bun/bunx only** for all frontend tooling — never npm/npx.
 - **Never touch** scaffold/registry files: `src/components/ui/*`,
@@ -99,7 +99,7 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (`ui/input-group.tsx`): `InputGroupTextarea` + a `block-end` addon holding
   the char count, the model **`NativeSelect`** (registry item
   `@shadcn/native-select`, `size="sm"`), the voice **`NativeSelect`** (hidden
-  for models with no declared voices — single built-in voice), and the submit
+  only when the model has neither declared voices nor `voiceCloning`), and the submit
   `InputGroupButton` (label "Send" / "Synthesizing…" / "Queued…").
   **Ctrl/Cmd+Enter** in the textarea submits the form (generates); plain
   Enter inserts a newline; **Shift+Enter** does nothing (swallowed). Submitting clears the textarea right away (the chat
@@ -118,11 +118,34 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   backend queues it. The selected voice is **owned by `InputBox`** (`useState`,
   initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""`); App's
   `key={selected.id}` remounts the card on model change, which resets it to
-  the new model's default for free. **Pinned to
+  the new model's default for free. For `voiceCloning` models the selector
+  also lists the **voice library** — `listVoices()` fetched on mount,
+  best-effort (a failed listing just leaves the list empty; the composer
+  keeps working) — in a "Cloned" `NativeSelectOptGroup`, plus an
+  "Upload voice…" sentinel option (`UPLOAD_VOICE`, never a real value —
+  picking it opens the upload dialog and the controlled select snaps back).
+  Models without a default voice (chatterbox) also get a "Default" option
+  (`value=""` → the engine default). A cloned voice's **library id** is the
+  selection and is sent as `voice` (the backend resolves it to cloned mode).
+  **Pinned to
   the bottom of the viewport, chat-composer style:** the page is `h-svh`, the
   chat thread (`ChatThread`, with its own `MessageScroller` viewport) fills
   the `main` (`flex-1 min-h-0 overflow-hidden`), and the composer stays
   visible below it at all times.
+- Upload voice dialog (`upload-voice-dialog.tsx`): controlled dialog
+  (`open` / `onOpenChange` / `onUploaded(record)`) mounted by `InputBox` for
+  `voiceCloning` models — a name field, a hidden wav/mp3 file input (its
+  `accept` list mirrors the backend's MIME aliases), and the global
+  **≥ 3 s clip hint** ("shorter clips fail silently on some models
+  (ZONOS3)" — hint only, no duration check). Submit → `uploadVoice({ name,
+  file })` (multipart; the browser builds the body — never set
+  content-type by hand). Success → success toast, `onUploaded(record)`
+  (InputBox prepends the record to the library list and **auto-selects**
+  it), dialog closes. Failure (400 bad input / 409 duplicate name / 413 over
+  the 25 MB cap) → error toast with the backend message and the dialog
+  **stays open** so the name/file can be fixed. Closing resets the form.
+  Not part of the dialog manager — it's a form dialog, not a
+  confirm/content one.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
