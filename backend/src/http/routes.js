@@ -51,6 +51,10 @@ function modelView(model) {
     displayName: model.displayName,
     voices: model.voices,
     defaultVoice: model.defaultVoice,
+    // Voice cloning capability (config field; default false for models
+    // built outside validateConfig, e.g. in tests). The UI uses it to
+    // show cloned voices / the upload flow only for capable models.
+    voiceCloning: model.voiceCloning ?? false,
     modelPath: model.modelPath,
     mmprojPath: model.mmprojPath ?? null,
     lang: model.lang ?? null,

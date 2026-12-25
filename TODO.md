@@ -32,7 +32,7 @@
   add/list/get/pathOf/remove, `index.json` sidecar, random ids, sanitized
   filenames, duplicate-name rejection; unit tests in a temp dir. No routes
   yet.
-- [ ] 2. Config: top-level `voicesDir` (default `"voices"`, expanded like
+- [x] 2. Config: top-level `voicesDir` (default `"voices"`, expanded like
   `audioDir`) + per-model `voiceCloning` boolean (default false; non-boolean
   rejected); expose `voiceCloning` in `/api/models` payloads; tests.
 - [ ] 3. Voice library routes: `GET /api/voices` (list), `POST /api/voices`

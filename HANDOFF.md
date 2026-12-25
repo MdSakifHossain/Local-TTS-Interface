@@ -14,20 +14,27 @@ Rules:
 
 ---
 
-## Voice cloning — step 1 done (storage module), start at step 2
+## Voice cloning — steps 1–2 done, start at step 3 (routes)
 
-`backend/src/voices/library.js` + `backend/tests/voice-library.test.js` exist
-and pass (mirrors `audio/library.js`: `add/list/get/pathOf/remove`,
-`index.json` sidecar, random ids, sanitized filenames). Small design choices
-made here that the later steps must respect:
+Step 2 (config) is done and live-smoke-tested: `voicesDir` (default
+`"voices"`, `~`-expanded like `audioDir`) and per-model `voiceCloning`
+(boolean, default false, non-boolean rejected) are in `config.js`;
+`modelView` exposes `voiceCloning` (`?? false`); `models.json` already has
+`"voiceCloning": true` on both chatterbox and both ZONOS3 entries, so step
+4's speak integration and step 7's smoke test can rely on it.
 
-- `add` itself enforces **wav/mp3 only** (400 on any other content type) —
-  step 3's routes should still validate before calling `add`.
-- Duplicate-name check is **exact, case-sensitive**; a name freed by `remove`
-  can be reused. 409 ApiError on duplicates.
+Carried over from step 1 (`backend/src/voices/library.js`) — step 3 must
+respect:
+
+- `add` itself enforces **wav/mp3 only** (throws 400 ApiError on any other
+  content type) — routes should still validate before calling `add`.
+- Duplicate-name check is **exact, case-sensitive**; a name freed by
+  `remove` can be reused. Duplicates → 409 ApiError.
 - Records carry `url: /api/voices/<id>/file` — that's the preview endpoint
-  shape step 3/6 will implement.
+  shape step 3 implements (step 6's play button uses it).
+- `createVoiceLibrary({ dir })` — wire it into `index.js` next to the audio
+  library; the dir comes from `config.voicesDir` (join with backend root,
+  same as `audioDir`).
 
-Next: TODO step 2 (config: top-level `voicesDir` + per-model `voiceCloning`).
 Frontend UX details (steps 5–6) still need discussing with the user before
 implementation, per the planning session.

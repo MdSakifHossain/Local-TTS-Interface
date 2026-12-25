@@ -80,6 +80,23 @@ describe("HTTP API: basic", () => {
     expect((await fetch(`${base}/api/nope`)).status).toBe(404);
     expect((await fetch(`${base}/anything`)).status).toBe(404);
   });
+
+  test("GET /api/models exposes voiceCloning (defaults false)", async () => {
+    const { base } = startServer();
+    const body = await (await fetch(`${base}/api/models`)).json();
+    // Fixture models are built without voiceCloning → the view defaults it.
+    expect(body.models[0].voiceCloning).toBe(false);
+
+    const { base: base2 } = startServer({
+      modelList: [
+        { id: "clone", displayName: "Clone", modelPath: "/c.gguf", args: [], voiceCloning: true },
+        { id: "plain", displayName: "Plain", modelPath: "/p.gguf", args: [] },
+      ],
+    });
+    const body2 = await (await fetch(`${base2}/api/models`)).json();
+    expect(body2.models[0].voiceCloning).toBe(true);
+    expect(body2.models[1].voiceCloning).toBe(false);
+  });
 });
 
 describe("HTTP API: model status (one-shot queue)", () => {

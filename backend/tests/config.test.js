@@ -66,6 +66,30 @@ describe("validateConfig", () => {
     expect(config.tts.titleMaxChars).toBe(60);
   });
 
+  test("defaults voicesDir to 'voices' and expands ~", () => {
+    expect(validateConfig(validConfig()).voicesDir).toBe("voices");
+    const config = validateConfig({ ...validConfig(), voicesDir: "~/my-voices" });
+    expect(config.voicesDir.startsWith("~/")).toBe(false);
+    expect(config.voicesDir).not.toContain("~/");
+  });
+
+  test("defaults voiceCloning to false and accepts true", () => {
+    expect(validateConfig(validConfig()).models[0].voiceCloning).toBe(false);
+    const config = validateConfig({
+      ...validConfig(),
+      models: [{ ...validModel, voiceCloning: true }],
+    });
+    expect(config.models[0].voiceCloning).toBe(true);
+  });
+
+  test("rejects a non-boolean voiceCloning", () => {
+    for (const value of ["yes", 1, 0, null, {}]) {
+      expect(() =>
+        validateConfig({ ...validConfig(), models: [{ ...validModel, voiceCloning: value }] })
+      ).toThrow(/voiceCloning must be a boolean/);
+    }
+  });
+
   test("rejects invalid tts.titleMaxChars", () => {
     expect(() => validateConfig({ ...validConfig(), tts: { titleMaxChars: 0 } })).toThrow(ConfigError);
     expect(() => validateConfig({ ...validConfig(), tts: { titleMaxChars: "50" } })).toThrow(ConfigError);

@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 100 tests; no real model needed
+bun test             # 116 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -26,7 +26,7 @@ must update the proxy target to match the logged port.
 {
   "server": { "host": "127.0.0.1", "port": 3100 },
   "llamaTtsPath": "~/Applications/llama.cpp/build/bin/llama-tts",
-  "logsDir": "logs", "audioDir": "audio",
+  "logsDir": "logs", "audioDir": "audio", "voicesDir": "voices",
   "tts": { "timeoutMs": 120000, "titleMaxChars": 30 },
   "process": { "shutdownGraceMs": 5000 },
   "models": [{
@@ -54,6 +54,13 @@ must update the proxy target to match the logged port.
   "model missing" alert (`docs/decisions.md` "Readiness checks").
 - `voices` (optional): `speak` rejects unknown voices with a helpful 400.
   `defaultVoice` (optional): used when a request omits `voice`.
+- `voiceCloning` (optional, default false; must be a boolean): the model
+  supports reference-clip cloning via `--tts-speaker-file` (chatterbox and
+  ZONOS3 only). Exposed in `/api/models` so the UI shows the upload/cloned
+  voice flow only for capable models; `speak` refuses cloned voices for
+  models without it.
+- `voicesDir` (optional, default `voices`, `~` expanded like `audioDir`):
+  storage directory for the voice library (uploaded reference clips).
 - `tts.titleMaxChars` (optional, default 30): target length for the derived
   audio record `title` (integer ≥ 1; see API section).
 - `tts.timeoutMs` (default 120000) and `process.shutdownGraceMs` (default
@@ -73,7 +80,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/health` | `{status, version, uptimeSeconds, llamaTtsPath, llamaTts: {path, exists}}` |
-| GET | `/api/models` | registry + voices + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
+| GET | `/api/models` | registry + voices + `voiceCloning` + spawn fields (`modelPath`, `mmprojPath`, `lang`, `args` — for the UI's command preview) + readiness (`available`, `missing`, `downloadCommand`) |
 | GET | `/api/models/:id` | one model |
 | GET | `/api/models/:id/status` | `{busy, queue}` — is this model generating now; pipeline depth (running + waiting, all models) |
 | POST | `/api/models/:id/speak` | `{text, voice?, lang?}` → 201 + audio record (the record carries the spoken `text`); 400 bad input; 503 missing binary/model file (pre-flight); 502 spawn/exit failure; 504 timeout. Queued globally — one generation at a time |
@@ -142,7 +149,7 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 99 tests / 9 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 116 tests / 11 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,

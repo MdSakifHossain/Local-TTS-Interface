@@ -114,6 +114,14 @@ export function validateConfig(raw) {
       throw new ConfigError(`${context}.defaultVoice must be a string`);
     }
 
+    // Voice cloning support. Only models that accept a reference clip
+    // (`--tts-speaker-file`: chatterbox, ZONOS3) may set this true;
+    // everything else leaves it false (default) and speak refuses a
+    // cloned voice for it.
+    if (model.voiceCloning !== undefined && typeof model.voiceCloning !== "boolean") {
+      throw new ConfigError(`${context}.voiceCloning must be a boolean`);
+    }
+
     return {
       id,
       displayName: typeof model.displayName === "string" ? model.displayName : id,
@@ -124,6 +132,7 @@ export function validateConfig(raw) {
       downloadCommand,
       voices: model.voices ?? [],
       defaultVoice: model.defaultVoice ?? null,
+      voiceCloning: model.voiceCloning ?? false,
     };
   });
 
@@ -139,6 +148,7 @@ export function validateConfig(raw) {
     },
     logsDir: expandHome(typeof raw.logsDir === "string" ? raw.logsDir : "logs"),
     audioDir: expandHome(typeof raw.audioDir === "string" ? raw.audioDir : "audio"),
+    voicesDir: expandHome(typeof raw.voicesDir === "string" ? raw.voicesDir : "voices"),
     // timeoutMs / shutdownGraceMs are the one-shot runner's knobs
     // (generation timeout; SIGTERM→SIGKILL grace). The queue itself is
     // unbounded by design (docs/decisions.md #2) — no queue-depth knob.

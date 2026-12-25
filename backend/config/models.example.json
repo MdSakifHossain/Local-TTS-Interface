@@ -6,6 +6,7 @@
   "llamaTtsPath": "~/Applications/llama.cpp/build/bin/llama-tts",
   "logsDir": "logs",
   "audioDir": "audio",
+  "voicesDir": "voices",
   "tts": {
     "timeoutMs": 120000,
     "titleMaxChars": 30
@@ -30,7 +31,8 @@
       "modelPath": "~/models/chatterbox-Q8_0.gguf",
       "mmprojPath": "~/models/mmproj-chatterbox-F16.gguf",
       "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
-      "lang": "en"
+      "lang": "en",
+      "voiceCloning": true
     }
   ]
 }

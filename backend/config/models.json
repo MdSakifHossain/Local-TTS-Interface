@@ -6,6 +6,7 @@
     "llamaTtsPath": "~/Applications/llama.cpp/build/bin/llama-tts",
     "logsDir": "logs",
     "audioDir": "audio",
+    "voicesDir": "voices",
     "tts": {
         "timeoutMs": 120000,
         "titleMaxChars": 30
@@ -142,6 +143,7 @@
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
             "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:Q8_0",
             "lang": "en",
+            "voiceCloning": true,
             "args": []
         },
         {
@@ -151,6 +153,7 @@
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--chatterbox-GGUF/snapshots/a5c19d4a1377a265a3488d13d9ef53314cc06e81/mmproj-chatterbox-F16.gguf",
             "downloadCommand": "llama serve -hf ggml-org/chatterbox-GGUF:BF16",
             "lang": "en",
+            "voiceCloning": true,
             "args": []
         },
         {
@@ -160,6 +163,7 @@
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
             "downloadCommand": "llama serve -hf ggml-org/ZONOS3-Mini-GGUF:Q8_0",
             "defaultVoice": "Savannah_en-American_F_1",
+            "voiceCloning": true,
             "voices": [
                 "Savannah_en-American_F_1",
                 "Ananya_hi_F_1",
@@ -198,6 +202,7 @@
             "mmprojPath": "~/.cache/huggingface/hub/models--ggml-org--ZONOS3-Mini-GGUF/snapshots/932e429e3c75b5eda8325bf9c21f6c3d2b3059e2/mmproj-ZONOS3-Mini-F32.gguf",
             "downloadCommand": "llama serve -hf ggml-org/ZONOS3-Mini-GGUF:BF16",
             "defaultVoice": "Savannah_en-American_F_1",
+            "voiceCloning": true,
             "voices": [
                 "Savannah_en-American_F_1",
                 "Ananya_hi_F_1",
