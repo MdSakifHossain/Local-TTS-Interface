@@ -14,36 +14,20 @@ Rules:
 
 ---
 
-## Voice cloning — planning done 2026-12-25, implementation not started
+## Voice cloning — step 1 done (storage module), start at step 2
 
-Planning-only session (no code changes). Live-verified against the local
-llama.cpp build (`~/Applications/llama.cpp`): **chatterbox and ZONOS3-Mini
-clone via `--tts-speaker-file`** (wav/mp3, no transcript needed); the other
-four models explicitly don't support it (llama.cpp `docs/multimodal/tts.md`).
-Key engine facts (details in `docs/models/chatterbox.md` /
-`docs/models/zonos3.md`):
+`backend/src/voices/library.js` + `backend/tests/voice-library.test.js` exist
+and pass (mirrors `audio/library.js`: `add/list/get/pathOf/remove`,
+`index.json` sidecar, random ids, sanitized filenames). Small design choices
+made here that the later steps must respect:
 
-- `--tts-voice` + `--tts-speaker-file` are **mutually exclusive** (engine
-  error, exit 1, both models) → clone mode must omit the voice flag.
-- **ZONOS3 silently fails on ~1 s clips** (0.07 s of audio, exit 0); 3 s+
-  works. Chatterbox accepts 0.3 s clips. No engine-enforced minimum.
-- Test artifacts + A/B listens in `scratch/voice-cloning/` (`cb-clone.wav`
-  vs `cb-default.wav`, `zon-clone.wav` vs `zon-default.wav`). User listened:
-  clone quality "not that accurate but impressive" → proceed.
+- `add` itself enforces **wav/mp3 only** (400 on any other content type) —
+  step 3's routes should still validate before calling `add`.
+- Duplicate-name check is **exact, case-sensitive**; a name freed by `remove`
+  can be reused. 409 ApiError on duplicates.
+- Records carry `url: /api/voices/<id>/file` — that's the preview endpoint
+  shape step 3/6 will implement.
 
-**User decisions (all settled 2026-12-25):** voice source = **upload via
-UI** (option A); voices are a **global library** (not per-model) — one-time
-upload, reusable across cloning-capable models. `Public/nusrat.mp3` was a
-**test-only** clip: never hardcode/seed it anywhere; `Public/` is now
-gitignored. ZONOS3 short clips: **global UI hint only** (recommend clear
-clips ≥ 3 s), no duration enforcement. Uploads: wav/mp3 only, **25 MB cap**.
-
-**Settled design:** `voicesDir` + `index.json` sidecar mirroring the audio
-library; routes `GET/POST/DELETE /api/voices` + `GET /api/voices/:id/file`;
-per-model `voiceCloning: true` config flag; `speak` resolves a library id →
-`--tts-speaker-file`, omitting `--tts-voice`. Atomic steps in `TODO.md`
-("Voice cloning" 1–7).
-
-**Next session:** start at TODO step 1 — no blockers. Frontend UX details
-(upload dialog placement, preview/delete UI) still to be discussed with the
-user before doing step 5.
+Next: TODO step 2 (config: top-level `voicesDir` + per-model `voiceCloning`).
+Frontend UX details (steps 5–6) still need discussing with the user before
+implementation, per the planning session.

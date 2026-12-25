@@ -27,7 +27,7 @@
 
 ### Voice cloning (chatterbox + ZONOS3; settled design in HANDOFF.md)
 
-- [ ] 1. Voice library storage module: `backend/src/voices/library.js`
+- [x] 1. Voice library storage module: `backend/src/voices/library.js`
   mirroring `audio/library.js` — `createVoiceLibrary({ dir })` with
   add/list/get/pathOf/remove, `index.json` sidecar, random ids, sanitized
   filenames, duplicate-name rejection; unit tests in a temp dir. No routes
