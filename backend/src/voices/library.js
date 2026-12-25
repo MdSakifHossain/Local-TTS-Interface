@@ -3,8 +3,8 @@
 // random (never derived from user input); filenames are sanitized, so
 // nothing here can escape the voices directory.
 //
-// Mirrors audio/library.js. No routes yet — step 3 of the voice-cloning
-// plan in TODO.md.
+// Mirrors audio/library.js. Served by the /api/voices routes in
+// http/routes.js.
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

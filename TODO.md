@@ -35,7 +35,7 @@
 - [x] 2. Config: top-level `voicesDir` (default `"voices"`, expanded like
   `audioDir`) + per-model `voiceCloning` boolean (default false; non-boolean
   rejected); expose `voiceCloning` in `/api/models` payloads; tests.
-- [ ] 3. Voice library routes: `GET /api/voices` (list), `POST /api/voices`
+- [x] 3. Voice library routes: `GET /api/voices` (list), `POST /api/voices`
   (multipart name + file; wav/mp3 only; **25 MB cap**; duplicate name →
   409), `GET /api/voices/:id/file` (stream with correct content-type, for
   preview), `DELETE /api/voices/:id`; wire the library into the server like

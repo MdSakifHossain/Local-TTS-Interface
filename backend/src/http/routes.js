@@ -13,6 +13,19 @@ import { toMp3 } from "../audio/convert.js";
 
 const VERSION = "0.3.0";
 
+// Voice upload cap (settled in TODO.md step 3).
+const VOICE_MAX_BYTES = 25 * 1024 * 1024;
+
+// Browsers/clients send a few MIME aliases for the same two formats the
+// voice library accepts; normalize them before handing off to the library.
+const VOICE_CONTENT_TYPES = {
+  "audio/wav": "audio/wav",
+  "audio/x-wav": "audio/wav",
+  "audio/wave": "audio/wav",
+  "audio/mpeg": "audio/mpeg",
+  "audio/mp3": "audio/mpeg",
+};
+
 /** Wrap a handler: translate ApiError, rethrow the unexpected. */
 function wrap(handler) {
   return async (req) => {
@@ -65,7 +78,7 @@ function modelView(model) {
   };
 }
 
-export function createRoutes({ registry, runner, ttsService, audioLibrary, config }) {
+export function createRoutes({ registry, runner, ttsService, audioLibrary, voiceLibrary, config }) {
   /** Resolve a :id param to a known model, or 404. */
   function requireModel(id) {
     const model = registry.list().find((m) => m.id === id);
@@ -157,6 +170,59 @@ export function createRoutes({ registry, runner, ttsService, audioLibrary, confi
       }),
       DELETE: wrap((req) => {
         const record = audioLibrary.remove(req.params.id);
+        return json({ deleted: record.id });
+      }),
+    },
+
+    "/api/voices": {
+      GET: () => json({ voices: voiceLibrary.list() }),
+      POST: wrap(async (req) => {
+        // Early rejection when the client declares an oversized body;
+        // the file.size check below catches chunked uploads too.
+        const declared = Number(req.headers.get("content-length"));
+        if (Number.isFinite(declared) && declared > VOICE_MAX_BYTES) {
+          throw new ApiError("Voice file exceeds the 25 MB limit", 413);
+        }
+        let form;
+        try {
+          form = await req.formData();
+        } catch {
+          throw new ApiError("Request body must be multipart/form-data", 400);
+        }
+        const name = form.get("name");
+        const file = form.get("file");
+        if (typeof name !== "string" || name.trim() === "") {
+          throw new ApiError("Body field 'name' must be a non-empty string", 400);
+        }
+        if (!(file instanceof File)) {
+          throw new ApiError("Body field 'file' must be a file", 400);
+        }
+        if (file.size > VOICE_MAX_BYTES) {
+          throw new ApiError("Voice file exceeds the 25 MB limit", 413);
+        }
+        const contentType = VOICE_CONTENT_TYPES[file.type];
+        if (!contentType) {
+          throw new ApiError(`Unsupported voice file type: ${file.type || "unknown"}`, 400);
+        }
+        const record = voiceLibrary.add({
+          name,
+          bytes: new Uint8Array(await file.arrayBuffer()),
+          contentType,
+        });
+        return json(record, 201);
+      }),
+    },
+
+    "/api/voices/:id/file": {
+      GET: wrap((req) => {
+        const record = voiceLibrary.get(req.params.id);
+        return fileResponse(Bun.file(voiceLibrary.pathOf(record)), record.contentType);
+      }),
+    },
+
+    "/api/voices/:id": {
+      DELETE: wrap((req) => {
+        const record = voiceLibrary.remove(req.params.id);
         return json({ deleted: record.id });
       }),
     },

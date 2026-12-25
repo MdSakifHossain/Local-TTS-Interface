@@ -14,27 +14,20 @@ Rules:
 
 ---
 
-## Voice cloning — steps 1–2 done, start at step 3 (routes)
+## Voice cloning — steps 1–3 done, start at step 4 (speak integration)
 
-Step 2 (config) is done and live-smoke-tested: `voicesDir` (default
-`"voices"`, `~`-expanded like `audioDir`) and per-model `voiceCloning`
-(boolean, default false, non-boolean rejected) are in `config.js`;
-`modelView` exposes `voiceCloning` (`?? false`); `models.json` already has
-`"voiceCloning": true` on both chatterbox and both ZONOS3 entries, so step
-4's speak integration and step 7's smoke test can rely on it.
+Step 3 (routes) is done, tested, and live-smoke-tested: `GET /api/voices`,
+`POST /api/voices` (multipart `name` + `file`; wav/mp3 only with MIME
+alias normalization — Bun sniffed types included; 25 MB cap → 413;
+duplicate name → 409), `GET /api/voices/:id/file`, `DELETE /api/voices/:id`.
+Wired into `index.js` via `createVoiceLibrary({ dir: join(..., config.voicesDir) })`;
+`backend/voices/` is now git-ignored. `backend/README.md` documents the
+endpoints.
 
-Carried over from step 1 (`backend/src/voices/library.js`) — step 3 must
-respect:
-
-- `add` itself enforces **wav/mp3 only** (throws 400 ApiError on any other
-  content type) — routes should still validate before calling `add`.
-- Duplicate-name check is **exact, case-sensitive**; a name freed by
-  `remove` can be reused. Duplicates → 409 ApiError.
-- Records carry `url: /api/voices/<id>/file` — that's the preview endpoint
-  shape step 3 implements (step 6's play button uses it).
-- `createVoiceLibrary({ dir })` — wire it into `index.js` next to the audio
-  library; the dir comes from `config.voicesDir` (join with backend root,
-  same as `audioDir`).
+For step 4, note: records carry `url: /api/voices/<id>/file`; the library
+is `backend/src/voices/library.js` (`get`/`pathOf` throw 404 ApiError for
+unknown ids). `models.json` already has `"voiceCloning": true` on both
+chatterbox and both ZONOS3 entries.
 
 Frontend UX details (steps 5–6) still need discussing with the user before
 implementation, per the planning session.

@@ -12,6 +12,7 @@ import { createModelRegistry } from "../src/models/registry.js";
 import { createTtsService } from "../src/tts/service.js";
 import { createLogger } from "../src/logger.js";
 import { createAudioLibrary } from "../src/audio/library.js";
+import { createVoiceLibrary } from "../src/voices/library.js";
 
 let server;
 afterAll(() => server?.stop(true));
@@ -26,6 +27,7 @@ const models = [
 function startServer({ current = null, pending = 0, config = null, modelList = models, ttsService = null } = {}) {
   const registry = createModelRegistry(modelList);
   const audioLibrary = createAudioLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-audio-")) });
+  const voiceLibrary = createVoiceLibrary({ dir: mkdtempSync(join(tmpdir(), "tts-voices-")) });
 
   const fakeRunner = {
     pending: () => pending,
@@ -48,13 +50,24 @@ function startServer({ current = null, pending = 0, config = null, modelList = m
       runner: fakeRunner,
       ttsService: fakeTtsService,
       audioLibrary,
+      voiceLibrary,
       config,
     }),
     host: "127.0.0.1",
     port: 0,
     logger: createLogger("test"),
   });
-  return { base: `http://127.0.0.1:${server.port}`, audioLibrary };
+  return { base: `http://127.0.0.1:${server.port}`, audioLibrary, voiceLibrary };
+}
+
+/** Build a multipart upload request (name + file part). */
+function uploadForm({ name, fileBytes, fileType = "audio/wav", fileName = "clip.wav" }) {
+  const form = new FormData();
+  if (name !== undefined) form.set("name", name);
+  if (fileBytes !== undefined) {
+    form.set("file", new File([fileBytes], fileName, { type: fileType }));
+  }
+  return form;
 }
 
 describe("HTTP API: basic", () => {
@@ -335,5 +348,108 @@ describe("HTTP API: readiness checks (docs/decisions.md)", () => {
       missing: [{ kind: "model", path: "/gone.gguf" }],
       downloadCommand: null,
     });
+  });
+});
+
+describe("HTTP API: voice library", () => {
+  test("POST /api/voices uploads a wav, lists it, serves the file, delete removes it", async () => {
+    const { base } = startServer();
+    const res = await fetch(`${base}/api/voices`, {
+      method: "POST",
+      body: uploadForm({ name: "my voice", fileBytes: new Uint8Array([1, 2, 3]) }),
+    });
+    expect(res.status).toBe(201);
+    const record = await res.json();
+    expect(record.name).toBe("my voice");
+    expect(record.contentType).toBe("audio/wav");
+    expect(record.url).toBe(`/api/voices/${record.id}/file`);
+
+    const list = await (await fetch(`${base}/api/voices`)).json();
+    expect(list.voices.map((r) => r.id)).toContain(record.id);
+
+    const fileRes = await fetch(`${base}${record.url}`);
+    expect(fileRes.status).toBe(200);
+    expect(fileRes.headers.get("content-type")).toBe("audio/wav");
+    expect(new Uint8Array(await fileRes.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+
+    const del = await fetch(`${base}/api/voices/${record.id}`, { method: "DELETE" });
+    expect(del.status).toBe(200);
+    expect((await del.json()).deleted).toBe(record.id);
+    expect((await fetch(`${base}${record.url}`)).status).toBe(404);
+    expect((await fetch(`${base}/api/voices/${record.id}`, { method: "DELETE" })).status).toBe(404);
+  });
+
+  test("POST accepts mp3 (canonical and alias MIME types)", async () => {
+    const { base } = startServer();
+    for (const type of ["audio/mpeg", "audio/mp3"]) {
+      const res = await fetch(`${base}/api/voices`, {
+        method: "POST",
+        body: uploadForm({ name: `clip-${type}`, fileBytes: new Uint8Array([9]), fileType: type, fileName: "clip.mp3" }),
+      });
+      expect(res.status).toBe(201);
+      expect((await res.json()).contentType).toBe("audio/mpeg");
+    }
+  });
+
+  test("POST validates name and file", async () => {
+    const { base } = startServer();
+    const post = (form) => fetch(`${base}/api/voices`, { method: "POST", body: form });
+
+    // Missing name / empty name / missing file / wrong file type.
+    expect((await post(uploadForm({ fileBytes: new Uint8Array([1]) }))).status).toBe(400);
+    expect((await post(uploadForm({ name: "  ", fileBytes: new Uint8Array([1]) }))).status).toBe(400);
+    expect((await post(uploadForm({ name: "x" }))).status).toBe(400);
+    // NB: Bun derives the part's MIME type from the filename, so use a
+    // .png name to actually send an unsupported type.
+    const badType = await post(
+      uploadForm({ name: "x", fileBytes: new Uint8Array([1]), fileType: "image/png", fileName: "clip.png" })
+    );
+    expect(badType.status).toBe(400);
+    expect((await badType.json()).error).toMatch(/Unsupported voice file type/);
+
+    // Non-multipart body is a clean 400, not a 500.
+    const raw = await fetch(`${base}/api/voices`, { method: "POST", body: "not multipart" });
+    expect(raw.status).toBe(400);
+  });
+
+  test("duplicate name is rejected with 409; the name is reusable after delete", async () => {
+    const { base } = startServer();
+    const upload = (name) =>
+      fetch(`${base}/api/voices`, {
+        method: "POST",
+        body: uploadForm({ name, fileBytes: new Uint8Array([1]) }),
+      });
+
+    const first = await upload("dupe");
+    expect(first.status).toBe(201);
+    const record = await first.json();
+
+    const dup = await upload("dupe");
+    expect(dup.status).toBe(409);
+    expect((await dup.json()).error).toMatch(/already exists/);
+
+    await fetch(`${base}/api/voices/${record.id}`, { method: "DELETE" });
+    expect((await upload("dupe")).status).toBe(201);
+  });
+
+  test("POST rejects files over the 25 MB cap with 413", async () => {
+    const { base } = startServer();
+    const oversized = new Uint8Array(25 * 1024 * 1024 + 1);
+    const res = await fetch(`${base}/api/voices`, {
+      method: "POST",
+      body: uploadForm({ name: "big", fileBytes: oversized }),
+    });
+    expect(res.status).toBe(413);
+    expect((await res.json()).error).toMatch(/25 MB/);
+    // Nothing was stored.
+    expect((await (await fetch(`${base}/api/voices`)).json()).voices).toEqual([]);
+  });
+
+  test("unknown voice ids 404 on file and delete", async () => {
+    const { base } = startServer();
+    expect((await fetch(`${base}/api/voices/nope/file`)).status).toBe(404);
+    const del = await fetch(`${base}/api/voices/nope`, { method: "DELETE" });
+    expect(del.status).toBe(404);
+    expect((await del.json()).error).toMatch(/Unknown voice id/);
   });
 });

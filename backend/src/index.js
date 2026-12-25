@@ -9,6 +9,7 @@ import { createModelRegistry } from "./models/registry.js";
 import { checkBinary, checkModel } from "./models/availability.js";
 import { createRunner } from "./processes/runner.js";
 import { createAudioLibrary } from "./audio/library.js";
+import { createVoiceLibrary } from "./voices/library.js";
 import { createTtsService } from "./tts/service.js";
 import { createRoutes } from "./http/routes.js";
 import { createServer } from "./http/server.js";
@@ -55,6 +56,10 @@ const audioLibrary = createAudioLibrary({
   dir: join(import.meta.dir, "..", config.audioDir),
 });
 
+const voiceLibrary = createVoiceLibrary({
+  dir: join(import.meta.dir, "..", config.voicesDir),
+});
+
 // One-shot llama-tts runner: global FIFO queue, exactly one generation
 // at a time. There is no persistent model process anymore.
 const runner = createRunner({
@@ -72,7 +77,7 @@ const ttsService = createTtsService({
 });
 
 const server = createServer({
-  routes: createRoutes({ registry, runner, ttsService, audioLibrary, config }),
+  routes: createRoutes({ registry, runner, ttsService, audioLibrary, voiceLibrary, config }),
   host: config.server.host,
   port: config.server.port,
   logger: createLogger("http"),

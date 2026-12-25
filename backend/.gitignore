@@ -3,6 +3,7 @@
 # `audio/` would also match the tracked source dir backend/src/audio/.
 /logs/
 /audio/
+/voices/
 /voice-samples/
 # NOTE: /config/models.json is deliberately NOT ignored — it is the golden
 # model config and must stay tracked (see AGENTS.md).

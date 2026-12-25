@@ -88,6 +88,10 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | DELETE | `/api/audio` | clear the library — remove every record + file |
 | GET | `/api/audio/:id` | stream the WAV; `?format=mp3` converts on demand (see "MP3 download" below) |
 | DELETE | `/api/audio/:id` | remove record + file |
+| GET | `/api/voices` | voice library (uploaded cloning clips), newest first |
+| POST | `/api/voices` | multipart `name` + `file` (wav/mp3 only, 25 MB cap) → 201 + voice record; 400 bad input; 409 duplicate name; 413 over the cap |
+| GET | `/api/voices/:id/file` | stream the clip (for UI preview) |
+| DELETE | `/api/voices/:id` | remove record + file |
 
 ```sh
 curl -X POST http://127.0.0.1:3100/api/models/example-kokoro/speak \
