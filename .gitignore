@@ -3,6 +3,9 @@ node_modules/
 .DS_Store
 scratch/
 
+# Local test data (e.g. voice-cloning sample clips) — never tracked
+Public/
+
 # Agent tooling (local machine state, not project code)
 .agents/
 skills-lock.json

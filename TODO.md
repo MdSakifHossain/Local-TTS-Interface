@@ -25,7 +25,7 @@
 
 ## Steps
 
-### Voice cloning (chatterbox + ZONOS3; design + open questions in HANDOFF.md)
+### Voice cloning (chatterbox + ZONOS3; settled design in HANDOFF.md)
 
 - [ ] 1. Voice library storage module: `backend/src/voices/library.js`
   mirroring `audio/library.js` — `createVoiceLibrary({ dir })` with
@@ -36,26 +36,25 @@
   `audioDir`) + per-model `voiceCloning` boolean (default false; non-boolean
   rejected); expose `voiceCloning` in `/api/models` payloads; tests.
 - [ ] 3. Voice library routes: `GET /api/voices` (list), `POST /api/voices`
-  (multipart name + file; wav/mp3 only; size cap — **ask user, proposed
-  25 MB**; duplicate name → 409), `GET /api/voices/:id/file` (stream with
-  correct content-type, for preview), `DELETE /api/voices/:id`; wire the
-  library into the server like the audio library; tests incl. error paths.
+  (multipart name + file; wav/mp3 only; **25 MB cap**; duplicate name →
+  409), `GET /api/voices/:id/file` (stream with correct content-type, for
+  preview), `DELETE /api/voices/:id`; wire the library into the server like
+  the audio library; tests incl. error paths.
 - [ ] 4. `speak` integration: `tts/service.js` resolves a voice-library id
   → cloned mode (`--tts-speaker-file <path>`, **omit `--tts-voice`** — the
   two are mutually exclusive, engine exit 1); 400 when the model lacks
   `voiceCloning` or the speaker file is missing; `buildLlamaTtsArgs` gains
   a speakerFile param; record stores the library id as `voice`; tests with
   the dummy binary.
-- [ ] 5. Sample-voice seed — **BLOCKED on user answer** (HANDOFF open
-  question 1): seed `Public/nusrat.mp3` as a sample voice and/or test
-  fixture; decide commit vs gitignore for `Public/`.
-- [ ] 6. Frontend: "Upload voice…" flow + cloned voices in the InputBox
+- [ ] 5. Frontend: "Upload voice…" flow + cloned voices in the InputBox
   voice selector, shown only for `voiceCloning` models (upload dialog:
   name + file picker → `POST /api/voices` → refresh; selecting a cloned
-  voice sends its id as `voice`); `docs/frontend.md` updated same session.
-- [ ] 7. Frontend: preview + delete for cloned voices (play button via
+  voice sends its id as `voice`; include a global hint recommending clear
+  clips of at least 3 seconds — ZONOS3 silently fails on shorter ones);
+  `docs/frontend.md` updated same session.
+- [ ] 6. Frontend: preview + delete for cloned voices (play button via
   `/api/voices/:id/file`; `ConfirmDialog` for delete); `docs/frontend.md`
   updated.
-- [ ] 8. Docs pass: `backend/README.md` (new endpoints + config fields),
+- [ ] 7. Docs pass: `backend/README.md` (new endpoints + config fields),
   live smoke test of the full flow (upload → clone-speak on both models,
   happy + error paths), HANDOFF/TODO cleanup.

@@ -31,24 +31,19 @@ Key engine facts (details in `docs/models/chatterbox.md` /
   vs `cb-default.wav`, `zon-clone.wav` vs `zon-default.wav`). User listened:
   clone quality "not that accurate but impressive" → proceed.
 
-**User decisions so far:** voice source = **upload via UI** (option A);
-voices are a **global library** (not per-model) — one-time upload, reusable
-across cloning-capable models. Sample clip: `Public/nusrat.mp3` (repo root,
-currently **untracked** in git).
+**User decisions (all settled 2026-12-25):** voice source = **upload via
+UI** (option A); voices are a **global library** (not per-model) — one-time
+upload, reusable across cloning-capable models. `Public/nusrat.mp3` was a
+**test-only** clip: never hardcode/seed it anywhere; `Public/` is now
+gitignored. ZONOS3 short clips: **global UI hint only** (recommend clear
+clips ≥ 3 s), no duration enforcement. Uploads: wav/mp3 only, **25 MB cap**.
 
-**Proposed design (not yet user-confirmed):** `voicesDir` + `index.json`
-sidecar mirroring the audio library; routes `GET/POST/DELETE /api/voices` +
-`GET /api/voices/:id/file`; per-model `voiceCloning: true` config flag;
-`speak` resolves a library id → `--tts-speaker-file`, omitting `--tts-voice`.
-Atomic steps drafted in `TODO.md` ("Voice cloning" 1–8); frontend UX details
-(upload dialog placement, preview/delete UI) still to be discussed before
-steps 6–7.
+**Settled design:** `voicesDir` + `index.json` sidecar mirroring the audio
+library; routes `GET/POST/DELETE /api/voices` + `GET /api/voices/:id/file`;
+per-model `voiceCloning: true` config flag; `speak` resolves a library id →
+`--tts-speaker-file`, omitting `--tts-voice`. Atomic steps in `TODO.md`
+("Voice cloning" 1–7).
 
-**Open questions — ask the user before implementing:**
-
-1. `Public/nusrat.mp3`: seed as a sample voice on first run, or test fixture
-   only? (User said "hardcode in models.json" — which they meant is unclear.)
-   Also: commit `Public/nusrat.mp3` to git, or gitignore `Public/`?
-2. ZONOS3 short-clip silent failure: UI hint only (recommend ≥ 3 s), or
-   reject short uploads (needs an ffprobe duration check)?
-3. Upload constraints: wav/mp3 only + 25 MB size cap proposed — OK?
+**Next session:** start at TODO step 1 — no blockers. Frontend UX details
+(upload dialog placement, preview/delete UI) still to be discussed with the
+user before doing step 5.
