@@ -52,7 +52,7 @@
   voice sends its id as `voice`; include a global hint recommending clear
   clips of at least 3 seconds — ZONOS3 silently fails on shorter ones);
   `docs/frontend.md` updated same session.
-- [ ] 6. Frontend: preview + delete for cloned voices (play button via
+- [x] 6. Frontend: preview + delete for cloned voices (play button via
   `/api/voices/:id/file`; `ConfirmDialog` for delete); `docs/frontend.md`
   updated.
 - [ ] 7. Docs pass: `backend/README.md` (new endpoints + config fields),

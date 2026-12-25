@@ -122,8 +122,9 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   also lists the **voice library** — `listVoices()` fetched on mount,
   best-effort (a failed listing just leaves the list empty; the composer
   keeps working) — in a "Cloned" `NativeSelectOptGroup`, plus an
-  "Upload voice…" sentinel option (`UPLOAD_VOICE`, never a real value —
-  picking it opens the upload dialog and the controlled select snaps back).
+  "Manage voices…" sentinel option (`MANAGE_VOICES`, never a real value —
+  picking it opens the manage-voices dialog and the controlled select snaps
+  back).
   Models without a default voice (chatterbox) also get a "Default" option
   (`value=""` → the engine default). A cloned voice's **library id** is the
   selection and is sent as `voice` (the backend resolves it to cloned mode).
@@ -132,20 +133,30 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   chat thread (`ChatThread`, with its own `MessageScroller` viewport) fills
   the `main` (`flex-1 min-h-0 overflow-hidden`), and the composer stays
   visible below it at all times.
-- Upload voice dialog (`upload-voice-dialog.tsx`): controlled dialog
-  (`open` / `onOpenChange` / `onUploaded(record)`) mounted by `InputBox` for
-  `voiceCloning` models — a name field, a hidden wav/mp3 file input (its
-  `accept` list mirrors the backend's MIME aliases), and the global
-  **≥ 3 s clip hint** ("shorter clips fail silently on some models
+- Manage-voices dialog (`manage-voices-dialog.tsx`, renamed from
+  `upload-voice-dialog.tsx` in step 6): controlled dialog (`open` /
+  `onOpenChange` / `voices` / `onUploaded(record)` / `onDeleted(record)`) —
+  the voices list is owned by `InputBox` and handed in. Two sections:
+  (1) **Cloned voices** — one row per voice with a play/stop toggle (streams
+  `record.url` = `/api/voices/:id/file` through a single hidden `<audio>`
+  element, one clip at a time; `playingId` state drives the icon; ended/error
+  reset it) and a trash button per row → `confirm()` (destructive by default)
+  → `deleteVoice(id)` → success toast + `onDeleted(record)` (InputBox removes
+  it from the list and, if it was selected, falls back to the model default);
+  a failed delete is an error toast and the row stays. Empty list → muted
+  "No cloned voices yet" hint. (2) **Upload form** — unchanged: name field,
+  hidden wav/mp3 file input (`accept` mirrors the backend's MIME aliases),
+  the global **≥ 3 s clip hint** ("shorter clips fail silently on some models
   (ZONOS3)" — hint only, no duration check). Submit → `uploadVoice({ name,
   file })` (multipart; the browser builds the body — never set
   content-type by hand). Success → success toast, `onUploaded(record)`
   (InputBox prepends the record to the library list and **auto-selects**
   it), dialog closes. Failure (400 bad input / 409 duplicate name / 413 over
   the 25 MB cap) → error toast with the backend message and the dialog
-  **stays open** so the name/file can be fixed. Closing resets the form.
-  Not part of the dialog manager — it's a form dialog, not a
-  confirm/content one.
+  **stays open** so the name/file can be fixed. Closing resets the form and
+  stops any preview playback. Not part of the dialog manager — it's a form
+  dialog, not a confirm/content one; its delete confirmation goes through the
+  manager's `confirm()` (stacks on top).
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,

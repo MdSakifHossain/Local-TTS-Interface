@@ -126,6 +126,16 @@ export function uploadVoice({ name, file }) {
   return request("/api/voices", { method: "POST", body: form })
 }
 
+/**
+ * Delete a cloning clip from the library. Rejects with `Error(message)`
+ * on 404 (unknown id).
+ *
+ * @returns {Promise<void>}
+ */
+export function deleteVoice(id) {
+  return request(`/api/voices/${id}`, { method: "DELETE" })
+}
+
 /** @returns {Promise<AudioRecord>} The stored record for the generated audio (201). */
 export function speakModel(id, { text, voice }) {
   return request(`/api/models/${id}/speak`, {

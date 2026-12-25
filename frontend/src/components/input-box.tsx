@@ -13,7 +13,7 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/components/ui/native-select"
-import { UploadVoiceDialog } from "@/components/upload-voice-dialog"
+import { ManageVoicesDialog } from "@/components/manage-voices-dialog"
 import { useBackend } from "@/hooks/use-backend"
 import { useChat } from "@/hooks/use-chat"
 import { useComposer } from "@/hooks/use-composer"
@@ -28,8 +28,9 @@ import { SendHorizonal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 // Sentinel option in the voice select that isn't a voice — picking it opens
-// the upload dialog (the controlled select snaps back to the real value).
-const UPLOAD_VOICE = "__upload__"
+// the manage-voices dialog (the controlled select snaps back to the real
+// value).
+const MANAGE_VOICES = "__manage__"
 
 export function InputBox() {
   // Model list, current model, selection setter, and the health/models
@@ -221,9 +222,9 @@ export function InputBox() {
                   value={voice}
                   onChange={(event) => {
                     const value = event.target.value
-                    // "Upload voice…" isn't a voice — open the dialog and
+                    // "Manage voices…" isn't a voice — open the dialog and
                     // keep the current selection (controlled select snaps back).
-                    if (value === UPLOAD_VOICE) {
+                    if (value === MANAGE_VOICES) {
                       setUploadOpen(true)
                       return
                     }
@@ -252,8 +253,8 @@ export function InputBox() {
                     </NativeSelectOptGroup>
                   )}
                   {canClone && (
-                    <NativeSelectOption value={UPLOAD_VOICE}>
-                      Upload voice…
+                    <NativeSelectOption value={MANAGE_VOICES}>
+                      Manage voices…
                     </NativeSelectOption>
                   )}
                 </NativeSelect>
@@ -284,14 +285,23 @@ export function InputBox() {
           </Alert>
         )}
       </form>
-      <UploadVoiceDialog
+      <ManageVoicesDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
+        voices={clonedVoices}
         onUploaded={(record) => {
           // Newest first — the fresh record goes on top; selecting it right
           // away matches "upload it, then speak with it".
           setClonedVoices((prev) => [record, ...prev])
           setVoice(record.id)
+        }}
+        onDeleted={(record) => {
+          setClonedVoices((prev) => prev.filter((v) => v.id !== record.id))
+          // If the deleted voice was selected, fall back to the model
+          // default (or "" — the engine default for chatterbox).
+          if (voice === record.id) {
+            setVoice(model.defaultVoice ?? model.voices?.[0] ?? "")
+          }
         }}
       />
     </>
