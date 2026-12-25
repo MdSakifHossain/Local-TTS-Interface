@@ -26,3 +26,20 @@ Long text (1440 words) → 201, but only **33.5 s** of audio — far below the
 ~450 s expected at the observed ~3 words/s speech rate, so long input is
 likely **silently truncated** like chatterbox (512-frame cap). Not yet pinned
 down.
+
+## Voice cloning (verified live 2026-12-25 — planning only, feature not implemented)
+
+- `--tts-speaker-file <clip>` clones via the release speaker encoder
+  ("embedding" speaker mode); first 60 s of the clip used (llama.cpp docs).
+  wav or mp3 both work. **No transcript needed.**
+- Mutually exclusive with `--tts-voice` (engine error `--tts-voice and
+  --tts-speaker-file cannot be used together`, exit 1). Clone mode must
+  omit the voice flag.
+- **Minimum clip length — SILENT failure:** a 1 s clip produced 0.07 s of
+  audio with **exit 0** (effectively broken, no error). 3 s clips work
+  normally (1.2 s audio for 3 words — plausible). Chatterbox has no such
+  threshold (0.3 s fine). The engine does not enforce a minimum — UI should
+  recommend ≥ 3 s clips for ZONOS3 (enforcement decision open, see
+  `HANDOFF.md`).
+- Live run: `Public/nusrat.mp3` → valid 44.1 kHz WAV, ~34 s wall
+  (load-dominated). Artifacts + A/B files in `scratch/voice-cloning/`.

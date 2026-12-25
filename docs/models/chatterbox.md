@@ -41,3 +41,20 @@
   JSON, 502 unknown voice (llama-tts rejects). `/status` reports
   `{busy: true, queue: 1}` correctly mid-generation. Valid 24 kHz WAVs for
   all successful runs.
+
+## Voice cloning (verified live 2026-12-25 — planning only, feature not implemented)
+
+- `--tts-speaker-file <clip>` clones the voice of the clip (wav or mp3,
+  both verified); optional — without it the predefined `default` voice is
+  used. **No transcript needed** (`--tts-speaker-text` is for Qwen3-TTS /
+  Drama-3 only, not chatterbox).
+- `--tts-voice` + `--tts-speaker-file` together → engine error
+  `--tts-voice and --tts-speaker-file cannot be used together`, exit 1
+  (same rule as ZONOS3). Clone mode must omit `--tts-voice`.
+- **No minimum clip length problem:** a 0.3 s clip generated audio normally.
+- Bad input fails cleanly: missing file → `failed to load speaker file …`,
+  exit 1; non-audio file → ffprobe/decode error, exit 1. Both would surface
+  as 502 with a stderr tail.
+- Live run: `Public/nusrat.mp3` (8.5 s mp3) → valid 24 kHz WAV, ~20 s wall
+  (same order as normal generations). Artifacts + A/B files in
+  `scratch/voice-cloning/`.

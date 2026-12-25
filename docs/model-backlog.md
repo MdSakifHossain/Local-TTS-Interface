@@ -32,6 +32,12 @@ backend/frontend code, so new entries work without code changes.
 
 ## Notes
 
+- **Voice cloning (planned 2026-12-25, not yet implemented):** of the six
+  models, only **chatterbox** and **ZONOS3-Mini** support reference-clip
+  cloning via `--tts-speaker-file` (verified live 2026-12-25 — see their
+  model docs; Kokoro, tiny-voca, Soprano, LFM3 explicitly don't per
+  llama.cpp's `docs/multimodal/tts.md`). Feature design + open questions in
+  `HANDOFF.md`; atomic steps in `TODO.md` ("Voice cloning").
 - The old `model-materials/` reference folder (per-model user-tested
   `command.sh` + `props.json`) was removed after onboarding completed —
   everything operationally needed (flags, voices, quirks) lives in
