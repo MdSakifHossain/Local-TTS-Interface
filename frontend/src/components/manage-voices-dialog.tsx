@@ -1,14 +1,24 @@
 // @ts-nocheck
-// Manage-voices dialog for the voice-cloning library: preview (play) and
-// delete existing clips, plus the upload form (name + wav/mp3 clip ->
-// POST /api/voices). Rendered (controlled) by InputBox for models with
-// `voiceCloning`; the voices list is owned by InputBox and handed in —
-// fresh uploads come back via `onUploaded` (prepend + auto-select) and
-// deletions via `onDeleted` (remove; reset the selection if it was the
-// deleted voice). On upload failure the dialog stays open so the name/file
-// can be fixed (backend message says what went wrong: 409 duplicate name,
-// 413 over the 25 MB cap, ...).
+// Manage-voices dialog for the voice-cloning library: preview (play),
+// rename, and delete existing clips, plus the upload form (name +
+// wav/mp3 clip -> POST /api/voices). Rendered (controlled) by InputBox for
+// models with `voiceCloning`; the voices list is owned by InputBox and
+// handed in — fresh uploads come back via `onUploaded` (prepend +
+// auto-select), deletions via `onDeleted` (remove; reset the selection if
+// it was the deleted voice), and renames via `onRenamed` (replace the
+// record in place). On upload failure the dialog stays open so the
+// name/file can be fixed (backend message says what went wrong: 409
+// duplicate name, 413 over the 25 MB cap, ...). Per-row actions live in a
+// three-dot dropdown (same pattern as message-row's menus): Rename opens a
+// small stacked dialog with a pre-filled name field; Delete keeps the
+// confirm() flow.
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Dialog,
   DialogContent,
@@ -25,10 +35,17 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import { deleteVoice, uploadVoice } from "@/lib/api"
+import { deleteVoice, renameVoice, uploadVoice } from "@/lib/api"
 import { confirm } from "@/lib/dialog-manager"
 import { notify } from "@/lib/notify"
-import { Play, Square, Trash2, Upload } from "lucide-react"
+import {
+  MoreVerticalIcon,
+  PencilIcon,
+  Play,
+  Square,
+  Trash2Icon,
+  Upload,
+} from "lucide-react"
 import { useRef, useState } from "react"
 
 // Mirrors the backend's accepted MIME aliases so the picker only offers
@@ -41,10 +58,17 @@ export function ManageVoicesDialog({
   voices,
   onUploaded,
   onDeleted,
+  onRenamed,
 }) {
   const [name, setName] = useState("")
   const [file, setFile] = useState(null)
   const [uploading, setUploading] = useState(false)
+  // Rename: the record whose rename dialog is open (null = closed) plus
+  // its pre-filled name field. The dialog stays open on failure (e.g. 409
+  // duplicate name) so the name can be fixed.
+  const [renaming, setRenaming] = useState(null)
+  const [renameName, setRenameName] = useState("")
+  const [renamingBusy, setRenamingBusy] = useState(false)
   const fileInputRef = useRef(null)
   // Preview: one shared <audio> element, one clip at a time; `playingId`
   // tracks which row shows the stop icon.
@@ -84,6 +108,35 @@ export function ManageVoicesDialog({
     setPlayingId(record.id)
   }
 
+  function openRename(record) {
+    setRenaming(record)
+    setRenameName(record.name)
+  }
+
+  function closeRename() {
+    setRenaming(null)
+    setRenameName("")
+    setRenamingBusy(false)
+  }
+
+  async function handleRename() {
+    const nextName = renameName.trim()
+    if (!renaming || !nextName || renamingBusy) return
+    setRenamingBusy(true)
+    try {
+      const record = await renameVoice(renaming.id, nextName)
+      notify("success", `Renamed to "${record.name}".`)
+      onRenamed(record)
+      closeRename()
+    } catch (err) {
+      // e.g. 409 duplicate name — the backend message says what went
+      // wrong; the rename dialog stays open so the name can be fixed.
+      notify("error", err.message, { title: "Rename failed" })
+    } finally {
+      setRenamingBusy(false)
+    }
+  }
+
   async function handleDelete(record) {
     const ok = await confirm({
       title: `Delete "${record.name}"?`,
@@ -117,6 +170,7 @@ export function ManageVoicesDialog({
   }
 
   return (
+    <>
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent>
         <DialogHeader>
@@ -154,16 +208,37 @@ export function ManageVoicesDialog({
                     <span className="min-w-0 flex-1 truncate text-sm">
                       {voice.name}
                     </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => handleDelete(voice)}
-                      aria-label={`Delete ${voice.name}`}
-                    >
-                      <Trash2 />
-                    </Button>
+                    {/* Three-dot menu — same pattern as message-row's
+                      per-row menus: Rename (stacked dialog) + Delete
+                      (confirm() flow). */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="size-8 text-muted-foreground"
+                            aria-label={`Options for ${voice.name}`}
+                          />
+                        }
+                      >
+                        <MoreVerticalIcon className="size-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openRename(voice)}>
+                          <PencilIcon />
+                          Rename
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onClick={() => handleDelete(voice)}
+                        >
+                          <Trash2Icon />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </li>
                 ))}
               </ul>
@@ -236,5 +311,47 @@ export function ManageVoicesDialog({
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Rename dialog — stacked on top of the manage-voices dialog
+        (like the delete confirm). Pre-filled name field; OK renames,
+        failure keeps it open. */}
+      <Dialog open={renaming != null} onOpenChange={(nextOpen) => {
+        if (!nextOpen) closeRename()
+      }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Rename voice</DialogTitle>
+            <DialogDescription>
+              Rename "{renaming?.name}". Only the display name changes —
+              the clip file is untouched.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              handleRename()
+            }}
+          >
+            <Input
+              autoFocus
+              value={renameName}
+              onChange={(event) => setRenameName(event.target.value)}
+              aria-label="New name"
+            />
+            <DialogFooter className="mt-4">
+              <Button type="button" variant="outline" onClick={closeRename}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={renamingBusy || !renameName.trim()}
+              >
+                {renamingBusy ? "Renaming…" : "OK"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

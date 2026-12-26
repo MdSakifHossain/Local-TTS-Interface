@@ -127,6 +127,21 @@ export function uploadVoice({ name, file }) {
 }
 
 /**
+ * Rename a voice in the library — display name only; the id and the file
+ * on disk stay as-is. Rejects with `Error(message)` on 400 (empty name),
+ * 404 (unknown id), 409 (duplicate name).
+ *
+ * @returns {Promise<Voice>} The updated record.
+ */
+export function renameVoice(id, name) {
+  return request(`/api/voices/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name }),
+  })
+}
+
+/**
  * Delete a cloning clip from the library. Rejects with `Error(message)`
  * on 404 (unknown id).
  *

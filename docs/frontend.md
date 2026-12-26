@@ -135,16 +135,24 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   visible below it at all times.
 - Manage-voices dialog (`manage-voices-dialog.tsx`, renamed from
   `upload-voice-dialog.tsx` in step 6): controlled dialog (`open` /
-  `onOpenChange` / `voices` / `onUploaded(record)` / `onDeleted(record)`) —
-  the voices list is owned by `InputBox` and handed in. Two sections:
+  `onOpenChange` / `voices` / `onUploaded(record)` / `onDeleted(record)` /
+  `onRenamed(record)`) — the voices list is owned by `InputBox` and handed
+  in. Two sections:
   (1) **Cloned voices** — one row per voice with a play/stop toggle (streams
   `record.url` = `/api/voices/:id/file` through a single hidden `<audio>`
   element, one clip at a time; `playingId` state drives the icon; ended/error
-  reset it) and a trash button per row → `confirm()` (destructive by default)
-  → `deleteVoice(id)` → success toast + `onDeleted(record)` (InputBox removes
-  it from the list and, if it was selected, falls back to the model default);
-  a failed delete is an error toast and the row stays. Empty list → muted
-  "No cloned voices yet" hint. The two sections are split by a plain
+  reset it) and a per-row three-dot `DropdownMenu` (same pattern as
+  `message-row.tsx`'s menus) with **Rename** and **Delete**. Delete →
+  `confirm()` (destructive by default) → `deleteVoice(id)` → success toast +
+  `onDeleted(record)` (InputBox removes it from the list and, if it was
+  selected, falls back to the model default); a failed delete is an error
+  toast and the row stays. Rename → a small stacked dialog (`renaming`
+  state) with a pre-filled name field, OK / Cancel → `renameVoice(id, name)`
+  (PATCH, display name only — id and file untouched) → success toast +
+  `onRenamed(record)` (InputBox replaces the record in place, so the voice
+  selector label updates); failure (e.g. 409 duplicate name) → error toast
+  with the backend message and the rename dialog **stays open**. Empty list
+  → muted "No cloned voices yet" hint. The two sections are split by a plain
   `<Separator />` (from `ui/separator.tsx`). (2) **Upload form** — unchanged: name field,
   hidden wav/mp3 file input (`accept` mirrors the backend's MIME aliases),
   the global **≥ 3 s clip hint** ("shorter clips fail silently on some models
@@ -157,7 +165,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   **stays open** so the name/file can be fixed. Closing resets the form and
   stops any preview playback. Not part of the dialog manager — it's a form
   dialog, not a confirm/content one; its delete confirmation goes through the
-  manager's `confirm()` (stacks on top).
+  manager's `confirm()` and its rename dialog stacks on top (both are plain
+  nested dialogs, not manager entries).
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,

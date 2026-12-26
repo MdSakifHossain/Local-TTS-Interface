@@ -45,7 +45,7 @@ a pre-filled name field and OK / Cancel. The section divider is a plain
   record. Unit tests for the library method and the route (incl. error
   paths). New row in the `backend/README.md` endpoint table + note the
   display-name-only semantics. Commit.
-- [ ] 3. Frontend: replace the per-row trash button in
+- [x] 3. Frontend: replace the per-row trash button in
   `manage-voices-dialog.tsx` with a three-dot `DropdownMenu` (same pattern
   as `message-row.tsx`'s reply menu) with two items — "Rename" and
   "Delete". Delete keeps the existing flow (`confirm()` → `deleteVoice()` →

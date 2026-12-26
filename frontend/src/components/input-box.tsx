@@ -303,6 +303,13 @@ export function InputBox() {
             setVoice(model.defaultVoice ?? model.voices?.[0] ?? "")
           }
         }}
+        onRenamed={(record) => {
+          // Replace the record in place — the id (and the selection)
+          // don't change, only the display name.
+          setClonedVoices((prev) =>
+            prev.map((v) => (v.id === record.id ? record : v))
+          )
+        }}
       />
     </>
   )
