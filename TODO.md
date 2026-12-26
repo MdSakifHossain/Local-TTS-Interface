@@ -37,7 +37,7 @@ a pre-filled name field and OK / Cancel. The section divider is a plain
   "Upload a voice" form in `manage-voices-dialog.tsx` — one `<Separator />`
   between the two `FieldGroup`s. Update `docs/frontend.md` (manage-voices
   dialog entry) in the same session. Commit.
-- [ ] 2. Backend: rename support — `rename(id, name)` in
+- [x] 2. Backend: rename support — `rename(id, name)` in
   `backend/src/voices/library.js` (display name only; trims; empty name →
   400, unknown id → 404, duplicate name → 409; updates the record and
   persists `index.json`; file and id untouched) + `PATCH /api/voices/:id`

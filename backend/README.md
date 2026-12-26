@@ -9,7 +9,7 @@ response. Requires Bun ≥ 1.2.3. Rules: root `AGENTS.md`.
 ```sh
 bun run start        # API on 127.0.0.1:3100
 bun run dev          # same, --watch
-bun test             # 132 tests; no real model needed
+bun test             # 138 tests; no real model needed
 ```
 
 First run creates `config/models.json` from `config/models.example.json`.
@@ -93,6 +93,7 @@ files: `-m model.gguf` **and** `-mm mmproj.gguf`.
 | DELETE | `/api/audio/:id` | remove record + file |
 | GET | `/api/voices` | voice library (uploaded cloning clips), newest first |
 | POST | `/api/voices` | multipart `name` + `file` (wav/mp3 only, 25 MB cap) → 201 + voice record; 400 bad input; 409 duplicate name; 413 over the cap |
+| PATCH | `/api/voices/:id` | rename — JSON `{name}` → 200 + updated record; 400 missing/empty name; 404 unknown id; 409 duplicate name. Display name only (see note below) |
 | GET | `/api/voices/:id/file` | stream the clip (for UI preview) |
 | DELETE | `/api/voices/:id` | remove record + file |
 
@@ -101,6 +102,11 @@ curl -X POST http://127.0.0.1:3100/api/models/example-kokoro/speak \
   -H 'content-type: application/json' -d '{"text":"Hello"}' -o record.json
 curl -o out.wav "http://127.0.0.1:3100$(jq -r .url record.json)"
 ```
+
+**Voice renames are display-name only:** `PATCH /api/voices/:id` updates the
+record's `name` (trimmed); the voice id and the file on disk stay as-is —
+the filename is a sanitized internal artifact, and everything user-facing
+uses the name.
 
 **Readiness checks** (`docs/decisions.md`): the binary and model files are
 fs-stat'ed per request — no caching, no startup snapshot — so downloads
@@ -157,7 +163,7 @@ serving; in-flight one-shot children finish and exit on their own.
 
 ## Testing & layout
 
-`bun test`: 132 tests / 11 files, dummy fixture in `tests/fixtures/` (dummy
+`bun test`: 138 tests / 11 files, dummy fixture in `tests/fixtures/` (dummy
 llama-tts binary); `e2e.test.js` wires all real modules against it. Source:
 `src/index.js` (root), `config.js`, `logger.js`, `errors.js`,
 `http/{server,routes,responses}.js`, `models/{registry,llama-tts,availability}.js`,

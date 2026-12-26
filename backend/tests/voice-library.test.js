@@ -85,6 +85,56 @@ describe("voice library", () => {
     expect(err.status).toBe(404);
   });
 
+  test("rename updates the display name only (id and file untouched)", () => {
+    const dir = tempDir();
+    const lib = createVoiceLibrary({ dir });
+    const record = lib.add({ name: "old name", bytes: new Uint8Array([1, 2, 3]) });
+
+    const renamed = lib.rename(record.id, "  new name  ");
+    expect(renamed.name).toBe("new name");
+    expect(renamed.id).toBe(record.id);
+    expect(renamed.filename).toBe(record.filename);
+    // The file on disk is untouched and still loadable via the old filename.
+    expect([...readFileSync(join(dir, record.filename))]).toEqual([1, 2, 3]);
+    expect(lib.get(record.id).name).toBe("new name");
+  });
+
+  test("rename persists across restarts", () => {
+    const dir = tempDir();
+    const first = createVoiceLibrary({ dir });
+    const record = first.add({ name: "persist", bytes: new Uint8Array([7]) });
+    first.rename(record.id, "persisted name");
+
+    const second = createVoiceLibrary({ dir });
+    expect(second.get(record.id).name).toBe("persisted name");
+  });
+
+  test("rename rejects empty names, unknown ids, and duplicate names", () => {
+    const lib = createVoiceLibrary({ dir: tempDir() });
+    const a = lib.add({ name: "alpha", bytes: new Uint8Array([1]) });
+    lib.add({ name: "beta", bytes: new Uint8Array([2]) });
+
+    const empty = (() => { try { lib.rename(a.id, "   "); } catch (e) { return e; } })();
+    expect(empty).toBeInstanceOf(ApiError);
+    expect(empty.status).toBe(400);
+
+    const unknown = (() => { try { lib.rename("nope", "x"); } catch (e) { return e; } })();
+    expect(unknown).toBeInstanceOf(ApiError);
+    expect(unknown.status).toBe(404);
+
+    const dupe = (() => { try { lib.rename(a.id, "beta"); } catch (e) { return e; } })();
+    expect(dupe).toBeInstanceOf(ApiError);
+    expect(dupe.status).toBe(409);
+    // Nothing changed.
+    expect(lib.get(a.id).name).toBe("alpha");
+  });
+
+  test("rename to the record's own current name is a no-op success", () => {
+    const lib = createVoiceLibrary({ dir: tempDir() });
+    const record = lib.add({ name: "same", bytes: new Uint8Array([1]) });
+    expect(lib.rename(record.id, "same").name).toBe("same");
+  });
+
   test("remove deletes the file and the record", () => {
     const dir = tempDir();
     const lib = createVoiceLibrary({ dir });

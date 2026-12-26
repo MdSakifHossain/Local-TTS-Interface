@@ -452,4 +452,61 @@ describe("HTTP API: voice library", () => {
     expect(del.status).toBe(404);
     expect((await del.json()).error).toMatch(/Unknown voice id/);
   });
+
+  test("PATCH /api/voices/:id renames (display name only)", async () => {
+    const { base } = startServer();
+    const upload = await fetch(`${base}/api/voices`, {
+      method: "POST",
+      body: uploadForm({ name: "old", fileBytes: new Uint8Array([1, 2, 3]) }),
+    });
+    const record = await upload.json();
+
+    const res = await fetch(`${base}/api/voices/${record.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "  new name  " }),
+    });
+    expect(res.status).toBe(200);
+    const renamed = await res.json();
+    expect(renamed.name).toBe("new name");
+    expect(renamed.id).toBe(record.id);
+    expect(renamed.filename).toBe(record.filename);
+
+    // The list reflects the new name; the file still serves under the same id.
+    const list = await (await fetch(`${base}/api/voices`)).json();
+    expect(list.voices.find((r) => r.id === record.id).name).toBe("new name");
+    const fileRes = await fetch(`${base}${record.url}`);
+    expect(fileRes.status).toBe(200);
+    expect(new Uint8Array(await fileRes.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  test("PATCH /api/voices/:id error paths", async () => {
+    const { base } = startServer();
+    const upload = (name) =>
+      fetch(`${base}/api/voices`, { method: "POST", body: uploadForm({ name, fileBytes: new Uint8Array([1]) }) });
+    const first = await (await upload("dupe")).json();
+    await upload("other");
+
+    const patch = (id, body) =>
+      fetch(`${base}/api/voices/${id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      });
+
+    // Empty/whitespace name, missing name, non-string name, non-object body.
+    expect((await patch(first.id, { name: "   " })).status).toBe(400);
+    expect((await patch(first.id, {})).status).toBe(400);
+    expect((await patch(first.id, { name: 42 })).status).toBe(400);
+    expect((await patch(first.id, "not a json object")).status).toBe(400);
+    // Unknown id.
+    expect((await patch("nope", { name: "x" })).status).toBe(404);
+    // Duplicate name.
+    const dupe = await patch(first.id, { name: "other" });
+    expect(dupe.status).toBe(409);
+    expect((await dupe.json()).error).toMatch(/already exists/);
+    // Nothing was renamed.
+    const list = await (await fetch(`${base}/api/voices`)).json();
+    expect(list.voices.map((r) => r.name).sort()).toEqual(["dupe", "other"]);
+  });
 });

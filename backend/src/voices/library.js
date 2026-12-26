@@ -101,6 +101,27 @@ export function createVoiceLibrary({ dir }) {
       return record;
     },
 
+    /**
+     * Rename a record — display name only. The id and the file on disk
+     * are untouched (the filename is a sanitized internal artifact;
+     * everything user-facing uses the name).
+     * Throws ApiError 400 for an empty name, 404 for unknown id,
+     * 409 if another record already has the name.
+     */
+    rename(id, name) {
+      const trimmed = String(name).trim();
+      if (!trimmed) throw new ApiError("Voice name is required", 400);
+      const record = this.get(id);
+      for (const other of records.values()) {
+        if (other.id !== id && other.name === trimmed) {
+          throw new ApiError(`A voice named "${trimmed}" already exists`, 409);
+        }
+      }
+      record.name = trimmed;
+      persistIndex();
+      return record;
+    },
+
     /** Absolute filesystem path of a record's file (for serving). */
     pathOf(record) {
       return join(dir, record.filename);

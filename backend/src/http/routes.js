@@ -221,6 +221,16 @@ export function createRoutes({ registry, runner, ttsService, audioLibrary, voice
     },
 
     "/api/voices/:id": {
+      // Rename — display name only; id and file on disk stay as-is.
+      PATCH: wrap(async (req) => {
+        const body = await parseJsonBody(req);
+        const { name } = body;
+        if (typeof name !== "string") {
+          throw new ApiError("Body field 'name' must be a string", 400);
+        }
+        const record = voiceLibrary.rename(req.params.id, name);
+        return json(record, 200);
+      }),
       DELETE: wrap((req) => {
         const record = voiceLibrary.remove(req.params.id);
         return json({ deleted: record.id });
