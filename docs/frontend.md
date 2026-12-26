@@ -144,7 +144,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   → `deleteVoice(id)` → success toast + `onDeleted(record)` (InputBox removes
   it from the list and, if it was selected, falls back to the model default);
   a failed delete is an error toast and the row stays. Empty list → muted
-  "No cloned voices yet" hint. (2) **Upload form** — unchanged: name field,
+  "No cloned voices yet" hint. The two sections are split by a plain
+  `<Separator />` (from `ui/separator.tsx`). (2) **Upload form** — unchanged: name field,
   hidden wav/mp3 file input (`accept` mirrors the backend's MIME aliases),
   the global **≥ 3 s clip hint** ("shorter clips fail silently on some models
   (ZONOS3)" — hint only, no duration check). Submit → `uploadVoice({ name,

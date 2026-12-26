@@ -33,7 +33,7 @@ everything user-facing uses the name). **Rename UI is a small dialog** with
 a pre-filled name field and OK / Cancel. The section divider is a plain
 `<Separator />` from `ui/separator.tsx` (already installed).
 
-- [ ] 1. Frontend: separator between the "Cloned voices" list and the
+- [x] 1. Frontend: separator between the "Cloned voices" list and the
   "Upload a voice" form in `manage-voices-dialog.tsx` — one `<Separator />`
   between the two `FieldGroup`s. Update `docs/frontend.md` (manage-voices
   dialog entry) in the same session. Commit.

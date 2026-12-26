@@ -24,6 +24,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Separator } from "@/components/ui/separator"
 import { deleteVoice, uploadVoice } from "@/lib/api"
 import { confirm } from "@/lib/dialog-manager"
 import { notify } from "@/lib/notify"
@@ -168,6 +169,7 @@ export function ManageVoicesDialog({
               </ul>
             )}
           </FieldGroup>
+          <Separator />
           {/* Hidden preview player — one element shared by all rows. */}
           <audio
             ref={audioRef}
