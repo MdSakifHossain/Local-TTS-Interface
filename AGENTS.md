@@ -40,7 +40,10 @@ frontend in `frontend/`.
   change — roughly one session's worth of work. Never cram multiple call
   sites, features, or doc passes into a single step; however many steps a
   change takes, write that many. Every step leaves the app working and gets
-  committed on its own.
+  committed on its own. **Format:** every step is exactly one line —
+  `- [ ] Step N: name — description` — starting directly with the step
+  number, no sub-bullets; if it needs more than one line, split it into
+  more steps.
 - **Skills are living tooling:** if the skills available in this session
   aren't relevant to the current task, remove them; install new skills when
   the situation demands. Keep the skill set lean and task-appropriate.

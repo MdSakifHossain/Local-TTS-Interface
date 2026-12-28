@@ -14,12 +14,11 @@ Rules:
 
 ---
 
-## Manage Voices redesign — awaiting user answers (next step: the redesign step in TODO.md)
+## Manage Voices redesign — awaiting user answers (next step: TODO.md steps 1–2)
 
-The user wants the Manage Voices dialog redesigned (the unticked TODO.md
-step has the full spec + proposed defaults). **Before implementing, confirm with the user
-whether the proposed defaults were accepted** (they were asked at the end of
-the last session):
+The user wants the Manage Voices dialog redesigned (TODO.md steps 1–2 have
+the spec). **Before implementing, confirm with the user whether the proposed
+defaults were accepted** (they were asked at the end of the last session):
 
 1. **+** button top-right of the dialog header, where the X was.
 2. Successful upload closes ONLY the upload dialog — the list dialog stays
