@@ -174,9 +174,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   backed — installed via `bunx --bun shadcn@latest add command`). Items are
   two placeholders — **Clear Chat** and **Manage Voices** (single "Actions"
   group) — with **no actions wired up yet**; the docs example's "Open Menu"
-  trigger button was dropped since the palette is global. (Both features
-  already exist in the app — `clear-chat.tsx` / `manage-voices-dialog.tsx` —
-  so wiring the palette to them later is straightforward.)
+  trigger button was dropped since the palette is global.
+  **Wiring plan lives in `TODO.md`** (three atomic steps): Clear Chat =
+  extract `ClearChat`'s private `handleClear` into `src/lib/clear-chat.ts`,
+  item calls it, item hidden when `count === 0`. Manage Voices is **not** a
+  one-shot function — `ManageVoicesDialog` is controlled and owned by
+  `InputBox` (voices list + upload/delete/rename callbacks are InputBox
+  local state), so wiring it first requires a `VoicesProvider` (mirror of
+  `ComposerProvider`) that owns the list + dialog open state and renders
+  the dialog globally. Until then the items are inert.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,

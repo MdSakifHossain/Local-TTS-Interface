@@ -24,3 +24,34 @@
 ---
 
 ## Steps
+
+- [ ] **Wire the command palette's "Clear Chat" item.** Extract
+  `handleClear` from `components/clear-chat.tsx` into a shared helper
+  (`src/lib/clear-chat.ts` — `confirm()` → `clearAudio()` → `chat.refresh()`
+  → toasts; takes `refresh` as an arg or consumes `useChat` — pick whichever
+  keeps `ClearChat`'s button + Ctrl+Shift+D shortcut working unchanged).
+  `CommandPalette`'s "Clear Chat" item calls it and closes the palette;
+  **hide the item when `count === 0`** (matches the header button's gating;
+  `count` comes from `useChat`). Live smoke test: palette item clears the
+  chat after confirming; header button/shortcut unaffected. Update
+  `docs/frontend.md` (palette bullet).
+
+- [ ] **Extract a `VoicesProvider` so Manage Voices can open from anywhere.**
+  Mirror `ComposerProvider` (`src/hooks/use-voices.tsx`, mounted in
+  `main.tsx`): owns the cloned-voices `voices` list (the `listVoices()`
+  fetch + best-effort failure behavior currently in `InputBox`), the
+  `MANAGE_VOICES` sentinel handling moves out, and an `open`/`setOpen` pair
+  for the dialog. Render `<ManageVoicesDialog>` **from the provider** (its
+  single render site, like `DialogManager`), with `onUploaded`/`onDeleted`/
+  `onRenamed` mutating the provider's list. `InputBox` consumes `voices`
+  from the context instead of local state (its voice selector + auto-select
+  behavior unchanged); the "Manage voices…" sentinel option calls
+  `setOpen(true)`. App keeps working exactly as before — no palette change
+  in this step. Live smoke test: voice selector, upload, rename, delete,
+  playback all still work.
+
+- [ ] **Wire the command palette's "Manage Voices" item.** With the provider
+  in place: the item calls `setOpen(true)` + closes the palette; remove the
+  now-unused local dialog state from `InputBox` if any remains. Live smoke
+  test: ⌘K → Manage Voices opens the dialog. Update `docs/frontend.md`
+  (palette bullet).
