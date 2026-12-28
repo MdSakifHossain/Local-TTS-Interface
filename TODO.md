@@ -55,3 +55,39 @@
   now-unused local dialog state from `InputBox` if any remains. Live smoke
   test: ⌘K → Manage Voices opens the dialog. Update `docs/frontend.md`
   (palette bullet).
+
+- [ ] **Redesign the Manage Voices dialog: list-only + separate upload
+  dialog.** User-approved direction (see `HANDOFF.md` for the open
+  questions + proposed defaults). Changes, all inside
+  `components/manage-voices-dialog.tsx` (provider untouched — `open` /
+  `setOpen` / `onUploaded` / `onDeleted` / `onRenamed` stay as they are):
+  1. **List-only dialog:** remove the "Upload a voice" form section and
+     the `Separator` that split it from the list; keep the per-row
+     play/stop preview + three-dot Rename/Delete exactly as they are.
+     Empty state becomes "No cloned voices yet" + a hint pointing at the
+     new **+** button (no more "upload one below").
+  2. **No X icon:** pass `showCloseButton={false}` to the manage
+     dialog's `DialogContent` (the prop already exists in
+     `ui/dialog.tsx` — do NOT edit the registry file). Esc + backdrop
+     click still close it (Base UI default dismissible behavior).
+  3. **New **+** button in the dialog header** (top-right, where the X
+     was; ghost icon button, `PlusIcon` from lucide) that opens a
+     stacked **upload dialog** — same inline-stacked-dialog pattern as
+     the existing rename dialog (new `uploadOpen` state in the same
+     file, no new component file). The upload dialog holds the current
+     form: name field, hidden wav/mp3 file input (`ACCEPT` constant),
+     the ≥ 3 s clip hint, Cancel / Upload footer (Upload busy label
+     "Uploading…"). Title "Upload voice"; the 25 MB / wav-mp3 hint
+     moves here from the manage dialog's description.
+  4. **Upload flow:** success → success toast + `onUploaded(record)` +
+     close ONLY the upload dialog (the list dialog stays open, new voice
+     prepended via the provider); failure → error toast, upload dialog
+     stays open. Reset name/file on upload-dialog close. `handleClose`
+     (list dialog) keeps stopping preview playback.
+  5. Update the manage dialog's `DialogDescription` (no more "or upload
+     a new one" — point at the **+** button instead).
+  Live smoke test: ⌘K → Manage Voices shows the list only, no X, **+**
+  opens the upload dialog on top; a successful upload toasts, prepends
+  the voice to the visible list, and closes only the upload dialog;
+  Esc closes the topmost dialog first. Update `docs/frontend.md`
+  (manage-voices bullet).
