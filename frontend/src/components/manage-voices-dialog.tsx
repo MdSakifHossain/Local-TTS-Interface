@@ -197,30 +197,35 @@ export function ManageVoicesDialog({
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Manage voices</DialogTitle>
-          <DialogDescription>
-            Preview, rename, or delete a cloned voice.
-          </DialogDescription>
         </DialogHeader>
         {/* + button — top-right of the header; opens the stacked upload
-            dialog. */}
-        <Button
-          type="button"
-          variant="default"
-          size="icon-sm"
-          className="absolute top-4 right-4"
-          onClick={() => setUploadOpen(true)}
-          aria-label="Upload voice"
-        >
-          <PlusIcon />
-        </Button>
+            dialog. Only when the list has voices — the empty state shows
+            its own big button instead. */}
+        {voices.length > 0 && (
+          <Button
+            type="button"
+            variant="default"
+            size="icon-sm"
+            className="absolute top-4 right-4"
+            onClick={() => setUploadOpen(true)}
+            aria-label="Upload voice"
+          >
+            <PlusIcon />
+          </Button>
+        )}
         <div className="flex flex-col gap-6">
-          <FieldGroup>
-            <FieldLabel>Cloned voices</FieldLabel>
-            {voices.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No cloned voices yet — add one with the + button above.
-              </p>
-            ) : (
+          {voices.length === 0 ? (
+            <div className="flex justify-center py-8">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => setUploadOpen(true)}
+              >
+                <Upload data-icon="inline-start" />
+                Upload voice
+              </Button>
+            </div>
+          ) : (
               <ul className="flex flex-col gap-1">
                 {voices.map((voice) => (
                   <li key={voice.id} className="flex items-center gap-2">
@@ -276,7 +281,6 @@ export function ManageVoicesDialog({
                 ))}
               </ul>
             )}
-          </FieldGroup>
           {/* Hidden preview player — one element shared by all rows. */}
           <audio
             ref={audioRef}
