@@ -144,8 +144,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   Manage Voices opens from anywhere; the voices list is owned by the
   provider (uploads prepended in place, deletions removed, renames replaced
   in place — `onUploaded`/`onDeleted` also set the provider's `lastEvent`
-  signal that drives InputBox's selection side effects). Two sections:
-  (1) **Cloned voices** — one row per voice with a play/stop toggle (streams
+  signal that drives InputBox's selection side effects). **Cloned voices
+  list** — one row per voice with a play/stop toggle (streams
   `record.url` = `/api/voices/:id/file` through a single hidden `<audio>`
   element, one clip at a time; `playingId` state drives the icon; ended/error
   reset it) and a per-row three-dot `DropdownMenu` (same pattern as
@@ -159,21 +159,30 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `onRenamed(record)` (the provider replaces the record in place, so the
   voice selector label updates); failure (e.g. 409 duplicate name) → error toast
   with the backend message and the rename dialog **stays open**. Empty list
-  → muted "No cloned voices yet" hint. The two sections are split by a plain
-  `<Separator />` (from `ui/separator.tsx`). (2) **Upload form** — unchanged: name field,
-  hidden wav/mp3 file input (`accept` mirrors the backend's MIME aliases),
-  the global **≥ 3 s clip hint** ("shorter clips fail silently on some models
-  (ZONOS3)" — hint only, no duration check). Submit → `uploadVoice({ name,
-  file })` (multipart; the browser builds the body — never set
-  content-type by hand). Success → success toast, `onUploaded(record)`
-  (the provider prepends the record to the library list; InputBox
-  **auto-selects** it via the `lastEvent` signal), dialog closes. Failure (400 bad input / 409 duplicate name / 413 over
-  the 25 MB cap) → error toast with the backend message and the dialog
-  **stays open** so the name/file can be fixed. Closing resets the form and
-  stops any preview playback. Not part of the dialog manager — it's a form
-  dialog, not a confirm/content one; its delete confirmation goes through the
-  manager's `confirm()` and its rename dialog stacks on top (both are plain
-  nested dialogs, not manager entries).
+  → muted "No cloned voices yet" hint. A plain `<Separator />` (from
+  `ui/separator.tsx`) sits below the list. A ghost **+** icon button
+  (`PlusIcon`, `aria-label="Upload voice"`) sits at the top-right of the
+  header (just left of the close X) and opens a stacked **Upload voice**
+  dialog — same inline pattern as the rename dialog (local `uploadOpen`
+  state, no new file). The upload form: name field, hidden wav/mp3 file
+  input (`accept` mirrors the backend's MIME aliases), the global
+  **≥ 3 s clip hint** ("shorter clips fail silently on some models
+  (ZONOS3)" — hint only, no duration check), plus a "wav or mp3, up to
+  25 MB" hint in the dialog description; Cancel / Upload footer (Upload
+  shows "Uploading…" while busy). Submit → `uploadVoice({ name, file })`
+  (multipart; the browser builds the body — never set content-type by
+  hand). Success → success toast, `onUploaded(record)` (the provider
+  prepends the record to the library list; InputBox **auto-selects** it
+  via the `lastEvent` signal), and **only the upload dialog closes** — the
+  list dialog stays open with the new voice prepended. Failure (400 bad
+  input / 409 duplicate name / 413 over the 25 MB cap) → error toast with
+  the backend message and the upload dialog **stays open** so the
+  name/file can be fixed. Closing the upload dialog resets the name/file;
+  closing the list dialog also stops any preview playback. Not part of the
+  dialog manager — it's a form dialog, not a confirm/content one; its
+  delete confirmation goes through the manager's `confirm()` and its
+  rename + upload dialogs stack on top (all plain nested dialogs, not
+  manager entries).
 - Command palette (`command-palette.tsx`): global command palette —
   `<CommandPalette />` mounts once in `App.tsx` and opens anywhere with
   **⌘K / Ctrl+K** (toggles; window-level `keydown` listener). Built on
