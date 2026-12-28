@@ -50,7 +50,7 @@
   in this step. Live smoke test: voice selector, upload, rename, delete,
   playback all still work.
 
-- [ ] **Wire the command palette's "Manage Voices" item.** With the provider
+- [x] **Wire the command palette's "Manage Voices" item.** With the provider
   in place: the item calls `setOpen(true)` + closes the palette; remove the
   now-unused local dialog state from `InputBox` if any remains. Live smoke
   test: ⌘K → Manage Voices opens the dialog. Update `docs/frontend.md`

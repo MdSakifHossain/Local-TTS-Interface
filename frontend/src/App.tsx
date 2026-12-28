@@ -50,8 +50,7 @@ export function App() {
 
       {selected && <InputBox key={selected.id} />}
 
-      {/* Global dummy command palette (⌘K / Ctrl+K) — placeholder items,
-        no actions wired up yet. */}
+      {/* Global command palette (⌘K / Ctrl+K) — Clear Chat + Manage Voices. */}
       <CommandPalette />
     </div>
   )

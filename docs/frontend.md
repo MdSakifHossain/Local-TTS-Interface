@@ -182,12 +182,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   group, two items: **Clear Chat** — wired: `onSelect` closes the palette
   and calls the shared `clearChat(refresh)` helper (`src/lib/clear-chat.ts`,
   see App shell below); the item is **hidden when `count === 0`** from
-  `useChat` (same gating as the header button). **Manage Voices** — still a
-  placeholder (inert), but the blocker is gone: `VoicesProvider` now owns
-  the voices list + dialog open state and renders the dialog globally
-  (`TODO.md` step 2), so wiring the item is just `setOpen(true)` + close
-  (next TODO step). The docs example's "Open Menu" trigger button was
-  dropped since the palette is global.
+  `useChat` (same gating as the header button). **Manage Voices** — wired:
+  `onSelect` closes the palette and calls `useVoices().setOpen(true)`,
+  opening the dialog rendered by `VoicesProvider`. The docs example's
+  "Open Menu" trigger button was dropped since the palette is global.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,

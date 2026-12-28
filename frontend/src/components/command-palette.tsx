@@ -12,16 +12,18 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { useChat } from "@/hooks/use-chat"
+import { useVoices } from "@/hooks/use-voices"
 import { clearChat } from "@/lib/clear-chat"
 
 // Global command palette — opens anywhere with ⌘K / Ctrl+K (toggles).
 // "Clear Chat" shares the header button's flow (clearChat helper) and is
 // hidden when the chat is empty (same gating as the header button);
-// "Manage Voices" is still a placeholder (wired once a VoicesProvider
-// exists — see TODO.md). Mounted once in App.tsx.
+// "Manage Voices" opens the dialog rendered by VoicesProvider via its
+// setOpen. Mounted once in App.tsx.
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false)
   const { count, refresh } = useChat()
+  const { setOpen: setVoicesOpen } = useVoices()
 
   React.useEffect(() => {
     function onKeyDown(e) {
@@ -52,7 +54,12 @@ export function CommandPalette() {
                 <span>Clear Chat</span>
               </CommandItem>
             )}
-            <CommandItem>
+            <CommandItem
+              onSelect={() => {
+                setOpen(false)
+                setVoicesOpen(true)
+              }}
+            >
               <MicIcon />
               <span>Manage Voices</span>
             </CommandItem>
