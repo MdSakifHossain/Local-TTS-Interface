@@ -172,10 +172,11 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   anywhere with **⌘K / Ctrl+K** (toggles; window-level `keydown` listener).
   Built on `ui/command.tsx` (shadcn Base UI `command` component, cmdk-
   backed — installed via `bunx --bun shadcn@latest add command`). Items are
-  placeholders from the shadcn docs example (Navigation / Actions / View /
-  Account / Tools groups) with **no actions wired up yet**; the example's
-  "Open Menu" trigger button was dropped since the palette is global. Real
-  commands will replace the dummy items later.
+  two placeholders — **Clear Chat** and **Manage Voices** (single "Actions"
+  group) — with **no actions wired up yet**; the docs example's "Open Menu"
+  trigger button was dropped since the palette is global. (Both features
+  already exist in the app — `clear-chat.tsx` / `manage-voices-dialog.tsx` —
+  so wiring the palette to them later is straightforward.)
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
