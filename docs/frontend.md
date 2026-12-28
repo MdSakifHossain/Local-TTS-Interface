@@ -167,22 +167,22 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   dialog, not a confirm/content one; its delete confirmation goes through the
   manager's `confirm()` and its rename dialog stacks on top (both are plain
   nested dialogs, not manager entries).
-- Command palette (`command-palette.tsx`): global **dummy** command
-  palette — `<CommandPalette />` mounts once in `App.tsx` and opens
-  anywhere with **⌘K / Ctrl+K** (toggles; window-level `keydown` listener).
-  Built on `ui/command.tsx` (shadcn Base UI `command` component, cmdk-
-  backed — installed via `bunx --bun shadcn@latest add command`). Items are
-  two placeholders — **Clear Chat** and **Manage Voices** (single "Actions"
-  group) — with **no actions wired up yet**; the docs example's "Open Menu"
-  trigger button was dropped since the palette is global.
-  **Wiring plan lives in `TODO.md`** (three atomic steps): Clear Chat =
-  extract `ClearChat`'s private `handleClear` into `src/lib/clear-chat.ts`,
-  item calls it, item hidden when `count === 0`. Manage Voices is **not** a
-  one-shot function — `ManageVoicesDialog` is controlled and owned by
-  `InputBox` (voices list + upload/delete/rename callbacks are InputBox
-  local state), so wiring it first requires a `VoicesProvider` (mirror of
-  `ComposerProvider`) that owns the list + dialog open state and renders
-  the dialog globally. Until then the items are inert.
+- Command palette (`command-palette.tsx`): global command palette —
+  `<CommandPalette />` mounts once in `App.tsx` and opens anywhere with
+  **⌘K / Ctrl+K** (toggles; window-level `keydown` listener). Built on
+  `ui/command.tsx` (shadcn Base UI `command` component, cmdk-backed —
+  installed via `bunx --bun shadcn@latest add command`). Single "Actions"
+  group, two items: **Clear Chat** — wired: `onSelect` closes the palette
+  and calls the shared `clearChat(refresh)` helper (`src/lib/clear-chat.ts`,
+  see App shell below); the item is **hidden when `count === 0`** from
+  `useChat` (same gating as the header button). **Manage Voices** — still a
+  placeholder (inert) until a `VoicesProvider` exists (see `TODO.md`): it
+  is **not** a one-shot function — `ManageVoicesDialog` is controlled and
+  owned by `InputBox` (voices list + upload/delete/rename callbacks are
+  InputBox local state), so wiring it first requires a `VoicesProvider`
+  (mirror of `ComposerProvider`) that owns the list + dialog open state and
+  renders the dialog globally. The docs example's "Open Menu" trigger
+  button was dropped since the palette is global.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
@@ -320,20 +320,24 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
   no longer holds the draft or `handleEditPrompt`.
 - App shell (`App.tsx`): header = `<Header />` (`components/header.tsx` —
-  logo/title, `<ClearChat />` (`components/clear-chat.tsx` — a
-  self-contained "Clear chat" flow: ghost trash-icon button and
-  **Ctrl+Shift+D** window-level shortcut, both calling `handleClear()`;
+  logo/title, `<ClearChat />` (`components/clear-chat.tsx` — the
+  "Clear chat" trigger: ghost trash-icon button and **Ctrl+Shift+D**
+  window-level shortcut, both calling the shared `clearChat(refresh)`
+  helper;
   button and shortcut are gated on
   `count > 0` from `ChatProvider`, so the button hides and the shortcut
   no-ops when the chat is empty), and the API-version badge (`offline` /
   `connecting…` while health is unknown) — the header reads `health` /
-  `backendError` from `useBackend()` itself. Clear chat is fully imperative
-  (`handleClear`): `await confirm({ … })` from the dialog manager (no local
-  `open`/`confirming` state, no mounted `ConfirmDialog`), return early when
-  it resolves false, else `clearAudio()` → `chat.refresh()` (empty) →
-  **success toast**; a failure surfaces as an error toast
+  `backendError` from `useBackend()` itself. Clear chat is fully imperative and lives in the shared helper
+  `src/lib/clear-chat.ts` — `clearChat(refresh)`, taking ChatProvider's
+  `refresh` as an arg so it stays a plain function, not a hook; both
+  `ClearChat` (button + shortcut) and the command palette's "Clear Chat"
+  item call it. Flow: `await confirm({ … })` from the dialog manager (no
+  local `open`/`confirming` state, no mounted `ConfirmDialog`), return
+  early when it resolves false, else `clearAudio()` → `refresh()` (empty)
+  → **success toast**; a failure surfaces as an error toast
   (`notify("error", …)`). The dialog closes on confirm — the async work and
-  toasts happen here, after it closes.
+  toasts happen after it closes.
   When a generation finishes, `InputBox` itself calls `chat.refresh()` and
   plays the `/sfx/completion.wav` chime.
 - Pending generation: `ChatProvider` owns `pending` (`null` or `{ text }`).

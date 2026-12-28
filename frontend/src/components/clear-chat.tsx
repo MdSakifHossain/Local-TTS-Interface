@@ -1,9 +1,7 @@
 // @ts-nocheck
 import { Button } from "@/components/ui/button"
 import { useChat } from "@/hooks/use-chat"
-import { clearAudio } from "@/lib/api"
-import { confirm } from "@/lib/dialog-manager"
-import { notify } from "@/lib/notify"
+import { clearChat } from "@/lib/clear-chat"
 import { Trash2Icon } from "lucide-react"
 import { useEffect } from "react"
 
@@ -15,25 +13,11 @@ import { useEffect } from "react"
 export function ClearChat() {
   const { count, refresh } = useChat()
 
-  // Destructive: DELETE /api/audio wipes every record. confirm() resolves
-  // true only when the user confirms (false = cancel/dismiss → no-op). On
-  // success, refresh the chat context (empty list) and confirm with a
-  // success toast; a failure surfaces as an error toast.
-  async function handleClear() {
-    const ok = await confirm({
-      title: "Clear chat?",
-      description:
-        "All messages and generated audio will be deleted. This cannot be undone.",
-      confirmLabel: "Clear chat",
-    })
-    if (!ok) return
-    try {
-      await clearAudio()
-      refresh()
-      notify("success", "All messages and generated audio deleted.")
-    } catch (err) {
-      notify("error", err.message, { title: "Clear chat failed" })
-    }
+  // Destructive: DELETE /api/audio wipes every record. The flow lives in
+  // the shared clearChat() helper (confirm → clearAudio → refresh → toasts);
+  // the palette's "Clear Chat" item calls the same helper.
+  function handleClear() {
+    clearChat(refresh)
   }
 
   // Ctrl+Shift+D runs the same flow as clicking the button. Gated on the

@@ -25,7 +25,7 @@
 
 ## Steps
 
-- [ ] **Wire the command palette's "Clear Chat" item.** Extract
+- [x] **Wire the command palette's "Clear Chat" item.** Extract
   `handleClear` from `components/clear-chat.tsx` into a shared helper
   (`src/lib/clear-chat.ts` — `confirm()` → `clearAudio()` → `chat.refresh()`
   → toasts; takes `refresh` as an arg or consumes `useChat` — pick whichever

@@ -11,12 +11,17 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { useChat } from "@/hooks/use-chat"
+import { clearChat } from "@/lib/clear-chat"
 
-// Global dummy command palette — opens anywhere with ⌘K / Ctrl+K (toggles).
-// Items are placeholders for now; no actions are wired up yet. Mounted once
-// in App.tsx.
+// Global command palette — opens anywhere with ⌘K / Ctrl+K (toggles).
+// "Clear Chat" shares the header button's flow (clearChat helper) and is
+// hidden when the chat is empty (same gating as the header button);
+// "Manage Voices" is still a placeholder (wired once a VoicesProvider
+// exists — see TODO.md). Mounted once in App.tsx.
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false)
+  const { count, refresh } = useChat()
 
   React.useEffect(() => {
     function onKeyDown(e) {
@@ -36,10 +41,17 @@ export function CommandPalette() {
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Actions">
-            <CommandItem>
-              <Trash2Icon />
-              <span>Clear Chat</span>
-            </CommandItem>
+            {count > 0 && (
+              <CommandItem
+                onSelect={() => {
+                  setOpen(false)
+                  clearChat(refresh)
+                }}
+              >
+                <Trash2Icon />
+                <span>Clear Chat</span>
+              </CommandItem>
+            )}
             <CommandItem>
               <MicIcon />
               <span>Manage Voices</span>
