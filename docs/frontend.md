@@ -120,8 +120,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   `key={selected.id}` remounts the card on model change, which resets it to
   the new model's default for free. For `voiceCloning` models the selector
   also lists the **voice library** from `VoicesProvider`
-  (`src/hooks/use-voices.tsx` — `listVoices()` fetched there for cloning
-  models, best-effort: a failed listing just leaves the list empty; the
+  (`src/hooks/use-voices.tsx` — `listVoices()` fetched there once on
+  mount, best-effort: a failed listing just leaves the list empty; the
   composer keeps working) — in a "Cloned" `NativeSelectOptGroup`, plus an
   "Manage voices…" sentinel option (`MANAGE_VOICES`, exported from the
   provider, never a real value — picking it calls the provider's
@@ -323,10 +323,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
   no longer holds the draft or `handleEditPrompt`.
 - Voices state (`VoicesProvider` / `useVoices`,
-  `src/hooks/use-voices.tsx`, mounted in `main.tsx` inside
-  `BackendProvider`): owns the cloned-voice library — `listVoices()`
-  fetched best-effort when the selected model has `voiceCloning` (a failed
-  listing just leaves the list empty) — and the manage-voices dialog's
+  `src/hooks/use-voices.tsx`, mounted in `main.tsx` outside
+  `BackendProvider` — it no longer depends on the selected model): owns
+  the cloned-voice library — `listVoices()`
+  fetched once on mount regardless of the selected model (the library is
+  global; the manage-voices dialog must be populated from the start),
+  best-effort (a failed listing just leaves the list empty) — and the
+  manage-voices dialog's
   `open`/`setOpen` pair. Renders `<ManageVoicesDialog>` exactly once (like
   `DialogManager`), so Manage Voices opens from anywhere (voice selector,
   palette). Uploads / deletions / renames mutate the list in place;

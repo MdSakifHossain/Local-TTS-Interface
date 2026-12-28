@@ -21,18 +21,19 @@ createRoot(document.getElementById("root")).render(
         The inner boundary around ChatThread in App.tsx handles the likelier
         chat-only crash more gracefully. */}
       <ErrorBoundary>
-        <BackendProvider>
-          {/* VoicesProvider needs BackendProvider (it fetches the cloned-
-            voice library for voice-cloning models) and renders
-            ManageVoicesDialog once, so Manage Voices opens from anywhere. */}
-          <VoicesProvider>
+        {/* VoicesProvider fetches the (global) cloned-voice library once
+          on mount — independent of the selected model — and renders
+          ManageVoicesDialog once, so Manage Voices opens from anywhere.
+          It no longer needs BackendProvider, so it sits outside it. */}
+        <VoicesProvider>
+          <BackendProvider>
             <ChatProvider>
               <ComposerProvider>
                 <App />
               </ComposerProvider>
             </ChatProvider>
-          </VoicesProvider>
-        </BackendProvider>
+          </BackendProvider>
+        </VoicesProvider>
       </ErrorBoundary>
       <Toaster />
       {/* Imperative dialog manager: showContent()/confirm() callable from

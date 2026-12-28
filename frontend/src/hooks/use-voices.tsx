@@ -7,7 +7,6 @@ import {
   useState,
 } from "react"
 import { ManageVoicesDialog } from "@/components/manage-voices-dialog"
-import { useBackend } from "@/hooks/use-backend"
 import { listVoices } from "@/lib/api"
 
 // Sentinel option in InputBox's voice select that isn't a voice — picking
@@ -18,8 +17,8 @@ export const MANAGE_VOICES = "__manage__"
 /**
  * Cloned-voice library + manage-voices dialog, shared app-wide (mirrors
  * `ComposerProvider`). Owns the `voices` list — `listVoices()` fetched
- * best-effort when the selected model supports voice cloning (a failed
- * listing just leaves the list empty; the composer keeps working) — and an
+ * once on mount, best-effort (a failed listing just leaves the list empty;
+ * the composer keeps working) — and an
  * `open`/`setOpen` pair for the dialog. Renders `<ManageVoicesDialog>`
  * exactly once (its single render site, like `DialogManager`), so Manage
  * Voices can be opened from anywhere (palette, voice selector). Uploads /
@@ -33,20 +32,17 @@ export const MANAGE_VOICES = "__manage__"
 const VoicesContext = createContext(null)
 
 export function VoicesProvider({ children }) {
-  const { selected } = useBackend()
-  // The library is only listed for voice-cloning models (the list itself
-  // is global — the backend resolves cloned ids at speak time).
-  const canClone = Boolean(selected?.voiceCloning)
   const [voices, setVoices] = useState([])
   const [open, setOpen] = useState(false)
   const [lastEvent, setLastEvent] = useState(null)
 
-  // Fetch on mount for cloning models (best-effort — a failed listing just
-  // leaves the list empty, the composer keeps working). Uploads are
-  // prepended in place and deletions/renames update in place, so no
-  // re-fetch is needed after a model switch.
+  // Fetch once on mount, regardless of the selected model — the library
+  // is global (the backend resolves cloned ids at speak time), and the
+  // manage-voices dialog opens from anywhere, so it must be populated
+  // from the start. Best-effort: a failed listing just leaves the list
+  // empty, the composer keeps working. Uploads are prepended in place and
+  // deletions/renames update in place, so no re-fetch is needed.
   useEffect(() => {
-    if (!canClone) return
     let cancelled = false
     listVoices()
       .then((list) => {
@@ -56,7 +52,7 @@ export function VoicesProvider({ children }) {
     return () => {
       cancelled = true
     }
-  }, [canClone])
+  }, [])
 
   const value = useMemo(
     () => ({ voices, open, setOpen, lastEvent }),
