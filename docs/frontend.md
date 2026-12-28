@@ -161,9 +161,10 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   with the backend message and the rename dialog **stays open**. The list
   dialog is **list-only** — `showCloseButton={false}` on its `DialogContent`
   (no X; Esc + backdrop still close). Empty list → muted "No cloned voices
-  yet — add one with the + button above." hint. A ghost **+** icon button
-  (`PlusIcon`, `aria-label="Upload voice"`) sits at the top-right corner of
-  the header and opens a stacked **Upload voice** dialog — same inline
+  yet — add one with the + button above." hint. A **+** icon button
+  (`PlusIcon`, `aria-label="Upload voice"`, `variant="default"` — the
+  primary look) sits at the top-right corner of the header and opens a
+  stacked **Upload voice** dialog — same inline
   pattern as the rename dialog (local `uploadOpen` state, no new file). The upload form: name field, hidden wav/mp3 file
   input (`accept` mirrors the backend's MIME aliases), the global
   **≥ 3 s clip hint** ("shorter clips fail silently on some models

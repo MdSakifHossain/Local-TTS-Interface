@@ -205,9 +205,9 @@ export function ManageVoicesDialog({
             dialog. */}
         <Button
           type="button"
-          variant="ghost"
+          variant="default"
           size="icon-sm"
-          className="absolute top-4 right-4 bg-secondary"
+          className="absolute top-4 right-4"
           onClick={() => setUploadOpen(true)}
           aria-label="Upload voice"
         >
