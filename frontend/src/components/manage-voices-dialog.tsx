@@ -40,7 +40,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import { deleteVoice, renameVoice, uploadVoice } from "@/lib/api"
 import { confirm } from "@/lib/dialog-manager"
 import { notify } from "@/lib/notify"
@@ -193,20 +192,22 @@ export function ManageVoicesDialog({
   return (
     <>
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent>
+      {/* List-only dialog: no close X (Esc + backdrop still close); the
+          + button takes the top-right corner. */}
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Manage voices</DialogTitle>
           <DialogDescription>
-            Preview or delete a cloned voice.
+            Preview, rename, or delete a cloned voice.
           </DialogDescription>
         </DialogHeader>
-        {/* + button — top-right of the header, just left of the close X;
-            opens the stacked upload dialog. */}
+        {/* + button — top-right of the header; opens the stacked upload
+            dialog. */}
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="absolute top-4 right-14 bg-secondary"
+          className="absolute top-4 right-4 bg-secondary"
           onClick={() => setUploadOpen(true)}
           aria-label="Upload voice"
         >
@@ -217,7 +218,7 @@ export function ManageVoicesDialog({
             <FieldLabel>Cloned voices</FieldLabel>
             {voices.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No cloned voices yet — upload one below.
+                No cloned voices yet — add one with the + button above.
               </p>
             ) : (
               <ul className="flex flex-col gap-1">
@@ -276,7 +277,6 @@ export function ManageVoicesDialog({
               </ul>
             )}
           </FieldGroup>
-          <Separator />
           {/* Hidden preview player — one element shared by all rows. */}
           <audio
             ref={audioRef}

@@ -158,13 +158,13 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (PATCH, display name only — id and file untouched) → success toast +
   `onRenamed(record)` (the provider replaces the record in place, so the
   voice selector label updates); failure (e.g. 409 duplicate name) → error toast
-  with the backend message and the rename dialog **stays open**. Empty list
-  → muted "No cloned voices yet" hint. A plain `<Separator />` (from
-  `ui/separator.tsx`) sits below the list. A ghost **+** icon button
-  (`PlusIcon`, `aria-label="Upload voice"`) sits at the top-right of the
-  header (just left of the close X) and opens a stacked **Upload voice**
-  dialog — same inline pattern as the rename dialog (local `uploadOpen`
-  state, no new file). The upload form: name field, hidden wav/mp3 file
+  with the backend message and the rename dialog **stays open**. The list
+  dialog is **list-only** — `showCloseButton={false}` on its `DialogContent`
+  (no X; Esc + backdrop still close). Empty list → muted "No cloned voices
+  yet — add one with the + button above." hint. A ghost **+** icon button
+  (`PlusIcon`, `aria-label="Upload voice"`) sits at the top-right corner of
+  the header and opens a stacked **Upload voice** dialog — same inline
+  pattern as the rename dialog (local `uploadOpen` state, no new file). The upload form: name field, hidden wav/mp3 file
   input (`accept` mirrors the backend's MIME aliases), the global
   **≥ 3 s clip hint** ("shorter clips fail silently on some models
   (ZONOS3)" — hint only, no duration check), plus a "wav or mp3, up to
