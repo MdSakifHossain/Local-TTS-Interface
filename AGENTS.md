@@ -60,6 +60,12 @@ frontend in `frontend/`.
   that must not be tracked — cloning repos to read docs (e.g. llama.cpp),
   experiments, temp downloads — belongs there. Never commit anything under
   `scratch/`; don't put scratch work anywhere else.
+- **Clean up your own shit:** every process you start yourself — backend,
+  frontend dev server, smoke-test servers, anything else — must be killed
+  before the session ends. Never leave orphan servers running. Use the
+  kill commands in `docs/commands.md` (bracket-trick patterns so `pkill -f`
+  doesn't match your own shell), then verify they're actually dead
+  (`ps` / port check).
 - Don't add unrequested features or refactor unrelated code. Ask before
   significant architectural changes or new dependencies.
 - **"Give me a clean slate"** = reset state only: empty `HANDOFF.md`
@@ -74,4 +80,6 @@ frontend in `frontend/`.
 2. Live curl smoke test (happy + error paths) if HTTP/lifecycle changed.
 3. Relevant `docs/` files and `HANDOFF.md`/`TODO.md` updated as needed.
 4. Committed, clean tree.
-5. Report changes, tests, limitations.
+5. No orphan processes: every server/process you started is killed and
+   verified dead.
+6. Report changes, tests, limitations.
