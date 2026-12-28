@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { ChatThread } from "@/components/chat-thread"
+import { CommandPalette } from "@/components/command-palette"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { Header } from "@/components/header"
 import { InputBox } from "@/components/input-box"
@@ -21,7 +22,8 @@ export function App() {
   // from /api/models, re-checked server-side on every request).
   const selectedModelIdForAvailability = selected?.id
   useEffect(() => {
-    if (selected && selected.available === false) showMissingModelDialog(selected)
+    if (selected && selected.available === false)
+      showMissingModelDialog(selected)
     // Once per selection change; `selected` is read fresh from the render.
   }, [selected, selectedModelIdForAvailability])
 
@@ -47,6 +49,10 @@ export function App() {
       </main>
 
       {selected && <InputBox key={selected.id} />}
+
+      {/* Global dummy command palette (⌘K / Ctrl+K) — placeholder items,
+        no actions wired up yet. */}
+      <CommandPalette />
     </div>
   )
 }

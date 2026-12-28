@@ -167,6 +167,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   dialog, not a confirm/content one; its delete confirmation goes through the
   manager's `confirm()` and its rename dialog stacks on top (both are plain
   nested dialogs, not manager entries).
+- Command palette (`command-palette.tsx`): global **dummy** command
+  palette — `<CommandPalette />` mounts once in `App.tsx` and opens
+  anywhere with **⌘K / Ctrl+K** (toggles; window-level `keydown` listener).
+  Built on `ui/command.tsx` (shadcn Base UI `command` component, cmdk-
+  backed — installed via `bunx --bun shadcn@latest add command`). Items are
+  placeholders from the shadcn docs example (Navigation / Actions / View /
+  Account / Tools groups) with **no actions wired up yet**; the example's
+  "Open Menu" trigger button was dropped since the palette is global. Real
+  commands will replace the dummy items later.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
