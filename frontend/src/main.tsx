@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { BackendProvider } from "@/hooks/use-backend.tsx"
 import { ChatProvider } from "@/hooks/use-chat.tsx"
 import { ComposerProvider } from "@/hooks/use-composer.tsx"
+import { VoicesProvider } from "@/hooks/use-voices.tsx"
 import { Toaster } from "@/components/ui/toast"
 import { DialogManager } from "@/lib/dialog-manager"
 
@@ -21,11 +22,16 @@ createRoot(document.getElementById("root")).render(
         chat-only crash more gracefully. */}
       <ErrorBoundary>
         <BackendProvider>
-          <ChatProvider>
-            <ComposerProvider>
-              <App />
-            </ComposerProvider>
-          </ChatProvider>
+          {/* VoicesProvider needs BackendProvider (it fetches the cloned-
+            voice library for voice-cloning models) and renders
+            ManageVoicesDialog once, so Manage Voices opens from anywhere. */}
+          <VoicesProvider>
+            <ChatProvider>
+              <ComposerProvider>
+                <App />
+              </ComposerProvider>
+            </ChatProvider>
+          </VoicesProvider>
         </BackendProvider>
       </ErrorBoundary>
       <Toaster />

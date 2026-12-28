@@ -36,7 +36,7 @@
   chat after confirming; header button/shortcut unaffected. Update
   `docs/frontend.md` (palette bullet).
 
-- [ ] **Extract a `VoicesProvider` so Manage Voices can open from anywhere.**
+- [x] **Extract a `VoicesProvider` so Manage Voices can open from anywhere.**
   Mirror `ComposerProvider` (`src/hooks/use-voices.tsx`, mounted in
   `main.tsx`): owns the cloned-voices `voices` list (the `listVoices()`
   fetch + best-effort failure behavior currently in `InputBox`), the

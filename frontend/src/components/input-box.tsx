@@ -13,12 +13,12 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/components/ui/native-select"
-import { ManageVoicesDialog } from "@/components/manage-voices-dialog"
 import { useBackend } from "@/hooks/use-backend"
 import { useChat } from "@/hooks/use-chat"
 import { useComposer } from "@/hooks/use-composer"
 import { useModelStatus } from "@/hooks/use-model-status"
-import { listVoices, speakModel } from "@/lib/api"
+import { MANAGE_VOICES, useVoices } from "@/hooks/use-voices"
+import { speakModel } from "@/lib/api"
 import { notify } from "@/lib/notify"
 import {
   showMissingBinaryDialog,
@@ -26,11 +26,6 @@ import {
 } from "@/lib/readiness"
 import { SendHorizonal } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-
-// Sentinel option in the voice select that isn't a voice — picking it opens
-// the manage-voices dialog (the controlled select snaps back to the real
-// value).
-const MANAGE_VOICES = "__manage__"
 
 export function InputBox() {
   // Model list, current model, selection setter, and the health/models
@@ -47,6 +42,10 @@ export function InputBox() {
   // models keeps what was typed); `focusToken` is how "Edit prompt" asks us
   // to take focus (docs/decisions.md "Frontend state architecture" step 8).
   const { text, setText, focusToken } = useComposer()
+  // The cloned-voice library + the manage-voices dialog live in
+  // VoicesProvider; InputBox just reads the list for the selector and
+  // reacts to `lastEvent` (upload/delete signals — see below).
+  const { voices: clonedVoices, setOpen: setVoicesOpen, lastEvent } = useVoices()
   const textareaRef = useRef(null)
   const [speaking, setSpeaking] = useState(false)
   const [error, setError] = useState(null) // { message, status }
@@ -57,25 +56,26 @@ export function InputBox() {
     model.defaultVoice ?? model.voices?.[0] ?? ""
   )
 
-  // Cloned-voice library: fetched on mount for voice-cloning models
-  // (best-effort — a failed listing just leaves the list empty, the
-  // composer keeps working). Fresh uploads are prepended in place; the
-  // next remount re-fetches.
   const canClone = Boolean(model.voiceCloning)
-  const [clonedVoices, setClonedVoices] = useState([])
-  const [uploadOpen, setUploadOpen] = useState(false)
-  useEffect(() => {
-    if (!canClone) return
-    let cancelled = false
-    listVoices()
-      .then((list) => {
-        if (!cancelled) setClonedVoices(list)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
+  // VoicesProvider events drive the selection side effects: auto-select a
+  // fresh upload; fall back to the model default when the selected voice
+  // was deleted (the selection itself stays local — "local state stays
+  // local", docs/decisions.md). Render-phase "adjust state when an event
+  // changes" pattern (React docs): the prev-event snapshot means a stale
+  // event doesn't re-fire when App remounts us on model change.
+  const [prevEvent, setPrevEvent] = useState(lastEvent)
+  if (lastEvent !== prevEvent) {
+    setPrevEvent(lastEvent)
+    if (lastEvent.type === "uploaded") {
+      // Newest first — selecting the fresh upload right away matches
+      // "upload it, then speak with it".
+      setVoice(lastEvent.record.id)
+    } else if (lastEvent.type === "deleted" && voice === lastEvent.record.id) {
+      // If the deleted voice was selected, fall back to the model default
+      // (or "" — the engine default for chatterbox).
+      setVoice(model.defaultVoice ?? model.voices?.[0] ?? "")
     }
-  }, [canClone])
+  }
 
   // Backend truth: is this model generating right now? Polled here (2 s)
   // instead of in App, so the busy/queue indicator doesn't re-render the
@@ -168,149 +168,121 @@ export function InputBox() {
   }
 
   return (
-    <>
-      <form onSubmit={handleSpeak} className="flex flex-col gap-4">
-        <Field>
-          <InputGroup className="ring-2 ring-ring/30">
-            <InputGroupTextarea
-              ref={textareaRef}
-              autoFocus
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={(event) => {
-                // Ctrl+Enter submits (generates); Shift+Enter does nothing
-                // (swallowed, no newline); plain Enter stays a newline so
-                // multi-line text works.
-                if (event.key !== "Enter") return
-                if (event.ctrlKey || event.metaKey) {
-                  event.preventDefault()
-                  event.currentTarget.form?.requestSubmit()
-                } else if (event.shiftKey) {
-                  event.preventDefault()
-                }
-              }}
-              placeholder="Type something to speak…"
-              className="max-h-32 min-h-auto"
-            />
-            <InputGroupAddon align="block-end">
-              <InputGroupText className="tabular-nums">
-                {text.length}
-              </InputGroupText>
+    <form onSubmit={handleSpeak} className="flex flex-col gap-4">
+      <Field>
+        <InputGroup className="ring-2 ring-ring/30">
+          <InputGroupTextarea
+            ref={textareaRef}
+            autoFocus
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              // Ctrl+Enter submits (generates); Shift+Enter does nothing
+              // (swallowed, no newline); plain Enter stays a newline so
+              // multi-line text works.
+              if (event.key !== "Enter") return
+              if (event.ctrlKey || event.metaKey) {
+                event.preventDefault()
+                event.currentTarget.form?.requestSubmit()
+              } else if (event.shiftKey) {
+                event.preventDefault()
+              }
+            }}
+            placeholder="Type something to speak…"
+            className="max-h-32 min-h-auto"
+          />
+          <InputGroupAddon align="block-end">
+            <InputGroupText className="tabular-nums">
+              {text.length}
+            </InputGroupText>
+            <NativeSelect
+              id="model-select"
+              size="sm"
+              className="ml-auto"
+              value={model.id}
+              onChange={(event) => setSelectedId(event.target.value)}
+              aria-label="Model"
+            >
+              {models.map((m) => (
+                <NativeSelectOption key={m.id} value={m.id}>
+                  {m.displayName ?? m.id}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            {/* Voice select: declared built-in voices, plus — for
+              voice-cloning models — cloned voices and the upload entry.
+              Models without either speak with their single built-in
+              voice (llama-tts ignores --tts-voice) — nothing to pick,
+              so hide the select. */}
+            {((model.voices?.length ?? 0) > 0 || canClone) && (
               <NativeSelect
-                id="model-select"
+                id="voice-select"
                 size="sm"
-                className="ml-auto"
-                value={model.id}
-                onChange={(event) => setSelectedId(event.target.value)}
-                aria-label="Model"
+                value={voice}
+                onChange={(event) => {
+                  const value = event.target.value
+                  // "Manage voices…" isn't a voice — open the dialog and
+                  // keep the current selection (controlled select snaps back).
+                  if (value === MANAGE_VOICES) {
+                    setVoicesOpen(true)
+                    return
+                  }
+                  setVoice(value)
+                }}
+                aria-label="Voice"
               >
-                {models.map((m) => (
-                  <NativeSelectOption key={m.id} value={m.id}>
-                    {m.displayName ?? m.id}
+                {/* Cloning models without a default voice (chatterbox)
+                  speak with the engine default when none is given —
+                  keep it selectable. */}
+                {canClone && !model.defaultVoice && (
+                  <NativeSelectOption value="">Default</NativeSelectOption>
+                )}
+                {(model.voices ?? []).map((v) => (
+                  <NativeSelectOption key={v} value={v}>
+                    {v}
                   </NativeSelectOption>
                 ))}
+                {clonedVoices.length > 0 && (
+                  <NativeSelectOptGroup label="Cloned">
+                    {clonedVoices.map((v) => (
+                      <NativeSelectOption key={v.id} value={v.id}>
+                        {v.name}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelectOptGroup>
+                )}
+                {canClone && (
+                  <NativeSelectOption value={MANAGE_VOICES}>
+                    Manage voices…
+                  </NativeSelectOption>
+                )}
               </NativeSelect>
-              {/* Voice select: declared built-in voices, plus — for
-                voice-cloning models — cloned voices and the upload entry.
-                Models without either speak with their single built-in
-                voice (llama-tts ignores --tts-voice) — nothing to pick,
-                so hide the select. */}
-              {((model.voices?.length ?? 0) > 0 || canClone) && (
-                <NativeSelect
-                  id="voice-select"
-                  size="sm"
-                  value={voice}
-                  onChange={(event) => {
-                    const value = event.target.value
-                    // "Manage voices…" isn't a voice — open the dialog and
-                    // keep the current selection (controlled select snaps back).
-                    if (value === MANAGE_VOICES) {
-                      setUploadOpen(true)
-                      return
-                    }
-                    setVoice(value)
-                  }}
-                  aria-label="Voice"
-                >
-                  {/* Cloning models without a default voice (chatterbox)
-                    speak with the engine default when none is given —
-                    keep it selectable. */}
-                  {canClone && !model.defaultVoice && (
-                    <NativeSelectOption value="">Default</NativeSelectOption>
-                  )}
-                  {(model.voices ?? []).map((v) => (
-                    <NativeSelectOption key={v} value={v}>
-                      {v}
-                    </NativeSelectOption>
-                  ))}
-                  {clonedVoices.length > 0 && (
-                    <NativeSelectOptGroup label="Cloned">
-                      {clonedVoices.map((v) => (
-                        <NativeSelectOption key={v.id} value={v.id}>
-                          {v.name}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelectOptGroup>
-                  )}
-                  {canClone && (
-                    <NativeSelectOption value={MANAGE_VOICES}>
-                      Manage voices…
-                    </NativeSelectOption>
-                  )}
-                </NativeSelect>
-              )}
-              <InputGroupButton
-                type="submit"
-                variant="default"
-                size="default"
-                disabled={speaking || !text.trim()}
-              >
-                {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Send"}
-                <SendHorizonal data-icon="inline-start" />
-              </InputGroupButton>
-            </InputGroupAddon>
-          </InputGroup>
-          {queued && (
-            <FieldDescription>
-              {ahead} {ahead === 1 ? "generation" : "generations"} ahead in the
-              queue
-            </FieldDescription>
-          )}
-        </Field>
-
-        {error && (
-          <Alert variant="destructive">
-            <AlertTitle>Speech failed</AlertTitle>
-            <AlertDescription>{error.message}</AlertDescription>
-          </Alert>
+            )}
+            <InputGroupButton
+              type="submit"
+              variant="default"
+              size="default"
+              disabled={speaking || !text.trim()}
+            >
+              {speaking ? (queued ? "Queued…" : "Synthesizing…") : "Send"}
+              <SendHorizonal data-icon="inline-start" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+        {queued && (
+          <FieldDescription>
+            {ahead} {ahead === 1 ? "generation" : "generations"} ahead in the
+            queue
+          </FieldDescription>
         )}
-      </form>
-      <ManageVoicesDialog
-        open={uploadOpen}
-        onOpenChange={setUploadOpen}
-        voices={clonedVoices}
-        onUploaded={(record) => {
-          // Newest first — the fresh record goes on top; selecting it right
-          // away matches "upload it, then speak with it".
-          setClonedVoices((prev) => [record, ...prev])
-          setVoice(record.id)
-        }}
-        onDeleted={(record) => {
-          setClonedVoices((prev) => prev.filter((v) => v.id !== record.id))
-          // If the deleted voice was selected, fall back to the model
-          // default (or "" — the engine default for chatterbox).
-          if (voice === record.id) {
-            setVoice(model.defaultVoice ?? model.voices?.[0] ?? "")
-          }
-        }}
-        onRenamed={(record) => {
-          // Replace the record in place — the id (and the selection)
-          // don't change, only the display name.
-          setClonedVoices((prev) =>
-            prev.map((v) => (v.id === record.id ? record : v))
-          )
-        }}
-      />
-    </>
+      </Field>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertTitle>Speech failed</AlertTitle>
+          <AlertDescription>{error.message}</AlertDescription>
+        </Alert>
+      )}
+    </form>
   )
 }

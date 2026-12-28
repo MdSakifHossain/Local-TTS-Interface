@@ -1,15 +1,17 @@
 // @ts-nocheck
 // Manage-voices dialog for the voice-cloning library: preview (play),
 // rename, and delete existing clips, plus the upload form (name +
-// wav/mp3 clip -> POST /api/voices). Rendered (controlled) by InputBox for
-// models with `voiceCloning`; the voices list is owned by InputBox and
-// handed in — fresh uploads come back via `onUploaded` (prepend +
-// auto-select), deletions via `onDeleted` (remove; reset the selection if
-// it was the deleted voice), and renames via `onRenamed` (replace the
-// record in place). On upload failure the dialog stays open so the
-// name/file can be fixed (backend message says what went wrong: 409
-// duplicate name, 413 over the 25 MB cap, ...). Per-row actions live in a
-// three-dot dropdown (same pattern as message-row's menus): Rename opens a
+// wav/mp3 clip -> POST /api/voices). Rendered (controlled) exactly once by
+// `VoicesProvider` (`src/hooks/use-voices.tsx`), like DialogManager
+// renders the manager dialogs — openable from anywhere via the provider's
+// `setOpen`. The voices list is owned by the provider: fresh uploads are
+// prepended via `onUploaded` (+ a `lastEvent` signal that has InputBox
+// auto-select the record), deletions via `onDeleted` (remove; InputBox
+// falls back to the model default if it was the selected voice), and
+// renames via `onRenamed` (replace the record in place). On upload failure
+// the dialog stays open so the name/file can be fixed (backend message
+// says what went wrong: 409 duplicate name, 413 over the 25 MB cap, ...).
+// Per-row actions live in a three-dot dropdown (same pattern as message-row's menus): Rename opens a
 // small stacked dialog with a pre-filled name field; Delete keeps the
 // confirm() flow.
 import { Button } from "@/components/ui/button"

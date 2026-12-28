@@ -109,7 +109,10 @@ forming a prop web between `App` / `ChatThread` / `InputBox`. Settled points:
    (health, models, selectedId, backendError, refresh, derived selected) and
    `ChatProvider`/`useChat` (audio records, count, refresh, pending
    generation) — plus a small composer-draft context (`useComposer`: text +
-   focus token). Follow the existing `hooks/use-audio-config.tsx` pattern
+   focus token) and, added 2026-12-28 (`TODO.md` step 2),
+   `VoicesProvider`/`useVoices` (cloned-voice library + manage-voices
+   dialog open state; renders the dialog once so it opens from anywhere).
+   Follow the existing `hooks/use-audio-config.tsx` pattern
    (provider + hook in one file). No single "god context".
 2. **Local state stays local:** voice (InputBox — `key={selected.id}`
    already resets it on model change), model status polling (`useModelStatus`

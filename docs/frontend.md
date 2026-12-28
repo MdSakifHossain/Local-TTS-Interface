@@ -119,12 +119,15 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   initialized from `model.defaultVoice ?? model.voices?.[0] ?? ""`); App's
   `key={selected.id}` remounts the card on model change, which resets it to
   the new model's default for free. For `voiceCloning` models the selector
-  also lists the **voice library** — `listVoices()` fetched on mount,
-  best-effort (a failed listing just leaves the list empty; the composer
-  keeps working) — in a "Cloned" `NativeSelectOptGroup`, plus an
-  "Manage voices…" sentinel option (`MANAGE_VOICES`, never a real value —
-  picking it opens the manage-voices dialog and the controlled select snaps
-  back).
+  also lists the **voice library** from `VoicesProvider`
+  (`src/hooks/use-voices.tsx` — `listVoices()` fetched there for cloning
+  models, best-effort: a failed listing just leaves the list empty; the
+  composer keeps working) — in a "Cloned" `NativeSelectOptGroup`, plus an
+  "Manage voices…" sentinel option (`MANAGE_VOICES`, exported from the
+  provider, never a real value — picking it calls the provider's
+  `setOpen(true)` and the controlled select snaps back). Uploads and
+  deletions reach InputBox via the provider's `lastEvent` signal — see the
+  Voices state bullet below.
   Models without a default voice (chatterbox) also get a "Default" option
   (`value=""` → the engine default). A cloned voice's **library id** is the
   selection and is sent as `voice` (the backend resolves it to cloned mode).
@@ -136,21 +139,25 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
 - Manage-voices dialog (`manage-voices-dialog.tsx`, renamed from
   `upload-voice-dialog.tsx` in step 6): controlled dialog (`open` /
   `onOpenChange` / `voices` / `onUploaded(record)` / `onDeleted(record)` /
-  `onRenamed(record)`) — the voices list is owned by `InputBox` and handed
-  in. Two sections:
+  `onRenamed(record)`) — rendered exactly once by `VoicesProvider` (its
+  single render site, like `DialogManager` renders the manager dialogs), so
+  Manage Voices opens from anywhere; the voices list is owned by the
+  provider (uploads prepended in place, deletions removed, renames replaced
+  in place — `onUploaded`/`onDeleted` also set the provider's `lastEvent`
+  signal that drives InputBox's selection side effects). Two sections:
   (1) **Cloned voices** — one row per voice with a play/stop toggle (streams
   `record.url` = `/api/voices/:id/file` through a single hidden `<audio>`
   element, one clip at a time; `playingId` state drives the icon; ended/error
   reset it) and a per-row three-dot `DropdownMenu` (same pattern as
   `message-row.tsx`'s menus) with **Rename** and **Delete**. Delete →
   `confirm()` (destructive by default) → `deleteVoice(id)` → success toast +
-  `onDeleted(record)` (InputBox removes it from the list and, if it was
-  selected, falls back to the model default); a failed delete is an error
-  toast and the row stays. Rename → a small stacked dialog (`renaming`
+  `onDeleted(record)` (the provider removes it from the list; if it was the
+  selected voice, InputBox falls back to the model default via the
+  `lastEvent` signal); a failed delete is an error toast and the row stays. Rename → a small stacked dialog (`renaming`
   state) with a pre-filled name field, OK / Cancel → `renameVoice(id, name)`
   (PATCH, display name only — id and file untouched) → success toast +
-  `onRenamed(record)` (InputBox replaces the record in place, so the voice
-  selector label updates); failure (e.g. 409 duplicate name) → error toast
+  `onRenamed(record)` (the provider replaces the record in place, so the
+  voice selector label updates); failure (e.g. 409 duplicate name) → error toast
   with the backend message and the rename dialog **stays open**. Empty list
   → muted "No cloned voices yet" hint. The two sections are split by a plain
   `<Separator />` (from `ui/separator.tsx`). (2) **Upload form** — unchanged: name field,
@@ -159,8 +166,8 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   (ZONOS3)" — hint only, no duration check). Submit → `uploadVoice({ name,
   file })` (multipart; the browser builds the body — never set
   content-type by hand). Success → success toast, `onUploaded(record)`
-  (InputBox prepends the record to the library list and **auto-selects**
-  it), dialog closes. Failure (400 bad input / 409 duplicate name / 413 over
+  (the provider prepends the record to the library list; InputBox
+  **auto-selects** it via the `lastEvent` signal), dialog closes. Failure (400 bad input / 409 duplicate name / 413 over
   the 25 MB cap) → error toast with the backend message and the dialog
   **stays open** so the name/file can be fixed. Closing resets the form and
   stops any preview playback. Not part of the dialog manager — it's a form
@@ -176,13 +183,11 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   and calls the shared `clearChat(refresh)` helper (`src/lib/clear-chat.ts`,
   see App shell below); the item is **hidden when `count === 0`** from
   `useChat` (same gating as the header button). **Manage Voices** — still a
-  placeholder (inert) until a `VoicesProvider` exists (see `TODO.md`): it
-  is **not** a one-shot function — `ManageVoicesDialog` is controlled and
-  owned by `InputBox` (voices list + upload/delete/rename callbacks are
-  InputBox local state), so wiring it first requires a `VoicesProvider`
-  (mirror of `ComposerProvider`) that owns the list + dialog open state and
-  renders the dialog globally. The docs example's "Open Menu" trigger
-  button was dropped since the palette is global.
+  placeholder (inert), but the blocker is gone: `VoicesProvider` now owns
+  the voices list + dialog open state and renders the dialog globally
+  (`TODO.md` step 2), so wiring the item is just `setOpen(true)` + close
+  (next TODO step). The docs example's "Open Menu" trigger button was
+  dropped since the palette is global.
 - Command block (`command-block.tsx`): read-only view of the stored
   `record.command` string, styled like the shadcn code-block demo —
   "Terminal" title, download-as-`command.sh`/wrap-toggle/copy actions,
@@ -319,6 +324,22 @@ Applies only to project-authored files in `frontend/src/` (`App.tsx`,
   mount (the textarea has `autoFocus`) — with the caret at the end; this
   replaces the old `getElementById("speak-text")` + `setTimeout(0)` hack. `App`
   no longer holds the draft or `handleEditPrompt`.
+- Voices state (`VoicesProvider` / `useVoices`,
+  `src/hooks/use-voices.tsx`, mounted in `main.tsx` inside
+  `BackendProvider`): owns the cloned-voice library — `listVoices()`
+  fetched best-effort when the selected model has `voiceCloning` (a failed
+  listing just leaves the list empty) — and the manage-voices dialog's
+  `open`/`setOpen` pair. Renders `<ManageVoicesDialog>` exactly once (like
+  `DialogManager`), so Manage Voices opens from anywhere (voice selector,
+  palette). Uploads / deletions / renames mutate the list in place;
+  `onUploaded`/`onDeleted` also set a `lastEvent` (`{ type, record } |
+  null`) signal that `InputBox` consumes (render-phase "adjust state when
+  an event changes" pattern, with a prev-event snapshot so a stale event
+  doesn't re-fire on model-switch remount) to auto-select a fresh upload
+  and fall back to the model default when the selected voice is deleted —
+  the voice selection itself stays in `InputBox` ("local state stays
+  local"). `MANAGE_VOICES` (the voice selector's sentinel option) is
+  exported from here.
 - App shell (`App.tsx`): header = `<Header />` (`components/header.tsx` —
   logo/title, `<ClearChat />` (`components/clear-chat.tsx` — the
   "Clear chat" trigger: ghost trash-icon button and **Ctrl+Shift+D**
