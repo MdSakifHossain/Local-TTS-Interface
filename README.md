@@ -24,7 +24,7 @@ TTS models. Everything runs on your machine — no cloud APIs, no accounts.
 ## Quick start
 
 ```sh
-git clone https://github.com/<your-handle>/Local-TTS-Interface.git
+git clone https://github.com/asd-ste100/Local-TTS-Interface.git
 cd Local-TTS-Interface
 bun install
 
