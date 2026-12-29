@@ -175,7 +175,13 @@ export function MessageRow({ record, player, active, onTogglePlay }) {
                     <DropdownMenuGroup>
                       <DropdownMenuItem
                         onClick={() =>
-                          navigator.clipboard.writeText(record.text)
+                          navigator.clipboard
+                            .writeText(record.text)
+                            .then(() =>
+                              notify("success", "Prompt has been copied!", {
+                                title: "Copied",
+                              })
+                            )
                         }
                       >
                         <CopyIcon />
