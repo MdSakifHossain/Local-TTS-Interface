@@ -1,47 +1,77 @@
 # Local TTS Interface
 
-A local-first text-to-speech manager: a chat-style web interface for
-synthesizing speech with local [llama.cpp](https://github.com/ggml-org/llama.cpp)
-TTS models. Everything runs on your machine — no cloud APIs, no accounts.
+Local TTS Interface is a text-to-speech (TTS) application. The application
+runs on your computer. The application does not use cloud services. You type
+text. The application converts the text to speech. The application uses local
+llama.cpp TTS models.
 
-- **Multiple models** — configure any `llama-tts`-compatible GGUF model
-  (Kokoro, Soprano, LFM3-Audio, chatterbox, ZONOS3, …) in one JSON file.
-- **Voice cloning** — upload a reference clip and speak in that voice with
-  supported models.
-- **Audio library** — every generation is saved and playable from the UI,
-  with on-demand MP3 download.
-- **Chat thread** — prompts and generated audio in a conversation view.
+## Features
+
+- Multiple models. You configure the models in one JSON file. The application
+  supports Kokoro, Soprano, LFM3-Audio, chatterbox, and ZONOS3 models.
+- Voice cloning. You upload a reference audio clip. The application speaks
+  with that voice. Only some models support voice cloning.
+- Audio library. The application stores all generated audio. You play the
+  audio in the user interface (UI). You download audio in MP3 format. MP3
+  download requires ffmpeg.
+- Chat thread. The UI shows your prompts and the generated audio.
 
 ## Requirements
 
-- [Bun](https://bun.sh) ≥ 1.2.3
-- A [llama.cpp](https://github.com/ggml-org/llama.cpp) build with the
-  `llama-tts` binary
-- Model weights in GGUF format (the UI shows a copy-pasteable download
-  command for each configured model)
-- `ffmpeg` on `PATH` (optional — only for MP3 downloads)
+- Bun, version 1.2.3 or later
+- A llama.cpp build that contains the `llama-tts` binary
+- Model weights in GGUF format
+- ffmpeg on the PATH variable (optional). You need ffmpeg only for MP3
+  download.
 
 ## Quick start
 
-```sh
-git clone https://github.com/asd-ste100/Local-TTS-Interface.git
-cd Local-TTS-Interface
-bun install
+1. Clone the repository.
 
-# Point the backend at your llama-tts binary and model files:
-cp backend/config/models.example.json backend/config/models.json
-$EDITOR backend/config/models.json
+   ```sh
+   git clone https://github.com/<your-handle>/Local-TTS-Interface.git
+   ```
 
-bun run dev   # starts backend (127.0.0.1:3100) + frontend (http://localhost:5173)
-```
+2. Open the repository directory.
 
-Open http://localhost:5173, pick a model, and type something to speak.
+   ```sh
+   cd Local-TTS-Interface
+   ```
+
+3. Install the dependencies.
+
+   ```sh
+   bun install
+   ```
+
+4. Copy the example configuration file.
+
+   ```sh
+   cp backend/config/models.example.json backend/config/models.json
+   ```
+
+5. Edit `backend/config/models.json`. Set the path of the `llama-tts` binary
+   and the paths of the model files.
+
+6. Start the application.
+
+   ```sh
+   bun run dev
+   ```
+
+   This command starts the backend (127.0.0.1:3100) and the frontend
+   (http://localhost:5173).
+
+7. Open http://localhost:5173 in your browser.
+
+8. Select a model. Type text. The application speaks the text.
 
 ## Configuration
 
-All models, voices, and paths live in `backend/config/models.json` (see
-`models.example.json` for a documented template). The backend reports which
-configured models are missing their files and what command would fetch them.
+The configuration file is `backend/config/models.json`. This file contains all
+models, voices, and paths. See `models.example.json` for the configuration
+template. The backend reports which model files are missing. The backend also
+reports the download command for each missing file.
 
 ## Documentation
 
@@ -53,4 +83,4 @@ configured models are missing their files and what command would fetch them.
 
 ## License
 
-[MIT](LICENSE)
+MIT. See the [LICENSE](LICENSE) file.
