@@ -28,39 +28,39 @@ llama.cpp TTS models.
 
 1. Clone the repository.
 
-   ```sh
-   git clone https://github.com/<your-handle>/Local-TTS-Interface.git
-   ```
+    ```sh
+    git clone <this-repo>
+    ```
 
 2. Open the repository directory.
 
-   ```sh
-   cd Local-TTS-Interface
-   ```
+    ```sh
+    cd Local-TTS-Interface
+    ```
 
 3. Install the dependencies.
 
-   ```sh
-   bun install
-   ```
+    ```sh
+    bun install
+    ```
 
 4. Copy the example configuration file.
 
-   ```sh
-   cp backend/config/models.example.json backend/config/models.json
-   ```
+    ```sh
+    cp backend/config/models.example.json backend/config/models.json
+    ```
 
 5. Edit `backend/config/models.json`. Set the path of the `llama-tts` binary
    and the paths of the model files.
 
 6. Start the application.
 
-   ```sh
-   bun run dev
-   ```
+    ```sh
+    bun run dev
+    ```
 
-   This command starts the backend (127.0.0.1:3100) and the frontend
-   (http://localhost:5173).
+    This command starts the backend (http://localhost:3100) and the frontend
+    (http://localhost:5173).
 
 7. Open http://localhost:5173 in your browser.
 
@@ -75,11 +75,11 @@ reports the download command for each missing file.
 
 ## Documentation
 
-| Document | Contents |
-| --- | --- |
-| [`backend/README.md`](backend/README.md) | HTTP API reference, config schema, lifecycle |
-| [`frontend/README.md`](frontend/README.md) | Frontend stack and conventions |
-| [`docs/`](docs/) | Architecture decisions, per-model notes, commands |
+| Document                                   | Contents                                          |
+| ------------------------------------------ | ------------------------------------------------- |
+| [`backend/README.md`](backend/README.md)   | HTTP API reference, config schema, lifecycle      |
+| [`frontend/README.md`](frontend/README.md) | Frontend stack and conventions                    |
+| [`docs/`](docs/)                           | Architecture decisions, per-model notes, commands |
 
 ## License
 
